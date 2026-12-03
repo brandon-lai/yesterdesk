@@ -58,7 +58,35 @@ const COLOR_NAMES: Record<string, string> = {
   "#800080": "Purple",
   "#ff00ff": "Magenta",
 }
-export const colorName = (hex: string) => COLOR_NAMES[hex.toLowerCase()] ?? hex
+export const colorName = (hex: string) => COLOR_NAMES[hex.toLowerCase()] ?? describeColor(hex)
+
+/**
+ * A plain name for a colour outside the VGA set, from its hue and lightness:
+ * "Dark blue", "Light orange", "Brown". Eras with a full-colour palette name
+ * their swatches this way, so a screen reader never reads out a hex code.
+ */
+export function describeColor(hex: string): string {
+  const m = /^#?([0-9a-f]{6})$/i.exec(hex.trim())
+  if (!m) return hex
+  const n = parseInt(m[1], 16)
+  const r = (n >> 16) / 255
+  const g = ((n >> 8) & 255) / 255
+  const b = (n & 255) / 255
+  const max = Math.max(r, g, b)
+  const min = Math.min(r, g, b)
+  const l = (max + min) / 2
+  const d = max - min
+  const s = d === 0 ? 0 : d / (1 - Math.abs(2 * l - 1))
+  if (s < 0.15 || d < 0.08) return l < 0.12 ? "Black" : l > 0.94 ? "White" : l < 0.4 ? "Dark gray" : l > 0.69 ? "Light gray" : "Gray"
+  const h = ((max === r ? ((g - b) / d) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4) * 60 + 360) % 360
+  const hue = h < 15 || h >= 345 ? "red" : h < 45 ? "orange" : h < 70 ? "yellow" : h < 160 ? "green" : h < 195 ? (l < 0.45 ? "teal" : "cyan") : h < 255 ? "blue" : h < 290 ? "purple" : "magenta"
+  if (hue === "orange" && l < 0.4) return "Brown"
+  if (hue === "yellow" && l < 0.35) return "Olive"
+  if ((hue === "red" || hue === "magenta") && l > 0.75) return "Pink"
+  const shade = l < 0.4 ? "Dark " : l > 0.69 ? "Light " : ""
+  const name = `${shade}${hue}`
+  return name[0].toUpperCase() + name.slice(1)
+}
 
 /** Lines of text as they wrap in a box `w` pixels wide. */
 export function wrapLines(measure: (s: string) => number, text: string, w: number): string[] {
