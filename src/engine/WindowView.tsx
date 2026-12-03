@@ -91,6 +91,9 @@ const WindowView = memo(function WindowView({ id }: { id: string }) {
       el.style.visibility = "hidden"
       void zoomRects(layer, from, to).then(() => {
         el.style.visibility = ""
+        // A hidden window can't take focus, so the focus effect below came
+        // to nothing if this window opened active: take it now.
+        if (eng.desk.getState().focusedId === id) takeFocus()
       })
     } else if (b.openAnimation === "scale") {
       el.animate([{ opacity: 0, scale: 0.94 }, { opacity: 1, scale: 1 }], { duration: 180, easing: "cubic-bezier(0.22, 1, 0.36, 1)" })
@@ -100,11 +103,15 @@ const WindowView = memo(function WindowView({ id }: { id: string }) {
   }, [])
 
   // The active window holds keyboard focus.
-  useEffect(() => {
+  function takeFocus() {
     const el = ref.current
-    if (!active || !el || el.contains(document.activeElement)) return
-    if (document.activeElement?.closest(".ydm-popup")) return
+    const a = document.activeElement
+    if (!el || el.contains(a) || a?.closest(".ydm-popup")) return
     focusTarget(el).focus({ preventScroll: true })
+  }
+  useEffect(() => {
+    if (active) takeFocus()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [active])
   // A window that opens active keeps focus through the press that opened it.
   useEffect(() => {
