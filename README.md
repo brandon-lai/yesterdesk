@@ -17,7 +17,7 @@ Yesterdesk is an unofficial recreation. It isn't affiliated with or endorsed by 
 | --- | --- | --- |
 | 1 | Engine and Windows 95 | Done. Gate passed in a real Chrome quit and relaunch (`tests/e2e/gate1.mjs`). |
 | 2 | Mac System 1 and Mac OS X Aqua | Done. Aqua's own commit (08b4e63) touches only `src/packs/aqua/`; see [The Aqua gate](#the-aqua-gate). |
-| 3 | Shared files across eras | |
+| 3 | Shared files across eras | Done. `tests/e2e/gate3.mjs`, 12 checks with real input: a note written in System 1's Note Pad opens in Windows 95 Notepad and in Mac OS X TextEdit, each in its own face; a MacPaint drawing opens in Windows 95 Paint pixel for pixel, gains red there, and comes back to MacPaint as black and white, with a question before a save drops the red. |
 | 4 | Timeline landing, boots, shutdowns, sounds | |
 | 5 | NeXTSTEP, Windows 3.1, Windows XP | |
 | 6 | Export and import as .zip; published snapshots (behind a flag) | |
@@ -33,15 +33,15 @@ Yesterdesk is an unofficial recreation. It isn't affiliated with or endorsed by 
 
 Each era gets one desk per browser: `/win95` opens yours, `/win95?fresh` starts a clean one.
 
-## Decisions
+## Open questions
 
-Every decision the PRD left open, with the reason.
+The PRD's six, each with the answer that shipped.
 
-### The name: Yesterdesk
+### The name
 
-*PRD open question: "Name. 'Desktops' is a placeholder."*
+*"Name. 'Desktops' is a placeholder."*
 
-Yesterdesk is yesterday's desktops, and each one is your own desk again when you come back. That's the product in one word.
+**Yesterdesk:** yesterday's desktops, and each one is your own desk again when you come back. That's the product in one word.
 
 Names rejected, from a search on 3 December:
 
@@ -51,6 +51,51 @@ Names rejected, from a search on 3 December:
 - **Windowsill:** it contains a Microsoft trademark, and its address is taken.
 
 No product named Yesterdesk turned up in a web search. github.com/brandon-lai/yesterdesk and yesterdesk.vercel.app were free (checked again before the Vercel project was created). A formal trademark search is left for the lawyer review.
+
+### How far forward?
+
+*"Stop at Windows 7, or include modern macOS and Windows 11 so the timeline reaches today?"*
+
+**Stop at Windows 7,** the PRD's last row (Vista/7 Aero, 2007).
+
+- The one sentence says "from 1981 to the 2000s", and the name says yesterday.
+- Every visitor is already sitting at today's desktop. macOS 15 or Windows 11 inside a browser on macOS 15 or Windows 11 shows them nothing they haven't seen.
+- Current products' look is trade dress their makers actively defend. The old ones are lower risk, and the lawyer review stays smaller.
+- Nothing in the engine stops there: a later era is one more pack, if Brandon ever wants the timeline to reach today.
+
+### Shared files or separate worlds?
+
+*"Files moving across eras is the proposed signature feature. Separate desktops per era are simpler."*
+
+**Shared.** It's the signature ("a note written in Mac System 1 appears in Windows XP") and phase 3's gate, and separate worlds would leave nothing that only this site does. One file system holds every file. Each era keeps its own desk: wallpaper, icon positions, open windows, settings and high scores. How a file looks in each era is under [Shared files across eras](#shared-files-across-eras).
+
+### A period web browser?
+
+*"Internet Explorer in Windows 95 could load Wayback Machine snapshots from that year. Many sites block being shown in an iframe, so this needs a quick test."*
+
+**The test passes** (run 3 December):
+
+- **Headers:** curl on Yahoo's and Apple's 1996 snapshots, following redirects, in both the replay form and the raw `id_` form. No response carries `X-Frame-Options`, and the `Content-Security-Policy` has no `frame-ancestors`. Its `default-src` governs what the snapshot loads, not who may frame it.
+- **In Chrome:** both snapshots render inside an iframe on Yesterdesk's origin. The console logs no framing refusal, and the top page stays ours, so neither page busts out of the frame.
+- **The form to frame** is Wayback's `if_`, which keeps links inside the archive and shows no toolbar.
+
+So it can be built. The PRD's order puts it after Tier 1 and export and import, so it isn't built yet. When it is, it gets a generic name rather than a real product's.
+
+### A "Run the real thing" button?
+
+*"Each recreation could link out to the real OS on Infinite Mac or copy.sh/v86 for people who want to compare."*
+
+**Yes, as a link out only.** The Desk menu above the screen has "Run the real thing at Infinite Mac" (System 1, Mac OS X) or "at v86" (Windows 95). It opens their site in a new tab, and nothing of theirs is embedded, fetched or bundled. Each Infinite Mac link was checked in Chrome to start the emulator rather than fall back to the home page. v86 has no Windows XP profile, so XP gets no link. The links are on the lawyer-review list, since those sites run the companies' real software.
+
+### How much mobile support?
+
+*"Usable on phones, or desktop browsers only?"*
+
+**Usable on phones, built for desktop browsers,** as the PRD's own line puts it: "Usable, not the main target". The screen scales down with letterboxing, one finger is the mouse, a double-tap is a double-click, a long press is a right-click, and two fingers zoom into a screen too small to read. The details are under [Touch](#touch). Phones get no layout of their own: each era is still its fixed screen.
+
+## Decisions
+
+Every decision the PRD left open, with the reason.
 
 ### Stack
 
@@ -82,6 +127,31 @@ No product named Yesterdesk turned up in a web search. github.com/brandon-lai/ye
 - **An interrupted save leaves nothing broken.** Files are written before the desk state that points at them. A new file is written under a temporary name and moved into place; an overwrite goes through `createWritable`, which swaps in whole on close. Desk state is one IndexedDB transaction, sanitized on load: a window whose file is gone opens empty with the file's name, rather than failing. Web Locks keep two tabs from writing the same desk at once.
 - **Without OPFS** (some private windows, older Safari without `createWritable`), files go into IndexedDB instead, one transaction per write. The choice is made once per browser and remembered, so files never split across two stores.
 - **`navigator.storage.persist()`** is asked from the first gesture. When the browser says no, the About box says the browser may clear the files when it runs short of space, and points at Export.
+
+### Shared files across eras
+
+Every era reads and writes one volume, because the PRD's signature is a note written in one era opening in another (see [Shared files or separate worlds?](#shared-files-or-separate-worlds)). A file is stored once, under a canonical name that keeps its extension: text as UTF-8 with LF line ends, pictures as full-depth PNG. Each era decides only how the file looks. The rules live in `src/fs/names.ts` and its tests.
+
+| Stored as | System 1, Mac OS X | Windows 95, XP | Windows 3.1 | NeXTSTEP |
+| --- | --- | --- | --- | --- |
+| `A note from 1984.txt` | A note from 1984 | A note from 1984 | anotef~1.txt | A note from 1984.txt |
+| `A note from 1985.txt` | A note from 1985 | A note from 1985 | anotef~2.txt | A note from 1985.txt |
+| `Q3: plans.txt` | Q3- plans | Q3_ plans | q3plan~1.txt | Q3: plans.txt |
+| `Read me` (no extension) | Read me | Read me | readme~1 | Read me |
+
+- **Names:**
+  - The Macs, Windows 95 and XP hide `.txt` and `.png`, as they hid known extensions. NeXTSTEP shows every extension.
+  - Windows 3.1 shows 8.3 aliases in File Manager's lower case. A long name gets `~1`, `~2` by the sorted order of the names that share its stem, so an alias doesn't change between visits.
+  - A character an era can't hold is shown, not stored, differently: Windows shows `_`, System 1 shows `:` as `-`. The stored name never changes.
+- **New names:** each era checks what you type by its own rules. Windows refuses `\ / : * ? " < > |`, the Macs refuse `:`, and Windows 3.1 wants 8.3. When you give no extension, the era adds the kind's own (Notepad visibly, the Macs silently, then hide it), so the file opens in every era.
+- **Files with no extension,** a Mac habit, are sniffed: a PNG signature is a picture, valid UTF-8 is text. Anything else opens as an unknown document.
+- **Each era draws its own icon for each kind** (text, picture, folder, unknown), so the same file wears System 1's 1-bit page in 1984 and Aqua's in 2001.
+- **Text opens in the era's own editor, in the era's own face:** Note Pad in System 1's pixel face, Notepad in Windows 95's pixel mono, TextEdit in Aqua's sans.
+- **Pictures keep their colours.** An era with fewer colours shows a view, and the file is untouched until you save there:
+  - System 1 dithers to black and white (Atkinson);
+  - Windows 3.1 and 95 map to the 16 VGA colours with an ordered dither;
+  - Mac OS X and XP show the picture as it is.
+- **Saving where colours would be lost asks first:** "Shared sketch has colours MacPaint can't show. Saving it here keeps only the colours you see." No keeps the file's colours. A 1-bit painting needs no question in Windows 95 Paint, since black and white are among its 16, so it opens there pixel for pixel and comes back the same.
 
 ### Sound, and visiting an era directly
 
@@ -189,4 +259,5 @@ npm test           # unit tests (vitest)
 npm run build      # type-check and build into dist/
 node tests/e2e/gate1.mjs   # phase 1's gate against a running dev server (BASE=...)
 node tests/e2e/aqua.mjs    # Mac OS X behaviour: Dock, genie, sheets, menus, Hide, Trash
+node tests/e2e/gate3.mjs   # phase 3's gate: a System 1 note and painting, opened in Windows 95 and Mac OS X
 ```
