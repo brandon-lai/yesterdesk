@@ -43,6 +43,7 @@ function Alert({ p, opts }: { p: AlertOptions; opts: DialogOptions }) {
   const ref = useRef<HTMLDivElement>(null)
   useFitWindow(ref, { center: opts.place ?? "screen" })
   const buttons = p.buttons ?? ["OK"]
+  const dialect = useEngine().pack.behaviour.dialect
   const shown = (l: string) => (opts.mnemonics ? (WIN_MNEMONICS[l] ?? l) : l)
   const [value, setValue] = useState(p.input?.value ?? "")
   // A prompt answers with the button and the text; a plain alert with the button.
@@ -77,8 +78,9 @@ function Alert({ p, opts }: { p: AlertOptions; opts: DialogOptions }) {
           </div>
         </div>
         <div className="yd-btnrow">
-          {buttons.map((label, i) => (
-            <Button key={label} label={shown(label)} isDefault={i === 0} autoFocus={i === 0 && !p.input} onClick={() => reply(label)} />
+          {/* The first button is the default: leftmost on Windows, rightmost on the Macs and NeXT. */}
+          {(dialect === "win" ? buttons : [...buttons].reverse()).map((label) => (
+            <Button key={label} label={shown(label)} isDefault={label === buttons[0]} autoFocus={label === buttons[0] && !p.input} onClick={() => reply(label)} />
           ))}
         </div>
       </div>

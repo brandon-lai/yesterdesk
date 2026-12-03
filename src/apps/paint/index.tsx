@@ -1327,77 +1327,80 @@ export default function Paint() {
         )}
         {/* The picture takes the first focus, as it did in 1995: a tool's tooltip
             shouldn't pop up the moment the window opens. */}
-        <div className="yd-paint-work yd-scroll" ref={workRef} tabIndex={0} role="group" aria-label="Picture" data-autofocus="">
-          {dims && (
-            <div className="yd-paint-page" style={{ width: dims.w, height: dims.h }}>
-              <div
-                className="yd-paint-surface"
-                onPointerDown={onDown}
-                onPointerMove={onMove}
-                onPointerUp={onUp}
-                onPointerCancel={cancel}
-                onPointerLeave={() => {
-                  if (posRef.current) posRef.current.textContent = ""
-                  if (curRef.current) curRef.current.style.display = "none"
-                }}
-                onContextMenu={(e) => {
-                  e.preventDefault()
-                  e.stopPropagation()
-                }}
-              >
-                <canvas ref={canvasRef} className="yd-paint-canvas" role="img" aria-label={`${docName}, ${dims.w} by ${dims.h} pixels`} />
-                <div ref={marqRef} className="yd-paint-sel" aria-hidden="true" />
-                <div ref={curRef} className="yd-paint-cursor" aria-hidden="true" />
-              </div>
-              {textBox && (
-                <textarea
-                  ref={taRef}
-                  className="yd-paint-text"
-                  aria-label="Text to add to the picture"
-                  spellCheck={false}
-                  autoCapitalize="off"
-                  autoCorrect="off"
-                  style={{
-                    left: textBox.x,
-                    top: textBox.y,
-                    width: textBox.w,
-                    height: textBox.h,
-                    color: fg,
-                    background: opaque ? bg : "transparent",
+        {/* A still frame round the scroller, so a focus marquee can sit inside the scroll bars. */}
+        <div className="yd-paint-view">
+          <div className="yd-paint-work yd-scroll" ref={workRef} tabIndex={0} role="group" aria-label="Picture" data-autofocus="">
+            {dims && (
+              <div className="yd-paint-page" style={{ width: dims.w, height: dims.h }}>
+                <div
+                  className="yd-paint-surface"
+                  onPointerDown={onDown}
+                  onPointerMove={onMove}
+                  onPointerUp={onUp}
+                  onPointerCancel={cancel}
+                  onPointerLeave={() => {
+                    if (posRef.current) posRef.current.textContent = ""
+                    if (curRef.current) curRef.current.style.display = "none"
                   }}
-                  onPointerDown={(e) => e.stopPropagation()}
-                  onInput={(e) => {
-                    const ta = e.currentTarget
-                    const img = imgRef.current
-                    if (img && ta.scrollHeight > textBox.h)
-                      setTextBox({
-                        ...textBox,
-                        h: Math.min(img.h - textBox.y, ta.scrollHeight),
-                      })
+                  onContextMenu={(e) => {
+                    e.preventDefault()
+                    e.stopPropagation()
                   }}
-                  onKeyDown={(e) => {
-                    if (e.key === "Escape") {
-                      e.preventDefault()
-                      e.stopPropagation()
-                      commitText()
-                    }
-                  }}
+                >
+                  <canvas ref={canvasRef} className="yd-paint-canvas" role="img" aria-label={`${docName}, ${dims.w} by ${dims.h} pixels`} />
+                  <div ref={marqRef} className="yd-paint-sel" aria-hidden="true" />
+                  <div ref={curRef} className="yd-paint-cursor" aria-hidden="true" />
+                </div>
+                {textBox && (
+                  <textarea
+                    ref={taRef}
+                    className="yd-paint-text"
+                    aria-label="Text to add to the picture"
+                    spellCheck={false}
+                    autoCapitalize="off"
+                    autoCorrect="off"
+                    style={{
+                      left: textBox.x,
+                      top: textBox.y,
+                      width: textBox.w,
+                      height: textBox.h,
+                      color: fg,
+                      background: opaque ? bg : "transparent",
+                    }}
+                    onPointerDown={(e) => e.stopPropagation()}
+                    onInput={(e) => {
+                      const ta = e.currentTarget
+                      const img = imgRef.current
+                      if (img && ta.scrollHeight > textBox.h)
+                        setTextBox({
+                          ...textBox,
+                          h: Math.min(img.h - textBox.y, ta.scrollHeight),
+                        })
+                    }}
+                    onKeyDown={(e) => {
+                      if (e.key === "Escape") {
+                        e.preventDefault()
+                        e.stopPropagation()
+                        commitText()
+                      }
+                    }}
+                  />
+                )}
+                {ghost && <div className="yd-paint-ghost" aria-hidden="true" style={{ width: ghost.w, height: ghost.h }} />}
+                <div className="yd-paint-handle" data-edge="r" aria-hidden="true" onPointerDown={onHandleDown("r")} onPointerMove={onHandleMove} onPointerUp={onHandleUp} onPointerCancel={onHandleUp} />
+                <div className="yd-paint-handle" data-edge="b" aria-hidden="true" onPointerDown={onHandleDown("b")} onPointerMove={onHandleMove} onPointerUp={onHandleUp} onPointerCancel={onHandleUp} />
+                <div
+                  className="yd-paint-handle"
+                  data-edge="rb"
+                  aria-hidden="true"
+                  onPointerDown={onHandleDown("rb")}
+                  onPointerMove={onHandleMove}
+                  onPointerUp={onHandleUp}
+                  onPointerCancel={onHandleUp}
                 />
-              )}
-              {ghost && <div className="yd-paint-ghost" aria-hidden="true" style={{ width: ghost.w, height: ghost.h }} />}
-              <div className="yd-paint-handle" data-edge="r" aria-hidden="true" onPointerDown={onHandleDown("r")} onPointerMove={onHandleMove} onPointerUp={onHandleUp} onPointerCancel={onHandleUp} />
-              <div className="yd-paint-handle" data-edge="b" aria-hidden="true" onPointerDown={onHandleDown("b")} onPointerMove={onHandleMove} onPointerUp={onHandleUp} onPointerCancel={onHandleUp} />
-              <div
-                className="yd-paint-handle"
-                data-edge="rb"
-                aria-hidden="true"
-                onPointerDown={onHandleDown("rb")}
-                onPointerMove={onHandleMove}
-                onPointerUp={onHandleUp}
-                onPointerCancel={onHandleUp}
-              />
-            </div>
-          )}
+              </div>
+            )}
+          </div>
         </div>
       </div>
       {showColors && patterns && patUrls && (

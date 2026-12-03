@@ -16,7 +16,7 @@ Yesterdesk is an unofficial recreation. It isn't affiliated with or endorsed by 
 | Phase | What | State |
 | --- | --- | --- |
 | 1 | Engine and Windows 95 | Done. Gate passed in a real Chrome quit and relaunch (`tests/e2e/gate1.mjs`). |
-| 2 | Mac System 1 and Mac OS X Aqua | Next |
+| 2 | Mac System 1 and Mac OS X Aqua | System 1 done. Aqua next. |
 | 3 | Shared files across eras | |
 | 4 | Timeline landing, boots, shutdowns, sounds | |
 | 5 | NeXTSTEP, Windows 3.1, Windows XP | |
@@ -27,6 +27,7 @@ Yesterdesk is an unofficial recreation. It isn't affiliated with or endorsed by 
 
 | Era | Route | Screen | Apps |
 | --- | --- | --- | --- |
+| Mac System 1 (1984) | `/system1` | 512×342 | Finder, Note Pad, MacPaint, Puzzle, Control Panel, About |
 | Windows 95 (1995) | `/win95` | 640×480 | Explorer, Notepad, Paint, Minesweeper, Display Properties, About |
 
 Each era gets one desk per browser: `/win95` opens yours, `/win95?fresh` starts a clean one.
@@ -93,11 +94,26 @@ No product named Yesterdesk turned up in a web search. github.com/brandon-lai/ye
 Where period accuracy and operability pulled apart, operability won in these places:
 
 - **Every control has an accessible name;** every menu works by keyboard (Alt and the underlined letters in Windows); Escape closes menus and dialogs.
-- **Focus is visible in Windows' own idiom,** the dotted focus rectangle.
+- **Focus is visible in each era's own idiom:** Windows' dotted focus rectangle, and on the Macs a 1 px dotted marquee 2 px outside the control. The early Macs showed no keyboard focus at all, so the marquee borrows the era's selection idiom.
+- **Menus open by click as well as by press-drag-release,** and stay open until you pick or press Escape. F10 reaches the menu bar in every era; ⌘ shortcuts work on the Macs.
 - **The browser's own shortcuts stay the browser's.** Yesterdesk never takes Ctrl or ⌘ with W, N, T, Q or Tab, and avoids Ctrl+Shift+N, Ctrl+L and Ctrl+E. Windows-style keys that are safe: Ctrl+Esc opens Start, Alt+Space the window menu, Alt+F4 closes, Shift+F10 opens the context menu, F5 inserts the time and date in Notepad.
 - **Minesweeper can be played by keyboard** (arrows, Space to open, F or the menu key to flag), and on a phone with Flag Mode or a long press.
 - **Paint's tools and colours work as radio groups by keyboard,** a colour can be set as background with Shift+Enter, Shift+click or right-click, and tooltips also show on keyboard focus. Drawing itself needs a pointer.
 - **The About box lists storage in use and whether the browser promised to keep it,** where the period box listed memory free.
+
+### Mac System 1
+
+- **One menu bar at the top of the screen, and it changes with the active app** (`menus: "global-bar"`): the Finder's File, Edit, View and Special; File and Edit for Note Pad and MacPaint; Game for Puzzle. The first menu is Yesterdesk's own, marked with a rising sun of our own drawing: the Apple logo is a mark, so it doesn't appear.
+- **Press-drag-release menus, owned by the engine.** Press a title, drag to an item, let go. Base UI has this gesture, but it reads the right-click layer's context straight from React and treats every menu under it as a context menu, so the engine arms the gesture on a left press and fires it on the release.
+- **Windows drag and resize as dotted outlines,** resize from the grow box in the corner, and open with zoom rectangles. There's no minimize and no maximize, as in 1984.
+- **Scroll bars are always shown,** a gray track with a white box. The box is proportional to the view (the era's wasn't), because it tells you how much there is.
+- **Shut Down is in Special.** System 1 had none (you ejected the disk and switched the Mac off). Ours ends the session with a "You may now switch off" box, after later Systems, without the Macintosh name.
+- **New Folder is in the File menu.** System 1 had you duplicate an Empty Folder; the command is easier to find. The speaker at the right end of the menu bar is the mute control.
+- **MacPaint fills the screen and doesn't resize.** Its page is 576×720, MacPaint's own size. The scroll bars move the page instead of the hand tool, and the page border and status line are hidden.
+- **Note Pad is an app on the disk,** not a desk accessory, so it opens text files like every other era's editor: shared files need that.
+- **The Control Panel sets only the desktop pattern** (32 of our own). The real one also set the clock, speaker volume, keyboard repeat and mouse speed, and none of those mean anything inside a browser tab.
+- **Default buttons sit on the right on the Macs and NeXT,** with the heavy outline, and the Tab order follows what you see.
+- **Puzzle,** the 15-puzzle, is the game on the Macs. It was one of System 1's desk accessories.
 
 ### Touch
 
@@ -126,6 +142,8 @@ Apps (`src/apps/*`) and packs only talk to the engine (`src/engine/engine.ts`), 
 - **Paint:** free-form select, the magnifier, curve and polygon tools, Flip/Rotate, Stretch/Skew, Edit Colors, the text toolbar's font choice, Copy To and Paste From. Attributes is one "W x H" prompt instead of the period dialog's fields and units.
 - **Minesweeper:** Custom... board sizes.
 - **Start menu:** Find and Run (no programs to find or run).
+- **MacPaint:** 13 of the original 20 tools (no lasso, hand, filled rounded rectangle, freehand shapes or polygons), FatBits, and the Goodies, Font, FontSize and Style menus.
+- **System 1's Control Panel:** everything except the desktop pattern.
 
 ## Development
 

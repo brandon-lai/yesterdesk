@@ -69,34 +69,41 @@
   background: var(--w95-face);
   box-shadow: var(--w95-button);
 }
-.w95 ::-webkit-scrollbar-button:single-button {
+/* One arrow at each end. Chrome on macOS never matches the single-button state (the platform
+   has no scroll arrows), so the buttons are picked by position, which every platform honours. */
+.w95 ::-webkit-scrollbar-button:start:decrement,
+.w95 ::-webkit-scrollbar-button:end:increment {
   display: block;
   width: 16px;
   height: 16px;
   background-color: var(--w95-face);
 }
-.w95 ::-webkit-scrollbar-button:single-button:vertical:decrement {
+.w95 ::-webkit-scrollbar-button:start:increment,
+.w95 ::-webkit-scrollbar-button:end:decrement {
+  display: none;
+}
+.w95 ::-webkit-scrollbar-button:vertical:start:decrement {
   background-image: var(--w95-sb-up);
 }
-.w95 ::-webkit-scrollbar-button:single-button:vertical:increment {
+.w95 ::-webkit-scrollbar-button:vertical:end:increment {
   background-image: var(--w95-sb-down);
 }
-.w95 ::-webkit-scrollbar-button:single-button:horizontal:decrement {
+.w95 ::-webkit-scrollbar-button:horizontal:start:decrement {
   background-image: var(--w95-sb-left);
 }
-.w95 ::-webkit-scrollbar-button:single-button:horizontal:increment {
+.w95 ::-webkit-scrollbar-button:horizontal:end:increment {
   background-image: var(--w95-sb-right);
 }
-.w95 ::-webkit-scrollbar-button:single-button:vertical:decrement:active {
+.w95 ::-webkit-scrollbar-button:vertical:start:decrement:active {
   background-image: var(--w95-sb-up-on);
 }
-.w95 ::-webkit-scrollbar-button:single-button:vertical:increment:active {
+.w95 ::-webkit-scrollbar-button:vertical:end:increment:active {
   background-image: var(--w95-sb-down-on);
 }
-.w95 ::-webkit-scrollbar-button:single-button:horizontal:decrement:active {
+.w95 ::-webkit-scrollbar-button:horizontal:start:decrement:active {
   background-image: var(--w95-sb-left-on);
 }
-.w95 ::-webkit-scrollbar-button:single-button:horizontal:increment:active {
+.w95 ::-webkit-scrollbar-button:horizontal:end:increment:active {
   background-image: var(--w95-sb-right-on);
 }
 
@@ -1435,9 +1442,10 @@
   box-shadow: var(--w95-field);
   padding: 5px;
 }
-.w95 .yd-paint-work:focus-visible {
+/* The marquee goes round the page: on the scroller itself it would cross the scroll bars. */
+.w95 .yd-paint-work:focus-visible .yd-paint-page {
   outline: 1px dotted var(--w95-dark);
-  outline-offset: -3px;
+  outline-offset: 2px;
 }
 .w95 .yd-paint-page {
   position: relative;

@@ -106,6 +106,8 @@ export interface DisplayOptions {
   apply?: "buttons" | "live"
   /** How a picture wallpaper may sit: Tile and Center in Windows 95; Stretch from XP. */
   modes?: ("tile" | "center" | "stretch")[]
+  /** Pictures as wallpaper (Browse and the placement choices); false where the desktop was a pattern only (System 1). */
+  pictures?: boolean
   /** The property sheet's tab label. */
   tab?: string
   labels?: Partial<Record<"wallpaper" | "display" | "browse" | "tile" | "center" | "stretch" | "ok" | "cancel" | "apply" | "none", string>>

@@ -1,0 +1,1223 @@
+/* Mac System 1 era chrome, in 1-bit: black ink on white paper, and a 50%
+   checker for every gray. Metrics follow the era (checked against
+   System.css, MIT, by Sakun Acharige: title-bar stripes, the double-bordered
+   alert, rounded buttons); every glyph is drawn in code (index.tsx injects
+   them as --s1-* images), and no font or image from System.css or from
+   Apple ships here. */
+
+.s1 {
+  --s1-ink: #000000;
+  --s1-paper: #ffffff;
+  --s1-shadow: 1px 1px 0 var(--s1-ink);
+
+  font-family: "Yesterdesk Pixel", ui-monospace, monospace;
+  font-size: 11px;
+  line-height: 13px;
+  color: var(--s1-ink);
+  color-scheme: light;
+  caret-color: var(--s1-ink);
+  accent-color: var(--s1-ink);
+  -webkit-font-smoothing: none;
+  /* The site's scrollbar-color would switch off the ::-webkit-scrollbar chrome below. */
+  scrollbar-color: auto;
+  scrollbar-width: auto;
+}
+.s1 ::selection {
+  background: var(--s1-ink);
+  color: var(--s1-paper);
+}
+:where(.s1) :where(button, input, textarea, select) {
+  font: inherit;
+  color: inherit;
+  margin: 0;
+}
+:where(.s1) :where(button) {
+  border: 0;
+  background: none;
+  padding: 0;
+  cursor: default;
+}
+:where(.s1) :where(p) {
+  margin: 0;
+}
+
+/* Focus, in the era's own terms: the era had no keyboard focus on controls,
+   so ours borrows MacPaint's selection marquee, a dotted line around the thing. */
+.s1 :is(.yd-btn, .yd-fd-folder, .yd-listbox, .yd-fd-list, .yd-paint-tool, .yd-paint-pattern, .yd-paint-opt, .s1-speaker):focus-visible {
+  outline: 1px dotted var(--s1-ink);
+  outline-offset: 2px;
+}
+
+/* ---------------------------- Scroll bars ---------------------------- */
+
+.s1 ::-webkit-scrollbar {
+  width: 16px;
+  height: 16px;
+}
+.s1 ::-webkit-scrollbar-corner {
+  background: var(--s1-paper);
+  box-shadow: inset 1px 1px var(--s1-ink);
+}
+.s1 ::-webkit-scrollbar-track {
+  background: var(--s1-gray) 0 0 / 2px 2px;
+}
+.s1 ::-webkit-scrollbar-track:vertical {
+  box-shadow: inset 1px 0 var(--s1-ink);
+}
+.s1 ::-webkit-scrollbar-track:horizontal {
+  box-shadow: inset 0 1px var(--s1-ink);
+}
+/* The scroll box: a white square on the gray track. */
+.s1 ::-webkit-scrollbar-thumb {
+  background: var(--s1-paper);
+  box-shadow: inset 0 0 0 1px var(--s1-ink);
+}
+.s1 ::-webkit-scrollbar-thumb:vertical {
+  min-height: 16px;
+}
+.s1 ::-webkit-scrollbar-thumb:horizontal {
+  min-width: 16px;
+}
+/* One arrow at each end. Chrome on macOS never matches the single-button state (the platform
+   has no scroll arrows), so the buttons are picked by position, which every platform honours. */
+.s1 ::-webkit-scrollbar-button:start:decrement,
+.s1 ::-webkit-scrollbar-button:end:increment {
+  display: block;
+  width: 16px;
+  height: 16px;
+  background-color: var(--s1-paper);
+}
+.s1 ::-webkit-scrollbar-button:start:increment,
+.s1 ::-webkit-scrollbar-button:end:decrement {
+  display: none;
+}
+.s1 ::-webkit-scrollbar-button:vertical:start:decrement {
+  background-image: var(--s1-sb-up);
+}
+.s1 ::-webkit-scrollbar-button:vertical:end:increment {
+  background-image: var(--s1-sb-down);
+}
+.s1 ::-webkit-scrollbar-button:horizontal:start:decrement {
+  background-image: var(--s1-sb-left);
+}
+.s1 ::-webkit-scrollbar-button:horizontal:end:increment {
+  background-image: var(--s1-sb-right);
+}
+.s1 ::-webkit-scrollbar-button:vertical:start:decrement:active {
+  background-image: var(--s1-sb-up-on);
+}
+.s1 ::-webkit-scrollbar-button:vertical:end:increment:active {
+  background-image: var(--s1-sb-down-on);
+}
+.s1 ::-webkit-scrollbar-button:horizontal:start:decrement:active {
+  background-image: var(--s1-sb-left-on);
+}
+.s1 ::-webkit-scrollbar-button:horizontal:end:increment:active {
+  background-image: var(--s1-sb-right-on);
+}
+/* Scroll bars show both bars, always, as the era's windows did: the grow box sits in their corner. */
+.s1 .yd-win .yd-scroll {
+  overflow: scroll;
+}
+
+/* ---------------------------- The menu bar ---------------------------- */
+
+.s1-bar {
+  position: absolute;
+  left: 0;
+  top: 0;
+  right: 0;
+  height: 20px;
+  z-index: 10000;
+  display: flex;
+  align-items: stretch;
+  background: var(--s1-paper);
+  box-shadow: inset 0 -1px var(--s1-ink);
+}
+.s1-menus {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 19px;
+  padding-left: 9px;
+}
+.s1 .s1-bar .ydm-trigger {
+  height: 19px;
+  padding: 0 7px;
+  font-weight: 700;
+}
+.s1 .s1-bar .ydm-trigger[data-menu="system"] {
+  padding: 0 8px;
+}
+.s1 .s1-bar .ydm-trigger .ydm-icon {
+  display: block;
+}
+.s1 .s1-bar .ydm-trigger:is([data-popup-open], :focus-visible) {
+  background: var(--s1-ink);
+  color: var(--s1-paper);
+}
+.s1 .s1-bar .ydm-trigger:is([data-popup-open], :focus-visible) .ydm-icon {
+  filter: invert(1);
+}
+.s1-speaker {
+  flex: none;
+  width: 28px;
+  height: 19px;
+  display: grid;
+  place-items: center;
+}
+.s1-speaker img {
+  display: block;
+}
+.s1-speaker:active img {
+  filter: invert(1);
+}
+.s1-speaker:active {
+  background: var(--s1-ink);
+}
+/* The tube's rounded corners: black pixels over the screen's four corners. */
+.s1-corner {
+  position: absolute;
+  width: 5px;
+  height: 5px;
+  pointer-events: none;
+  z-index: 1;
+  background: radial-gradient(circle at var(--cx) var(--cy), transparent 4.5px, var(--s1-ink) 4.6px);
+}
+.s1-corner[data-c="tl"] {
+  left: 0;
+  top: 0;
+  --cx: 5px;
+  --cy: 5px;
+}
+.s1-corner[data-c="tr"] {
+  right: 0;
+  top: 0;
+  --cx: 0;
+  --cy: 5px;
+}
+.s1-corner[data-c="bl"] {
+  left: 0;
+  top: 337px;
+  --cx: 5px;
+  --cy: 0;
+}
+.s1-corner[data-c="br"] {
+  right: 0;
+  top: 337px;
+  --cx: 0;
+  --cy: 0;
+}
+
+/* ------------------------------ Menus ------------------------------ */
+
+.s1 .ydm-popup {
+  min-width: 120px;
+  padding: 0 0 1px;
+  background: var(--s1-paper);
+  color: var(--s1-ink);
+  border: 1px solid var(--s1-ink);
+  box-shadow: var(--s1-shadow);
+}
+.s1 .ydm-item {
+  position: relative;
+  height: 16px;
+  padding-right: 12px;
+  font-weight: 700;
+}
+.s1 .ydm-item[data-highlighted] {
+  background: var(--s1-ink);
+  color: var(--s1-paper);
+}
+/* A disabled item is grayed the era's way: its letters through a 50% checker. */
+.s1 .ydm-item[data-disabled] :is(.ydm-label, .ydm-sc) {
+  color: transparent;
+  background: var(--s1-dots) 0 0 / 2px 2px;
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+.s1 .ydm-item[data-disabled][data-highlighted] {
+  background: none;
+  color: var(--s1-ink);
+}
+.s1 .ydm-check {
+  flex: none;
+  align-self: stretch;
+  width: 14px;
+  background: 4px center no-repeat;
+}
+.s1 .ydm-item[data-checked] .ydm-check {
+  background-image: var(--s1-check);
+}
+.s1 .ydm-item[data-checked][data-highlighted] .ydm-check {
+  background-image: var(--s1-check-w);
+}
+.s1 .ydm-sc {
+  padding-left: 18px;
+}
+.s1 .ydm-arrow {
+  position: absolute;
+  right: 4px;
+  top: 50%;
+  width: 5px;
+  height: 9px;
+  margin-top: -5px;
+  background: var(--s1-arrow) center no-repeat;
+}
+.s1 .ydm-item[data-highlighted] .ydm-arrow {
+  background-image: var(--s1-arrow-w);
+}
+/* Separators are a dotted line, the menu's gray. */
+.s1 .ydm-sep {
+  height: 1px;
+  margin: 3px 0 4px;
+  background: var(--s1-dots) 0 0 / 2px 2px;
+}
+.s1 .ydm-item > .ydm-icon {
+  margin-right: 5px;
+}
+.s1 .ydm-item[data-highlighted] > .ydm-icon {
+  filter: invert(1);
+}
+
+/* ----------------------------- Desktop ----------------------------- */
+
+.s1 .yd-desktop {
+  background-color: var(--s1-paper);
+}
+.s1 .yd-icon {
+  padding-top: 2px;
+}
+/* A selected icon is drawn inverted, and so is its name. */
+.s1 :is(.yd-icon, .yd-fitem):is([data-selected], [data-drop-hover]) :is(.yd-icon-img, .yd-fitem-img) img {
+  filter: invert(1);
+}
+.s1 .yd-icon-label {
+  margin-top: 2px;
+  padding: 0 2px;
+  background: var(--s1-paper);
+  color: var(--s1-ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.s1 .yd-icon:is([data-selected], [data-drop-hover]) .yd-icon-label {
+  background: var(--s1-ink);
+  color: var(--s1-paper);
+  overflow: visible;
+}
+.s1 .yd-icon:focus-visible .yd-icon-label {
+  outline: 1px dotted var(--s1-ink);
+  outline-offset: 1px;
+}
+.s1 .yd-rename {
+  margin-top: 2px;
+  width: 70px;
+  min-height: 15px;
+  padding: 0 1px;
+  border: 1px solid var(--s1-ink);
+  background: var(--s1-paper);
+  color: var(--s1-ink);
+  outline: none;
+}
+
+/* Outlines, the drag-select rectangle, dragged icons and the zoom rectangles
+   are drawn in XOR, as the era drew them: they invert what's under them. */
+.s1 .yd-outline,
+.s1 .yd-zoomrect {
+  padding: 1px;
+  box-sizing: border-box;
+  background: var(--s1-dots-w) 0 0 / 2px 2px;
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  mix-blend-mode: difference;
+}
+.s1 .yd-zoomrect {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 2147483000;
+  pointer-events: none;
+}
+.s1 .yd-marquee {
+  box-sizing: border-box;
+  border: 1px dotted var(--s1-paper);
+  mix-blend-mode: difference;
+}
+.s1 .yd-drag {
+  mix-blend-mode: difference;
+}
+.s1 .yd-ghost .yd-icon-label {
+  background: var(--s1-paper);
+}
+
+/* ----------------------------- Windows ----------------------------- */
+
+.s1-frame {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--s1-paper);
+  border: 1px solid var(--s1-ink);
+  box-shadow: var(--s1-shadow);
+}
+.s1 .yd-win[data-moving] .s1-frame {
+  outline: 1px dotted var(--s1-ink);
+}
+.s1-title {
+  position: relative;
+  flex: none;
+  height: 19px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  /* Clear of the close box (7 + 13 + 2), on both sides so the name stays centred. */
+  padding: 0 22px 1px;
+  background: var(--s1-paper);
+  box-shadow: inset 0 -1px var(--s1-ink);
+  font-weight: 700;
+  white-space: nowrap;
+}
+/* The active window's title bar: six lines, broken by its name and its close box. */
+.s1-frame[data-active] > .s1-title {
+  background:
+    repeating-linear-gradient(to bottom, var(--s1-ink) 0 1px, transparent 1px 2px) 1px 3px / calc(100% - 2px) 11px no-repeat,
+    var(--s1-paper);
+}
+.s1-title-text {
+  min-width: 0;
+  padding: 0 6px;
+  background: var(--s1-paper);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 16px;
+}
+.s1-close {
+  position: absolute;
+  left: 7px;
+  top: 2px;
+  width: 13px;
+  height: 13px;
+  background: var(--s1-close) center no-repeat;
+}
+.s1-close:active {
+  background-image: var(--s1-close-on);
+}
+.s1-client {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.s1-grow {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  z-index: 2;
+  width: 16px;
+  height: 16px;
+  background: var(--s1-grow) center no-repeat;
+  cursor: nwse-resize;
+  touch-action: none;
+}
+/* An inactive window hides its grow box and its scroll bars' insides, as the era did. */
+.s1-frame:not([data-active]) > .s1-grow {
+  background: var(--s1-paper);
+  box-shadow: inset 1px 1px var(--s1-ink);
+}
+@media (pointer: coarse) {
+  .s1-grow::before {
+    content: "";
+    position: absolute;
+    inset: -8px;
+  }
+}
+/* Alerts and dialogs: a double border and no title bar. */
+.s1-dbox {
+  padding: 3px;
+  box-shadow: inset 0 0 0 1px var(--s1-paper), inset 0 0 0 3px var(--s1-ink);
+}
+
+/* ------------------------- Shared controls ------------------------- */
+
+.s1 .yd-btn {
+  min-width: 58px;
+  height: 20px;
+  padding: 0 10px;
+  border: 1px solid var(--s1-ink);
+  border-radius: 7px;
+  background: var(--s1-paper);
+  font-weight: 700;
+}
+/* The default button: a heavy ring around the rounded button. */
+.s1 .yd-btn[data-default] {
+  box-shadow:
+    0 0 0 1px var(--s1-paper),
+    0 0 0 4px var(--s1-ink);
+  border-radius: 7px;
+}
+.s1 .yd-btn:active:not(:disabled) {
+  background: var(--s1-ink);
+  color: var(--s1-paper);
+}
+.s1 .yd-btn:disabled {
+  color: transparent;
+}
+.s1 .yd-btn:disabled .yd-btn-label {
+  background: var(--s1-dots) 0 0 / 2px 2px;
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+.s1 .yd-input {
+  min-width: 0;
+  height: 18px;
+  padding: 2px 3px;
+  border: 1px solid var(--s1-ink);
+  background: var(--s1-paper);
+  outline: none;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.s1 .yd-sunken {
+  background: var(--s1-paper);
+  border: 1px solid var(--s1-ink);
+}
+.s1 .yd-radios {
+  display: grid;
+  gap: 5px;
+  margin-top: 8px;
+}
+.s1 .yd-radio {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  width: max-content;
+}
+.s1 .yd-radio input {
+  appearance: none;
+  -webkit-appearance: none;
+  flex: none;
+  width: 12px;
+  height: 12px;
+  background: var(--s1-radio) center no-repeat;
+  outline: none;
+}
+.s1 .yd-radio input:checked {
+  background-image: var(--s1-radio-on);
+}
+.s1 .yd-radio:has(input:focus-visible) .yd-radio-label {
+  outline: 1px dotted var(--s1-ink);
+  outline-offset: 1px;
+}
+.s1 .yd-group {
+  margin: 0;
+  padding: 6px 8px 8px;
+  border: 1px solid var(--s1-ink);
+}
+.s1 .yd-group legend {
+  padding: 0 3px;
+}
+
+/* ----------------------------- Dialogs ----------------------------- */
+
+.s1 .yd-dialog {
+  background: var(--s1-paper);
+}
+.s1 .yd-dlg {
+  display: flex;
+  flex-direction: column;
+  width: max-content;
+  min-width: 220px;
+  max-width: 340px;
+  padding: 12px 14px 13px;
+  gap: 14px;
+}
+.s1 .yd-alert-body {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+.s1 .yd-alert-icon {
+  flex: none;
+  display: block;
+}
+.s1 .yd-alert-text {
+  padding-top: 2px;
+  overflow-wrap: anywhere;
+}
+.s1 .yd-alert-text p + p {
+  margin-top: 6px;
+}
+.s1 .yd-alert-input {
+  width: 100%;
+  margin-top: 8px;
+}
+/* The Mac puts the buttons at the right, the default one last. */
+.s1 .yd-btnrow {
+  display: flex;
+  justify-content: flex-end;
+  gap: 16px;
+  padding: 3px 4px 4px;
+}
+
+/* Open and Save: the list at the left, the buttons beside it. */
+.s1 .yd-filedlg {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-rows: auto 1fr auto;
+  gap: 6px 14px;
+  padding: 10px 12px 12px;
+}
+.s1 .yd-fd-look {
+  grid-column: 1;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.s1 .yd-fd-label:empty {
+  display: none;
+}
+.s1 .yd-fd-folder {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 18px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 6px 0 4px;
+  border: 1px solid var(--s1-ink);
+  box-shadow: var(--s1-shadow);
+  background: var(--s1-paper);
+  text-align: left;
+  font-weight: 700;
+}
+.s1 .yd-fd-folder span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.s1 .yd-fd-folder[data-popup-open] {
+  background: var(--s1-ink);
+  color: var(--s1-paper);
+}
+.s1 .yd-fd-folder[data-popup-open] img {
+  filter: invert(1);
+}
+.s1 .yd-fd-up.yd-btn {
+  min-width: 0;
+  width: 24px;
+  height: 18px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 4px;
+}
+.s1 .yd-fd-up img {
+  display: block;
+}
+.s1 .yd-fd-up:active:not(:disabled) img {
+  filter: invert(1);
+}
+.s1 .yd-fd-up:disabled img {
+  opacity: 0.35;
+}
+.s1 .yd-fd-list {
+  grid-column: 1;
+  min-height: 0;
+  padding: 1px 0;
+  display: flex;
+  flex-direction: column;
+  outline: none;
+}
+.s1 .yd-win .yd-fd-list.yd-scroll {
+  overflow-x: hidden;
+  overflow-y: scroll;
+}
+.s1 .yd-fd-item {
+  flex: none;
+  height: 16px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 4px;
+}
+.s1 .yd-fd-item img {
+  display: block;
+  flex: none;
+}
+.s1 .yd-fd-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.s1 .yd-fd-item[data-selected] {
+  background: var(--s1-ink);
+  color: var(--s1-paper);
+}
+.s1 .yd-fd-item[data-selected] img {
+  filter: invert(1);
+}
+.s1 .yd-fd-namerow {
+  grid-column: 1;
+  display: grid;
+  gap: 3px;
+}
+.s1 .yd-fd-buttons {
+  grid-column: 2;
+  grid-row: 1 / -1;
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: 10px;
+  padding-top: 6px;
+}
+
+/* ----------------------------- Note Pad ----------------------------- */
+
+.s1 .yd-text {
+  flex: 1 1 auto;
+  /* The grow box's row: the era's text windows had no horizontal bar. */
+  padding-bottom: 15px;
+  box-shadow: inset 0 -16px 0 -15px var(--s1-ink);
+}
+.s1 .yd-text-area {
+  flex: 1 1 auto;
+  width: 100%;
+  min-height: 0;
+  margin: 0;
+  padding: 3px 5px;
+  border: 0;
+  outline: none;
+  background: var(--s1-paper);
+  font-size: 11px;
+  line-height: 14px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  overflow-x: hidden;
+  overflow-y: scroll;
+}
+
+/* ----------------------------- The Finder ----------------------------- */
+
+.s1 .yd-files {
+  flex: 1 1 auto;
+  gap: 0;
+}
+/* The window's header: how many items, how much is used and how much is free. */
+.s1 .yd-files-info {
+  flex: none;
+  height: 17px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 0 8px 0 10px;
+  border-bottom: 3px double var(--s1-ink);
+  white-space: nowrap;
+  overflow: hidden;
+}
+.s1 .yd-files-info span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.s1 .yd-files-pane {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--s1-paper);
+}
+.s1 .yd-files-items {
+  flex: 1 1 auto;
+  min-height: 0;
+  outline: none;
+  align-content: start;
+}
+.s1 .yd-files-items[data-view="icons"] {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, 72px);
+  grid-auto-rows: 56px;
+  padding: 6px 4px;
+}
+.s1 .yd-files-items[data-view="list"] {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(120px, max-content));
+  grid-auto-rows: 18px;
+  gap: 0 10px;
+  padding: 4px 6px;
+}
+.s1 .yd-files-items[data-view="details"] {
+  display: flex;
+  flex-direction: column;
+  padding: 2px 0;
+}
+.s1 .yd-fitem {
+  position: relative;
+  outline: none;
+}
+.s1 .yd-files-items[data-view="icons"] .yd-fitem {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 2px;
+}
+.s1 .yd-fitem-img {
+  position: relative;
+  display: block;
+  flex: none;
+}
+.s1 .yd-fitem-img img {
+  display: block;
+}
+.s1 .yd-fitem-label {
+  padding: 0 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.s1 .yd-files-items[data-view="icons"] .yd-fitem-label {
+  margin-top: 2px;
+  max-width: 70px;
+  text-align: center;
+}
+.s1 .yd-files-items:is([data-view="list"], [data-view="details"]) .yd-fitem {
+  height: 18px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding-left: 4px;
+}
+.s1 .yd-fitem:is([data-selected], [data-drop-hover]) .yd-fitem-label {
+  background: var(--s1-ink);
+  color: var(--s1-paper);
+}
+.s1 .yd-files-items[data-view="icons"] .yd-fitem[data-selected] .yd-fitem-label {
+  overflow: visible;
+  max-width: none;
+}
+.s1 .yd-fitem:focus-visible .yd-fitem-label {
+  outline: 1px dotted var(--s1-ink);
+  outline-offset: 1px;
+}
+/* By Name: a plain header of column names over a list. */
+.s1 .yd-files-head {
+  display: flex;
+  flex: none;
+  height: 17px;
+  padding-left: 24px;
+  border-bottom: 1px solid var(--s1-ink);
+}
+.s1 .yd-files-col {
+  height: 16px;
+  padding: 0 4px;
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.s1 .yd-files-col[aria-pressed="true"] {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.s1 .yd-files-col.yd-fcol-name {
+  flex: 0 0 120px;
+}
+.s1 :is(.yd-files-col, .yd-fitem > span).yd-fcol-size {
+  flex: 0 0 52px;
+  text-align: right;
+}
+.s1 :is(.yd-files-col, .yd-fitem > span).yd-fcol-type {
+  flex: 0 0 120px;
+}
+.s1 :is(.yd-files-col, .yd-fitem > span).yd-fcol-date {
+  flex: 0 0 110px;
+}
+.s1 .yd-files-items[data-view="details"] .yd-fitem {
+  gap: 0;
+}
+.s1 .yd-files-items[data-view="details"] .yd-fitem-img {
+  margin-right: 4px;
+}
+.s1 .yd-files-items[data-view="details"] .yd-fitem > .yd-fitem-label {
+  flex: 0 1 100px;
+  min-width: 0;
+  margin-right: 4px;
+}
+.s1 .yd-files-items[data-view="details"] .yd-fitem > span:not(.yd-fitem-img, .yd-fitem-label) {
+  padding: 0 4px;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+/* ------------------------- Boot and shut down ------------------------- */
+
+.s1-boot,
+.s1-shutdown {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: var(--s1-gray) 0 0 / 2px 2px;
+  cursor: none;
+}
+.s1-boot-face {
+  display: block;
+}
+.s1-welcome {
+  padding: 14px 26px;
+  background: var(--s1-paper);
+  border: 1px solid var(--s1-ink);
+  box-shadow: inset 0 0 0 1px var(--s1-paper), inset 0 0 0 3px var(--s1-ink);
+  font-weight: 700;
+  text-align: center;
+}
+.s1-shutdown {
+  cursor: default;
+}
+
+/* ------------------------- The Control Panel ------------------------- */
+
+.s1 .yd-display .yd-dlg {
+  min-width: 0;
+  padding: 10px 12px 12px;
+  gap: 10px;
+}
+.s1 .yd-tabpanel {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+.s1 .yd-preview {
+  flex: none;
+  padding: 2px;
+  border: 1px solid var(--s1-ink);
+}
+.s1 .yd-preview-screen {
+  display: block;
+  image-rendering: pixelated;
+}
+.s1 .yd-display-row {
+  display: flex;
+  gap: 12px;
+}
+.s1 .yd-display-col {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.s1 .yd-display-label {
+  font-weight: 700;
+}
+.s1 .yd-listbox {
+  width: 136px;
+  height: 98px;
+  padding: 1px 0;
+  overflow-y: scroll;
+  outline: none;
+}
+.s1 .yd-listbox-item {
+  height: 15px;
+  padding: 1px 5px 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.s1 .yd-listbox-item[data-selected] {
+  background: var(--s1-ink);
+  color: var(--s1-paper);
+}
+
+/* ------------------------------ MacPaint ------------------------------ */
+
+.s1 .yd-paint {
+  background: var(--s1-paper);
+}
+.s1 .yd-paint-main {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+}
+.s1 .yd-paint-toolbox {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 4px 0;
+}
+/* Each cell rules its own 1px line into the gap, so an odd tool count leaves a blank cell, not a black one. */
+.s1 .yd-paint-tools {
+  display: grid;
+  grid-template-columns: repeat(2, 22px);
+  border: 1px solid var(--s1-ink);
+  box-shadow: var(--s1-shadow);
+  background: var(--s1-paper);
+  gap: 1px;
+}
+.s1 .yd-paint-tool {
+  width: 22px;
+  height: 20px;
+  display: grid;
+  place-items: center;
+  background: var(--s1-paper);
+  box-shadow: 0 0 0 1px var(--s1-ink);
+}
+.s1 .yd-paint-tool img {
+  display: block;
+}
+.s1 .yd-paint-tool[aria-checked="true"] {
+  background: var(--s1-ink);
+}
+.s1 .yd-paint-tool[aria-checked="true"] img {
+  filter: invert(1);
+}
+.s1 .yd-paint-tool:focus-visible {
+  outline-offset: -3px;
+  outline-color: var(--s1-ink);
+}
+.s1 .yd-paint-tool[aria-checked="true"]:focus-visible {
+  outline-color: var(--s1-paper);
+}
+/* What the chosen tool can vary: line widths, brush shapes. */
+.s1 .yd-paint-opts {
+  width: 45px;
+  padding: 3px 2px;
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  gap: 1px;
+  border: 1px solid var(--s1-ink);
+}
+.s1 .yd-paint-opts:empty {
+  display: none;
+}
+.s1 .yd-paint-opts[data-cols="3"] {
+  grid-template-columns: repeat(3, 12px);
+  gap: 3px 1px;
+  justify-content: center;
+}
+.s1 .yd-paint-opt {
+  display: grid;
+  place-items: center;
+  min-width: 11px;
+  min-height: 11px;
+  padding: 1px;
+  color: var(--s1-ink);
+}
+.s1 .yd-paint-opts[data-cols="1"] .yd-paint-opt {
+  width: 100%;
+}
+.s1 .yd-paint-opt[aria-checked="true"] {
+  background: var(--s1-ink);
+  color: var(--s1-paper);
+}
+.s1 .yd-paint-opt:focus-visible {
+  outline-offset: 0;
+}
+.s1 .yd-paint-glyph-fill {
+  fill: var(--s1-ink);
+}
+.s1 .yd-paint-glyph-paper {
+  fill: var(--s1-paper);
+}
+/* The page sits in the window as a white sheet on the desk's gray. */
+.s1 .yd-paint-work {
+  background: var(--s1-gray) 0 0 / 2px 2px;
+  border-left: 1px solid var(--s1-ink);
+  border-bottom: 1px solid var(--s1-ink);
+  outline: none;
+}
+/* The marquee sits inside the scroll bars, which are always there: on the scroller itself it
+   would cross them, and round the page it would sit off screen (the page outgrows the window). */
+.s1 .yd-paint-view:has(> .yd-paint-work:focus-visible)::after {
+  content: "";
+  position: absolute;
+  inset: 3px 19px 20px 4px;
+  outline: 1px dotted var(--s1-ink);
+  pointer-events: none;
+}
+.s1 .yd-paint-page {
+  position: relative;
+  background: var(--s1-paper);
+}
+.s1 .yd-paint-surface {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  touch-action: none;
+  cursor: crosshair;
+}
+.s1 .yd-paint-canvas {
+  display: block;
+  image-rendering: pixelated;
+}
+.s1 .yd-paint[data-tool="pencil"] .yd-paint-surface {
+  cursor: var(--s1-cur-pencil);
+}
+.s1 .yd-paint[data-tool="fill"] .yd-paint-surface {
+  cursor: var(--s1-cur-fill);
+}
+.s1 .yd-paint[data-tool="spray"] .yd-paint-surface {
+  cursor: var(--s1-cur-spray);
+}
+.s1 .yd-paint[data-tool="brush"] .yd-paint-surface {
+  cursor: var(--s1-cur-brush);
+}
+.s1 .yd-paint[data-tool="eraser"] .yd-paint-surface {
+  cursor: none;
+}
+.s1 .yd-paint-sel {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: none;
+  pointer-events: none;
+  outline: 1px dashed var(--s1-ink);
+}
+.s1 .yd-paint-cursor {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: none;
+  pointer-events: none;
+  outline: 1px solid var(--s1-ink);
+  background: var(--s1-paper);
+}
+.s1 .yd-paint-text {
+  position: absolute;
+  padding: 0;
+  border: 0;
+  outline: 1px dashed var(--s1-ink);
+  overflow: hidden;
+  font: inherit;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.s1 .yd-paint-ghost {
+  position: absolute;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+  outline: 1px dotted var(--s1-ink);
+}
+/* MacPaint's page was a fixed 576 by 720: no handles to resize it. */
+.s1 .yd-paint-handle {
+  display: none;
+}
+/* The pattern palette along the bottom, the current pattern at its left. */
+.s1 .yd-paint-colors[data-patterns] {
+  flex: none;
+  display: flex;
+  align-items: stretch;
+  gap: 6px;
+  padding: 4px 4px 4px 6px;
+}
+.s1 .yd-paint-curpat {
+  flex: none;
+  width: 34px;
+  border: 1px solid var(--s1-ink);
+  background-size: 8px 8px;
+  image-rendering: pixelated;
+}
+.s1 .yd-paint-patterns {
+  display: grid;
+  grid-template-rows: repeat(2, 13px);
+  grid-auto-flow: column;
+  grid-auto-columns: 17px;
+  border: 1px solid var(--s1-ink);
+  background: var(--s1-ink);
+  gap: 1px;
+}
+.s1 .yd-paint-pattern {
+  width: 17px;
+  height: 13px;
+  background-size: 8px 8px;
+  image-rendering: pixelated;
+}
+.s1 .yd-paint-pattern[aria-checked="true"] {
+  box-shadow: inset 0 0 0 1px var(--s1-paper), inset 0 0 0 2px var(--s1-ink);
+}
+.s1 .yd-paint-pattern:focus-visible {
+  outline-offset: 1px;
+  z-index: 1;
+}
+/* MacPaint had no status bar. */
+.s1 .yd-paint-status {
+  display: none;
+}
+
+/* ------------------------------ Puzzle ------------------------------ */
+
+.s1 .yd-puzzle {
+  align-items: center;
+  justify-content: center;
+  background: var(--s1-paper);
+}
+.s1 .yd-puzzle-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 4px;
+}
+.s1 .yd-puzzle-board {
+  --pz-face: #ffffff;
+  --pz-ink: #000000;
+  --pz-line: #000000;
+  --pz-hole: dither;
+  --pz-gap: 0;
+  --pz-radius: 0;
+  display: block;
+  font-family: "Yesterdesk Pixel", monospace;
+  font-weight: 700;
+  font-size: 11px;
+  outline: none;
+}
+.s1 .yd-puzzle-board:focus-visible {
+  outline: 1px dotted var(--s1-ink);
+  outline-offset: 2px;
+}
+.s1 .yd-puzzle-status {
+  margin-top: 4px;
+}
+
+/* ------------------------------ Tooltips ------------------------------ */
+
+.s1 .yd-tip {
+  padding: 1px 4px 2px;
+  background: var(--s1-paper);
+  color: var(--s1-ink);
+  border: 1px solid var(--s1-ink);
+  box-shadow: var(--s1-shadow);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* ------------------------------ About ------------------------------ */
+
+.s1 .yd-about .yd-dlg {
+  width: 290px;
+  max-width: none;
+  gap: 10px;
+}
+.s1 .yd-about-text {
+  white-space: normal;
+}
+.s1 .yd-about-text p + p {
+  margin-top: 6px;
+}
+.s1 .yd-about-name {
+  font-weight: 700;
+  font-size: 11px;
+}
+.s1 .yd-rule {
+  height: 1px;
+  margin: 8px 0;
+  border: 0;
+  background: var(--s1-dots) 0 0 / 2px 2px;
+}

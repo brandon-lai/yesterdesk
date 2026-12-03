@@ -149,20 +149,22 @@ export default function DisplayApp() {
                 ))}
               </div>
             </div>
-            <div className="yd-display-side">
-              <Button label={L.browse} onClick={() => void browse()} />
-              <fieldset className="yd-group" disabled={!fileMode}>
-                <legend>{L.display}</legend>
-                {modes.map((m) => (
-                  <label key={m} className="yd-radio" data-mn={parseMnemonic(L[m]).key?.toLowerCase()}>
-                    <input type="radio" name={`${id}-mode`} checked={fileMode && (pick.mode ?? "center") === m} onChange={() => choose({ ...pick, mode: m as Mode })} />
-                    <span className="yd-radio-label">
-                      <MnemonicLabel text={L[m]} dialect={d} />
-                    </span>
-                  </label>
-                ))}
-              </fieldset>
-            </div>
+            {o.pictures === false ? null : (
+              <div className="yd-display-side">
+                <Button label={L.browse} onClick={() => void browse()} />
+                <fieldset className="yd-group" disabled={!fileMode}>
+                  <legend>{L.display}</legend>
+                  {modes.map((m) => (
+                    <label key={m} className="yd-radio" data-mn={parseMnemonic(L[m]).key?.toLowerCase()}>
+                      <input type="radio" name={`${id}-mode`} checked={fileMode && (pick.mode ?? "center") === m} onChange={() => choose({ ...pick, mode: m as Mode })} />
+                      <span className="yd-radio-label">
+                        <MnemonicLabel text={L[m]} dialect={d} />
+                      </span>
+                    </label>
+                  ))}
+                </fieldset>
+              </div>
+            )}
           </div>
         </div>
         {live ? null : (

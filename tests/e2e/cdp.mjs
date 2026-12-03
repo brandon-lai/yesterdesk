@@ -294,7 +294,6 @@ export async function launch(opts = {}) {
         : process.env.GL
           ? ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--use-gl=angle"]
           : ["--disable-gpu"]),
-      "--hide-scrollbars",
       "--no-first-run",
       "--no-default-browser-check",
       "--disable-background-timer-throttling",

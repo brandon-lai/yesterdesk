@@ -27,6 +27,9 @@ function hexRgb(c: string): [number, number, number] | null {
   return [(v >> 16) & 255, (v >> 8) & 255, v & 255]
 }
 
+/** The canvas font from the longhands: the `font` shorthand serialises as "" when kerning or synthesis is off. */
+const canvasFont = (cs: CSSStyleDeclaration) => `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`
+
 /** Draw the board at k device pixels per screen pixel. */
 function draw(c: HTMLCanvasElement, t: Tiles, n: number, size: number, k: number, twoTone: string[] | null) {
   const cs = getComputedStyle(c)
@@ -61,7 +64,7 @@ function draw(c: HTMLCanvasElement, t: Tiles, n: number, size: number, k: number
     g.fillStyle = hole
     g.fillRect(0, 0, W, W)
   }
-  g.font = cs.font
+  g.font = canvasFont(cs)
   g.textAlign = "center"
   g.textBaseline = "middle"
   for (let i = 0; i < t.length; i++) {
@@ -164,7 +167,7 @@ export default function Puzzle() {
     const c = boardRef.current
     if (!c || !document.fonts) return
     let alive = true
-    void document.fonts.load(getComputedStyle(c).font).then(() => alive && setFontsIn((v) => v + 1))
+    void document.fonts.load(canvasFont(getComputedStyle(c))).then(() => alive && setFontsIn((v) => v + 1))
     return () => {
       alive = false
     }

@@ -1,10 +1,10 @@
-// Menus render through Base UI (focus, typeahead, Escape, arrow keys,
-// press-drag-release), unstyled. Each pack skins the ydm-* classes and the
+// Menus render through Base UI (focus, typeahead, Escape, arrow keys), unstyled;
+// the engine adds press-drag-release (useReleasePick). Each pack skins the ydm-* classes and the
 // data attributes Base UI sets (data-highlighted, data-disabled, data-popup-open).
 import { Menu } from "@base-ui/react/menu"
 import { Menubar } from "@base-ui/react/menubar"
 import { ContextMenu } from "@base-ui/react/context-menu"
-import { useRef, useState, type KeyboardEvent, type ReactElement, type ReactNode } from "react"
+import { useEffect, useRef, useState, type KeyboardEvent, type ReactElement, type ReactNode } from "react"
 import { useEngine } from "./react"
 import { parseMnemonic, shortcutLabel, stripMnemonic } from "./menu-model"
 import type { BehaviourRules, MenuDef, MenuEntry, MenuItemDef } from "./types"
@@ -17,9 +17,50 @@ import type { Engine } from "./engine"
 // back to where it was in the active window, as on the real systems (unless
 // the command moved focus itself, say into a dialog or a rename field).
 let picked = false
+let pickedAt = -Infinity
 const pick = (fn: () => void) => {
+  // One gesture runs one command, even if two handlers report it.
+  const now = performance.now()
+  if (now - pickedAt < 50) return
+  pickedAt = now
   picked = true
   fn()
+}
+
+/**
+ * Press on a menu's title, drag to an item, let go: the item runs. Base UI has
+ * this gesture, but reads the right-click layer's context straight from React,
+ * so under ContextLayer (which wraps every menu bar) it takes all menus for
+ * context menus and only honours a right-button release. The engine owns it
+ * instead. A left press on a closed menu's trigger arms it; a left release on
+ * an enabled item at least 200 ms later clicks that item. The delay is Base
+ * UI's: a quick click on a title mustn't pick whatever opens under the pointer.
+ */
+function useReleasePick() {
+  useEffect(() => {
+    let armedAt = 0
+    const down = (e: MouseEvent) => {
+      armedAt = 0
+      if (e.button !== 0 || !(e.target instanceof Element)) return
+      const t = e.target.closest('.yd-screen [aria-haspopup="menu"]')
+      if (!t || t.closest(".ydm-popup") || t.hasAttribute("data-popup-open")) return
+      armedAt = performance.now()
+    }
+    const up = (e: MouseEvent) => {
+      const at = armedAt
+      armedAt = 0
+      if (!at || e.button !== 0 || performance.now() - at < 200 || !(e.target instanceof Element)) return
+      const item = e.target.closest<HTMLElement>(".ydm-popup .ydm-item")
+      if (!item || item.hasAttribute("data-disabled") || item.hasAttribute("data-submenu")) return
+      item.click()
+    }
+    document.addEventListener("mousedown", down, true)
+    document.addEventListener("mouseup", up, true)
+    return () => {
+      document.removeEventListener("mousedown", down, true)
+      document.removeEventListener("mouseup", up, true)
+    }
+  }, [])
 }
 function afterPick(eng: Engine): HTMLElement | false | null {
   picked = false
@@ -228,6 +269,7 @@ export function ContextLayer({ children }: { children: ReactNode }) {
   const eng = useEngine()
   const [items, setItems] = useState<MenuEntry[]>([])
   const before = useRef<HTMLElement | null>(null)
+  useReleasePick()
   return (
     <ContextMenu.Root
       onOpenChange={(open, details) => {
