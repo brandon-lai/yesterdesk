@@ -1,0 +1,114 @@
+// Menus as data: where they render under each behaviour rule, how keyboard
+// shortcuts find their item, and how '&' mnemonics parse. Pure, and tested.
+import type { BehaviourRules, MenuDef, MenuEntry, MenuItemDef, Shortcut } from "./types"
+
+export interface MenuRoute {
+  /** Menus for the screen-level bar (global bar or NeXT column), or null. */
+  bar: MenuDef[] | null
+  /** Which window's menus the bar shows (null = the desktop's). */
+  barOwner: string | null
+  /** Menus rendered inside each window, by window id. */
+  inWindow: Record<string, MenuDef[]>
+}
+
+/**
+ * Route menus under a behaviour rule.
+ * - in-window: every window carries its own menu bar; there's no screen bar.
+ * - global-bar / vertical-column: one set of menus on the screen, following
+ *   the active window, or the desktop's when no window is active.
+ */
+export function routeMenus(
+  rule: BehaviourRules["menus"],
+  focusedId: string | null,
+  byWindow: Record<string, MenuDef[]>,
+  desktop: MenuDef[],
+): MenuRoute {
+  if (rule === "in-window") return { bar: null, barOwner: null, inWindow: byWindow }
+  const owner = focusedId && byWindow[focusedId] ? focusedId : null
+  return { bar: owner ? byWindow[owner] : desktop, barOwner: owner, inWindow: {} }
+}
+
+/** 'E&xit' -> { text: 'Exit', key: 'x', index: 1 }; '&&' is a literal '&'. */
+export function parseMnemonic(label: string): { text: string; key: string | null; index: number } {
+  let text = ""
+  let key: string | null = null
+  let index = -1
+  for (let i = 0; i < label.length; i++) {
+    const c = label[i]
+    if (c === "&" && label[i + 1] === "&") {
+      text += "&"
+      i++
+    } else if (c === "&" && i + 1 < label.length && key === null) {
+      key = label[i + 1].toLowerCase()
+      index = text.length
+    } else text += c
+  }
+  return { text, key, index }
+}
+
+export function stripMnemonic(label: string): string {
+  return parseMnemonic(label).text
+}
+
+export interface KeyLike {
+  key: string
+  ctrlKey: boolean
+  metaKey: boolean
+  shiftKey: boolean
+  altKey: boolean
+}
+
+/**
+ * Does a key event match a shortcut in this dialect? The Mac and NeXT
+ * Command key accepts ⌘ or Ctrl, because browsers keep ⌘W, ⌘N and ⌘Q for
+ * themselves and visitors on Windows have no ⌘ at all.
+ */
+export function matches(sc: Shortcut, e: KeyLike, dialect: BehaviourRules["dialect"]): boolean {
+  const mod = dialect === "win" ? e.ctrlKey && !e.metaKey : e.metaKey || e.ctrlKey
+  if (!!sc.mod !== mod) return false
+  if (!!sc.shift !== e.shiftKey) return false
+  if (!!sc.alt !== e.altKey) return false
+  return normKey(e.key) === normKey(sc.key)
+}
+
+function normKey(k: string): string {
+  if (k === "Del") return "delete"
+  return k.length === 1 ? k.toLowerCase() : k.toLowerCase()
+}
+
+/** Find the enabled item a key event triggers, searching submenus too. */
+export function findShortcut(menus: MenuDef[], e: KeyLike, dialect: BehaviourRules["dialect"]): MenuItemDef | null {
+  const walk = (items: MenuEntry[]): MenuItemDef | null => {
+    for (const it of items) {
+      if (it.kind === "separator") continue
+      if (it.kind === "submenu") {
+        if (it.disabled) continue
+        const f = walk(it.items)
+        if (f) return f
+        continue
+      }
+      if (!it.disabled && it.shortcut && matches(it.shortcut, e, dialect)) return it
+    }
+    return null
+  }
+  for (const m of menus) {
+    const f = walk(m.items)
+    if (f) return f
+  }
+  return null
+}
+
+/** Find the menu whose mnemonic is this letter (Alt+F opens File). */
+export function findMnemonicMenu(menus: MenuDef[], letter: string): MenuDef | null {
+  const l = letter.toLowerCase()
+  return menus.find((m) => parseMnemonic(m.label).key === l) ?? null
+}
+
+/** How a shortcut is written in each dialect: 'Ctrl+S', '⌘S'. */
+export function shortcutLabel(sc: Shortcut, dialect: BehaviourRules["dialect"]): string {
+  const key = sc.key.length === 1 ? sc.key.toUpperCase() : sc.key === "Delete" ? "Del" : sc.key
+  if (dialect === "win") {
+    return [sc.mod && "Ctrl", sc.alt && "Alt", sc.shift && "Shift", key].filter(Boolean).join("+")
+  }
+  return `${sc.shift ? "\u21E7" : ""}${sc.alt ? "\u2325" : ""}${sc.mod ? "\u2318" : ""}${key}`
+}
