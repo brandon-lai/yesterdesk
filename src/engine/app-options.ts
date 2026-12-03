@@ -85,9 +85,12 @@ export interface MinesOptions {
 }
 
 export interface PuzzleOptions {
-  /** Tile faces: numbers, or a picture cut into tiles. */
-  faces?: "numbers" | "picture"
+  /** Tiles across (and down): 4 is the 15-puzzle. */
   size?: number
+  /** One tile's side, in screen pixels. The look comes from the pack's CSS (--pz-* properties). */
+  tile?: number
+  /** A line under the board counting moves (the Macs' desk accessory had none). */
+  status?: boolean
 }
 
 export interface DisplayOptions {

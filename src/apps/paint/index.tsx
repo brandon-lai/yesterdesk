@@ -17,6 +17,7 @@ import { Tip } from "../../engine/controls"
 import type { PaintOptions, PaintTool } from "../../engine/app-options"
 import type { MenuDef, MenuEntry } from "../../engine/types"
 import { decodePng, encodePng, eraPalette, eraView } from "../../engine/picture"
+import { tileUrl } from "../../engine/pixelart"
 import { fitsPalette } from "../../fs/pixels"
 import { basename, dirname } from "../../fs/names"
 import {
@@ -31,6 +32,7 @@ import {
   get,
   hexToU32,
   invert,
+  pattern,
   resize,
   roundTip,
   shape,
@@ -61,6 +63,8 @@ type Props = {
   eraser?: number
   spray?: number
   opaque?: boolean
+  /** The chosen fill pattern, where the era paints with patterns. */
+  pat?: number
   showTools?: boolean
   showColors?: boolean
   showStatus?: boolean
@@ -91,6 +95,8 @@ interface Drag {
   before: Img
   /** The select tool: dragging the selection, held at this offset. */
   move?: { dx: number; dy: number }
+  /** The pencil's ink for the whole stroke, fixed where it began. */
+  ink?: Ink
   timer?: number
   changed?: boolean
   onKey?: (e: globalThis.KeyboardEvent) => void
@@ -129,6 +135,7 @@ export default function Paint() {
   const win = eng.pack.behaviour.dialect === "win"
   const appName = skin?.title ?? "Paint"
   const palette = o.palette ?? eng.pack.paint.palette ?? ["#000000", "#ffffff"]
+  const patterns = o.patterns?.length ? o.patterns : null
   const tools = o.tools ?? DEFAULT_TOOLS
   const tool: PaintTool = p.tool && tools.includes(p.tool) ? p.tool : tools.includes("pencil") ? "pencil" : tools[0]
   const fg = p.fg ?? palette[0]
@@ -139,6 +146,7 @@ export default function Paint() {
   const eraserSize = ERASERS[p.eraser ?? 2] ?? 8
   const sprayR = SPRAYS[p.spray ?? 0] ?? 4
   const opaque = p.opaque ?? true
+  const patIdx = patterns ? clamp(p.pat ?? 0, 0, patterns.length - 1) : 0
   const showTools = p.showTools ?? true
   const showColors = p.showColors ?? true
   const showStatus = p.showStatus ?? true
@@ -622,7 +630,10 @@ export default function Paint() {
   const inks = (button: number) => {
     const a = hexToU32(button === 2 ? bg : fg)
     const b = hexToU32(button === 2 ? fg : bg)
-    return { ink: solid(a), other: solid(b), a, b }
+    // MacPaint's brush, spray, bucket and filled shapes lay down the chosen
+    // pattern; lines, outlines and the pencil stay solid ink.
+    const paint = patterns ? pattern(patterns[patIdx], a, b) : solid(a)
+    return { ink: solid(a), other: solid(b), paint, a, b }
   }
   const erase = (img: Img, x0: number, y0: number, x1: number, y1: number, button: number) => {
     const tip = squareTip(eraserSize)
@@ -635,13 +646,13 @@ export default function Paint() {
   const drawShape = (img: Img, dr: Drag, x: number, y: number, shift: boolean) => {
     img.px.set(dr.before.px)
     const [x1, y1] = shift ? constrain(dr.x0, dr.y0, x, y, dr.tool === "line" ? "line" : "box") : [x, y]
-    const { ink, other } = inks(dr.button)
+    const { ink, other, paint } = inks(dr.button)
     if (dr.tool === "line") stroke(img, dr.x0, dr.y0, x1, y1, roundTip(lineW), ink)
     else {
       const kind = dr.tool === "rect" || dr.tool === "frect" ? "rect" : dr.tool === "rrect" ? "rrect" : "ellipse"
       const filled = dr.tool === "frect" || dr.tool === "fellipse"
       const style = filled ? 1 : o.fillStyles ? fillStyle : 0
-      shape(img, kind, dr.x0, dr.y0, x1, y1, style === 0 ? { t: lineW, outline: ink } : style === 1 ? { t: lineW, outline: ink, fill: filled ? ink : other } : { t: lineW, fill: ink })
+      shape(img, kind, dr.x0, dr.y0, x1, y1, style === 0 ? { t: lineW, outline: ink } : style === 1 ? { t: lineW, outline: ink, fill: filled ? paint : other } : { t: lineW, fill: ink })
     }
     showSize(Math.abs(x1 - dr.x0) + 1, Math.abs(y1 - dr.y0) + 1)
   }
@@ -719,14 +730,16 @@ export default function Paint() {
       cancelRef.current()
     }
     window.addEventListener("keydown", dr.onKey, true)
-    const { ink } = inks(e.button)
+    const { ink, paint, a, b } = inks(e.button)
     switch (tool) {
       case "pencil":
-        stroke(img, x, y, x, y, [[0, 0]], ink)
+        // MacPaint's pencil draws white when it starts on a black pixel.
+        dr.ink = patterns && get(img, x, y) === a ? solid(b) : ink
+        stroke(img, x, y, x, y, [[0, 0]], dr.ink)
         dr.changed = true
         break
       case "brush":
-        stroke(img, x, y, x, y, brushTip(brush), ink)
+        stroke(img, x, y, x, y, brushTip(brush), paint)
         dr.changed = true
         break
       case "eraser":
@@ -735,20 +748,20 @@ export default function Paint() {
         break
       case "spray": {
         const n = Math.round(sprayR * 1.5) + 2
-        spray(img, x, y, sprayR, n, ink)
+        spray(img, x, y, sprayR, n, paint)
         dr.changed = true
         dr.timer = window.setInterval(() => {
           const d = dragRef.current
           const im = imgRef.current
           if (!d || !im) return
-          spray(im, d.x, d.y, sprayR, n, ink)
+          spray(im, d.x, d.y, sprayR, n, paint)
           schedule()
         }, 40)
         break
       }
       case "fill":
         endDrag(dr)
-        if (flood(img, x, y, ink)) {
+        if (flood(img, x, y, paint)) {
           pushUndo(dr.before)
           markDirty()
         }
@@ -802,13 +815,13 @@ export default function Paint() {
       return
     }
     if (x === dr.x && y === dr.y) return
-    const { ink } = inks(dr.button)
+    const { ink, paint } = inks(dr.button)
     switch (dr.tool) {
       case "pencil":
-        stroke(img, dr.x, dr.y, x, y, [[0, 0]], ink)
+        stroke(img, dr.x, dr.y, x, y, [[0, 0]], dr.ink ?? ink)
         break
       case "brush":
-        stroke(img, dr.x, dr.y, x, y, brushTip(brush), ink)
+        stroke(img, dr.x, dr.y, x, y, brushTip(brush), paint)
         break
       case "eraser":
         erase(img, dr.x, dr.y, x, y, dr.button)
@@ -1280,6 +1293,7 @@ export default function Paint() {
     )
 
   const swap = () => set({ fg: bg, bg: fg })
+  const patUrls = useMemo(() => patterns?.map((rows) => tileUrl(patternRows(rows), fg, bg)), [patterns, fg, bg])
 
   return (
     <div className="yd-content yd-paint" data-tool={tool}>
@@ -1386,7 +1400,28 @@ export default function Paint() {
           )}
         </div>
       </div>
-      {showColors && (
+      {showColors && patterns && patUrls && (
+        <div className="yd-paint-colors" data-patterns="">
+          <span className="yd-paint-curpat" aria-hidden="true" style={{ backgroundImage: patUrls[patIdx] }} />
+          <div className="yd-paint-patterns" role="radiogroup" aria-label="Patterns">
+            {patterns.map((rows, i) => (
+              <button
+                key={i}
+                type="button"
+                role="radio"
+                aria-checked={i === patIdx}
+                aria-label={`Pattern ${i + 1}, ${coverage(rows)}% ${colorName(fg).toLowerCase()}`}
+                tabIndex={i === patIdx ? 0 : -1}
+                className="yd-paint-pattern"
+                style={{ backgroundImage: patUrls[i] }}
+                onClick={() => set({ pat: i })}
+                onKeyDown={(e) => rove(e, i, patterns.length, { h: 2, v: 1 }, (j) => set({ pat: j }))}
+              />
+            ))}
+          </div>
+        </div>
+      )}
+      {showColors && !patterns && (
         <div className="yd-paint-colors">
           <button type="button" className="yd-paint-fgbg" aria-label={`Foreground ${colorName(fg)}, background ${colorName(bg)}. Swap them.`} onClick={swap}>
             <span className="yd-paint-bgchip" style={{ background: bg }} />
@@ -1435,6 +1470,11 @@ export default function Paint() {
     </div>
   )
 }
+
+/** An 8x8 pattern's bytes as tile rows: '#' where the bit is set. */
+const patternRows = (rows: number[]) => rows.map((b) => Array.from({ length: 8 }, (_, i) => ((b >> (7 - i)) & 1 ? "#" : ".")).join(""))
+/** How much of a pattern is ink, in percent, for its accessible name. */
+const coverage = (rows: number[]) => Math.round((rows.reduce((n, b) => n + [...b.toString(2)].filter((c) => c === "1").length, 0) / 64) * 100)
 
 /* ------------------------------- Glyphs -------------------------------- */
 // The option box's pictures, in currentColor so a chosen option inverts.
