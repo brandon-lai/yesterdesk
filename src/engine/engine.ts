@@ -324,6 +324,12 @@ export function createEngine(init: EngineInit): Engine {
         eng.onShutDown("shutdown")
         return
       }
+      // Asking twice brings the open question forward rather than stacking a second.
+      const asking = desk.getState().windows.find((w) => w.app === "dialog" && w.props.kind === "shutdown")
+      if (asking) {
+        desk.getState().focus(asking.id)
+        return
+      }
       const id = desk.getState().open("dialog", { kind: "shutdown" }, { title: pack.vocab.shutDown, dialog: true, size: pack.apps.dialog?.options?.shutdownSize as { w: number; h: number } | undefined })
       eng.dialogs.set(id, (r) => {
         if (r === "shutdown" || r === "restart") eng.onShutDown(r)

@@ -6,14 +6,31 @@ import type { AppId, PackManifest } from "./types"
 
 const appModules = import.meta.glob<{ default: ComponentType }>("../apps/*/index.tsx")
 const lazyApps = new Map<string, LazyExoticComponent<ComponentType>>()
+const loadedApps = new Map<string, { default: ComponentType }>()
 
 const Missing = () => null
+
+function loadApp(id: AppId): Promise<{ default: ComponentType }> {
+  const load = appModules[`../apps/${id}/index.tsx`]
+  if (!load) return Promise.resolve({ default: Missing })
+  return load().then((m) => {
+    loadedApps.set(id, m)
+    return m
+  })
+}
 
 export function appComponent(id: AppId): LazyExoticComponent<ComponentType> {
   let c = lazyApps.get(id)
   if (!c) {
-    const load = appModules[`../apps/${id}/index.tsx`]
-    c = lazy(load ?? (async () => ({ default: Missing })))
+    c = lazy(() => {
+      // Already fetched (preloaded): hand React a thenable that resolves on
+      // the spot, so the window doesn't suspend. A suspended window shows its
+      // fallback for at least React's 300 ms throttle, and a key pressed in
+      // that time (Enter in Shut Down) lands on an empty window.
+      const m = loadedApps.get(id)
+      if (m) return { then: (ok: (v: typeof m) => void) => ok(m) } as unknown as Promise<typeof m>
+      return loadApp(id)
+    })
     lazyApps.set(id, c)
   }
   return c
@@ -21,7 +38,7 @@ export function appComponent(id: AppId): LazyExoticComponent<ComponentType> {
 
 /** Start fetching an app's code (a desk preloads the apps of its open windows). */
 export function preloadApp(id: AppId) {
-  void appModules[`../apps/${id}/index.tsx`]?.()
+  if (!loadedApps.has(id)) void loadApp(id).catch(() => undefined)
 }
 
 const manifestModules = import.meta.glob<{ default: PackManifest }>("../packs/*/manifest.ts", { eager: true })

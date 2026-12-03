@@ -22,7 +22,7 @@ import { archiveAndReplace, blankDesk, loadDesk, referencedPaths, sanitize, save
 import { seedVolume } from "../fs/seed"
 import { requestPersist, type PersistState } from "../fs/persist"
 import { basename } from "../fs/names"
-import type { DeskState, MenuEntry, PackManifest, Rect, ShelfItem, SystemMenuApi, ThemePack, TopBarProps } from "./types"
+import type { AppId, DeskState, MenuEntry, PackManifest, Rect, ShelfItem, SystemMenuApi, ThemePack, TopBarProps } from "./types"
 
 export interface Loaded {
   pack: ThemePack
@@ -161,6 +161,10 @@ function Session({
     requestAnimationFrame(() => {
       if (window.__yd?.eng === eng) window.__yd.readyAt = performance.now()
     })
+    // Once the desk takes input, fetch the era's apps in idle time, so the
+    // first Notepad or Paint opens whole instead of behind a loading pane.
+    const idle = window.requestIdleCallback ?? ((f: () => void) => window.setTimeout(f, 300))
+    idle(() => (Object.keys(pack.apps) as AppId[]).forEach(preloadApp), { timeout: 3000 })
   }
   const startBoot = (mode?: "full" | "quick") => {
     unlockAudio()
@@ -184,6 +188,10 @@ function Session({
       return () => cancelAnimationFrame(raf)
     }
     liveSessions++
+    // Every era's alerts, Shut Down and Open/Save live in the dialog app.
+    // Fetch it during the boot, so a dialog never opens empty and drops the
+    // first key pressed in it.
+    preloadApp("dialog")
     const auto = createAutosave<DeskState>((s) => saveDesk(s), {
       onSaved: (at) => {
         if (window.__yd) window.__yd.savedAt = at

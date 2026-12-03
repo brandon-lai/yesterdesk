@@ -76,8 +76,12 @@ export class SoundPlayer {
 
   async play(e: SoundEvent, opts: { volume?: number } = {}): Promise<number> {
     const ctx = shared
-    const ok = !this.muted && !!ctx && ctx.state === "running" && !!this.recipes[e]
-    this.log.push({ event: e, at: performance.now(), played: ok })
+    const now = performance.now()
+    // The same sound asked for twice at once (a re-run effect, a key and a
+    // click on one action) plays once, rather than stacking into a phased double.
+    const twice = this.log.some((l) => l.event === e && l.played && now - l.at < 80)
+    const ok = !twice && !this.muted && !!ctx && ctx.state === "running" && !!this.recipes[e]
+    this.log.push({ event: e, at: now, played: ok })
     if (!ok) return 0
     const buf = await this.render(e)
     if (!buf || this.muted) return 0
