@@ -1623,3 +1623,50 @@
   white-space: nowrap;
   pointer-events: none;
 }
+
+/* ------------------------------ About ------------------------------ */
+
+/* A band of the boot screen's sky under our own name, then the notice. */
+.w95 .yd-about .yd-dlg {
+  width: 356px;
+  max-width: none;
+  gap: 12px;
+}
+.w95 .yd-about-banner {
+  display: flex;
+  align-items: center;
+  margin: -12px -12px 0;
+  padding-left: 18px;
+  background: var(--w95-navy);
+}
+.w95 .yd-about-mark {
+  font-family: "Libre Franklin Variable", sans-serif;
+  font-size: 26px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.3px;
+  color: var(--w95-hi);
+  text-shadow: 2px 2px 0 var(--w95-dark);
+  -webkit-font-smoothing: antialiased;
+}
+.w95 .yd-about-text {
+  padding: 0 4px;
+  white-space: normal;
+}
+.w95 .yd-about-text p + p {
+  margin-top: 8px;
+}
+.w95 .yd-about-caption {
+  font-weight: 700;
+}
+.w95 .yd-rule {
+  height: 2px;
+  margin: 12px 0;
+  border: 0;
+  box-shadow:
+    inset 0 1px var(--w95-shadow),
+    inset 0 -1px var(--w95-hi);
+}
+.w95 .yd-about .yd-btnrow {
+  justify-content: flex-end;
+}

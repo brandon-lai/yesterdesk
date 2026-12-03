@@ -4,7 +4,8 @@
 import "./win95.css"
 import { Px, svgUrl, tileUrl } from "../../engine/pixelart"
 import { escapeMnemonic } from "../../engine/menu-model"
-import type { DialogOptions, DisplayOptions, FilesOptions, MinesOptions, PaintOptions, TextOptions } from "../../engine/app-options"
+import type { AboutOptions, DialogOptions, DisplayOptions, FilesOptions, MinesOptions, PaintOptions, TextOptions } from "../../engine/app-options"
+import { clouds, pictureUrl } from "../../engine/procedural"
 import type { MenuEntry, ThemePack } from "../../engine/types"
 import { Boot, Frame, Shutdown, Taskbar } from "./components"
 import icons from "./icons"
@@ -217,7 +218,20 @@ const pack: ThemePack = {
       sheet: true,
       options: { previewMonitor: true, apply: "buttons", modes: ["tile", "center"], tab: "Background" } satisfies DisplayOptions,
     },
-    about: { title: "About Yesterdesk", icon: "help", size: { w: 380, h: 300 }, resizable: false, sheet: true },
+    about: {
+      title: "About Yesterdesk",
+      icon: "help",
+      size: { w: 380, h: 300 },
+      resizable: false,
+      sheet: true,
+      options: {
+        // A band of the boot screen's sky, drawn for the site, under our own name.
+        banner: {
+          h: 64,
+          css: async (w, h) => `url("${await pictureUrl(`w95-about-${w}x${h}`, () => clouds(w, h, { seed: 21, cover: 0.62, levels: 6, top: [8, 40, 168], bottom: [96, 150, 232] }))}") center / ${w}px ${h}px no-repeat`,
+        },
+      } satisfies AboutOptions,
+    },
     dialog: {
       title: "",
       icon: "",

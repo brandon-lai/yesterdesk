@@ -1,5 +1,5 @@
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
-import { CREDITS_URL, NOTICE, PRIVACY, REPO_URL } from "./copy"
+import { CREDITS_URL, NOTICE, PRIVACY, REPO_URL } from "@/lib/copy"
 
 export function AboutDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
   return (

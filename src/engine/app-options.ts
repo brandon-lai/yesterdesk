@@ -103,3 +103,11 @@ export interface DisplayOptions {
   tab?: string
   labels?: Partial<Record<"wallpaper" | "display" | "browse" | "tile" | "center" | "stretch" | "ok" | "cancel" | "apply" | "none", string>>
 }
+
+export interface AboutOptions {
+  /** A picture across the top, drawn for the era: a CSS background for a box of that size. */
+  banner?: { h: number; css: (w: number, h: number) => Promise<string> }
+  /** The line under the name; "{era}" and "{year}" fill in. */
+  caption?: string
+  labels?: Partial<Record<"ok" | "credits" | "storage" | "kept" | "mayClear", string>>
+}
