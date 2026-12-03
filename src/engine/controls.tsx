@@ -1,6 +1,7 @@
 // Shared controls for apps. They emit the yd-* vocabulary each pack skins;
 // behaviour (mnemonics, the default button, Escape) lives here once.
-import type { ButtonHTMLAttributes, KeyboardEvent } from "react"
+import type { ButtonHTMLAttributes, KeyboardEvent, ReactElement } from "react"
+import { Tooltip } from "@base-ui/react/tooltip"
 import { MnemonicLabel } from "./Menus"
 import { parseMnemonic, stripMnemonic } from "./menu-model"
 import { useEngine } from "./react"
@@ -75,4 +76,23 @@ export function dialogKeys(e: KeyboardEvent<HTMLElement>, opts: { onEscape?: () 
     }
   }
   return false
+}
+
+/**
+ * An era tooltip, skinned by the pack's .yd-tip. It waits for a hover pause
+ * the way the period's tooltips did, and lives inside the screen so it
+ * scales with it.
+ */
+export function Tip({ label, children, side = "bottom" }: { label: string; children: ReactElement<Record<string, unknown>>; side?: "top" | "bottom" | "left" | "right" }) {
+  const eng = useEngine()
+  return (
+    <Tooltip.Root>
+      <Tooltip.Trigger delay={600} closeDelay={0} render={children} />
+      <Tooltip.Portal container={eng.screen.el}>
+        <Tooltip.Positioner className="ydm-pos" side={side} align="start" sideOffset={2} alignOffset={10} collisionPadding={2}>
+          <Tooltip.Popup className="yd-tip">{label}</Tooltip.Popup>
+        </Tooltip.Positioner>
+      </Tooltip.Portal>
+    </Tooltip.Root>
+  )
 }

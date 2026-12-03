@@ -71,6 +71,12 @@ export interface PaintOptions {
   undo?: number
   /** File menu items that set the picture as the wallpaper. */
   setAsWallpaper?: boolean
+  /** The window title: "{doc} - {app}" (Windows 95), "{doc}" (the Macs). */
+  titleFormat?: string
+  /** The era's names for the tools, shown in tooltips and read by screen readers. */
+  toolNames?: Partial<Record<PaintTool, string>>
+  /** Asked when closing unsaved work; "{doc}" is the picture's name. Buttons: save, discard, cancel. */
+  savePrompt?: TextOptions["savePrompt"]
 }
 
 export type PaintTool = "pencil" | "brush" | "eraser" | "line" | "rect" | "frect" | "rrect" | "ellipse" | "fellipse" | "fill" | "spray" | "text" | "select" | "picker"
