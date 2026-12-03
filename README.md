@@ -139,6 +139,7 @@ Where period accuracy and operability pulled apart, operability won in these pla
 ### Touch
 
 - **The fixed screen scales down with letterboxing,** and taps map to clicks.
+- **One finger is the mouse; two fingers zoom and pan the page.** A 1024-wide era such as Mac OS X scales to about 0.38 on a 390-wide phone held upright, too small to read, so the screen allows pinch-zoom (`touch-action: pinch-zoom`). Title bars, the Dock, the paint canvases and the game boards keep `touch-action: none`, so a drag that starts on them never becomes a page pan. Double-tap zoom stays off, since a double-tap is a double-click. Measured at 390×844 with touch emulation: a pinch took the page from 1.00 to 2.50, a one-finger icon drag still moved the icon, a one-finger drag on the desktop still drew a selection band, and a double-tap still opened an icon in System 1, Windows 95 and Mac OS X. iOS Safari isn't verified; it's on the real-device list.
 - **A double-tap is a double-click:** two taps within the era's double-click time (at least 400 ms on touch) and 24 px of each other.
 - **A long press opens the context menu.** Nothing works only by press-and-hold: every command it reaches is also in a menu.
 
