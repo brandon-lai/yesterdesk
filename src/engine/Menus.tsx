@@ -209,7 +209,7 @@ export function MenuBar({ menus, orientation = "horizontal", className, label }:
   return (
     <Menubar modal={false} orientation={orientation} loopFocus className={`ydm-bar${className ? ` ${className}` : ""}`} aria-label={label ?? "Menu bar"} data-orientation={orientation}>
       {menus.map((menu) => (
-        <Menu.Root key={menu.id} modal={false}>
+        <Menu.Root key={menu.id}>
           <Menu.Trigger className="ydm-trigger" data-menu={menu.id} data-mn={parseMnemonic(menu.label).key?.toLowerCase()} aria-label={menu.icon ? stripMnemonic(menu.label) : undefined}>
             {menu.icon ? <MenuIcon id={menu.icon} /> : <MnemonicLabel text={menu.label} dialect={d} />}
           </Menu.Trigger>
