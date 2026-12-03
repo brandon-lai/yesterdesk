@@ -414,6 +414,10 @@ export interface PackManifest {
   screen: Size
   /** Colours for the sleeping preview before the pack loads. */
   swatch: { desktop: string; chrome: string }
+  /** A still of the desk a visitor gets the first time they open the era, at
+   *  its own resolution, rendered by scripts/posters.mjs into the pack's folder.
+   *  The timeline shows it while the exhibit sleeps. */
+  poster: string
   /** An emulator elsewhere that runs the real system. Only ever a link out:
    *  nothing of theirs is embedded or fetched. */
   realThing?: { by: string; url: string }

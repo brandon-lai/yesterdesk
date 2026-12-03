@@ -44,6 +44,7 @@
   --hairline-on-room: oklch(0.975 0.006 40 / 0.1);
   --scrim: oklch(0.19 0.02 40 / 0.62);
   --track-light-glow: oklch(0.42 0.12 28 / 0.6);
+  --track-light-pool: oklch(0.5 0.12 40 / 0.55);
   --paper-shadow: 0 0 0 1px var(--shadow-ring), 0 14px 32px -14px var(--shadow-drop);
 
   /* shadcn's variables, mapped from the tokens above */
@@ -230,4 +231,166 @@
       scale: 0.97;
     }
   }
+}
+
+/* The timeline (src/shell/Landing.tsx). One sideways track, exhibits at equal
+   steps on a brass rail, each with its year and a paper placard. The track's
+   edges line up with the page's content column and bleed to the window. */
+@layer components {
+  .yd-track {
+    --ex-w: min(78vw, 20rem);
+    --ex-gap: clamp(1.5rem, 4vw, 3.5rem);
+    --edge: max(1.5rem, calc((100% - 72rem) / 2 + 1.5rem));
+    position: relative;
+    display: flex;
+    column-gap: var(--ex-gap);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--edge);
+    padding: 2rem var(--edge) 2.5rem;
+    scrollbar-width: thin;
+    scrollbar-color: var(--brass-400) transparent;
+  }
+  .yd-exhibit {
+    position: relative;
+    isolation: isolate;
+    flex: 0 0 var(--ex-w);
+    scroll-snap-align: start;
+    border-radius: 6px;
+  }
+  .yd-exhibit:has(.yd-ex-link:focus-visible) {
+    outline: 2px solid var(--ring);
+    outline-offset: 6px;
+  }
+  /* The track light: a warm pool on the wall behind the lit exhibit. */
+  .yd-exhibit::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: -2rem calc(var(--ex-gap) / -2) auto;
+    height: calc(var(--ex-w) * 0.75 + 5rem);
+    background: radial-gradient(closest-side, var(--track-light-pool), transparent);
+    opacity: 0;
+    transition: opacity 200ms var(--ease-out-ui);
+    pointer-events: none;
+  }
+  .yd-exhibit[data-lit]::before {
+    opacity: 1;
+  }
+  .yd-ex-box {
+    display: flex;
+    align-items: flex-end;
+    height: calc(var(--ex-w) * 0.75);
+  }
+  .yd-ex-screen {
+    position: relative;
+    width: 100%;
+    overflow: hidden;
+    border-radius: 2px;
+    background: var(--room);
+  }
+  /* The bezel's edge: a hairline in the room's colour, over whatever the screen shows. */
+  .yd-ex-screen::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    border-radius: inherit;
+    box-shadow: inset 0 0 0 1px var(--room);
+    pointer-events: none;
+  }
+  .yd-ex-screen > img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    filter: brightness(0.62) saturate(0.85);
+    transition: filter 200ms var(--ease-out-ui);
+  }
+  .yd-exhibit[data-lit] .yd-ex-screen > img {
+    filter: none;
+  }
+  /* The live preview fades in over the poster once its desk has painted. It
+     only ever exists when scripts run, so hiding it until then hides nothing. */
+  .yd-preview {
+    position: absolute;
+    inset: 0;
+    transition: opacity 200ms var(--ease-out-ui);
+  }
+  .yd-preview:not([data-shown]) {
+    opacity: 0;
+  }
+  /* Shrinking back from an era lands on the desk itself, with no fade. */
+  .yd-zooming .yd-preview:has(.yd-phase[data-phase="desk"]) {
+    opacity: 1;
+    transition: none;
+  }
+  .yd-ex-rail {
+    position: relative;
+    height: 2px;
+    margin-top: 1rem;
+  }
+  .yd-ex-rail::before {
+    content: "";
+    position: absolute;
+    inset: 0 calc(var(--ex-gap) / -2);
+    background: var(--rail);
+  }
+  .yd-ex-year {
+    border-inline-start: 2px solid var(--rail);
+    padding: 0.5rem 0 0 0.625rem;
+    font-family: var(--font-display);
+    font-size: clamp(28px, 3vw, 40px);
+    font-stretch: 125%;
+    font-weight: 600;
+    font-variant-numeric: lining-nums tabular-nums;
+    line-height: 1;
+    color: var(--brass-300);
+  }
+  .yd-placard {
+    margin-top: 1rem;
+    border: 1px solid transparent;
+    border-radius: 3px;
+    background: var(--paper);
+    box-shadow: var(--paper-shadow);
+    padding: 0.75rem 1rem;
+    color: var(--ink);
+    hanging-punctuation: first;
+  }
+  .yd-ex-link {
+    color: inherit;
+    text-decoration: none;
+    outline: none;
+  }
+  /* The whole exhibit is the link's target. */
+  .yd-ex-link::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+  }
+  @media (hover: hover) {
+    .yd-exhibit:hover .yd-ex-link {
+      text-decoration: underline;
+      text-decoration-thickness: 1px;
+    }
+  }
+}
+
+/* The zoom between the wall and an era (src/shell/zoom.ts). */
+.yd-zooming .yd-era-main .yd-screen {
+  view-transition-name: yd-zoom;
+}
+:root[data-vt="zoom"]::view-transition-old(root),
+:root[data-vt="zoom"]::view-transition-new(root),
+:root[data-vt="zoom"]::view-transition-group(yd-zoom),
+:root[data-vt="zoom"]::view-transition-old(yd-zoom),
+:root[data-vt="zoom"]::view-transition-new(yd-zoom) {
+  animation-duration: var(--dur-zoom);
+  animation-timing-function: var(--ease-out-ui);
+}
+:root[data-vt="fade"]::view-transition-old(root),
+:root[data-vt="fade"]::view-transition-new(root) {
+  animation-duration: 200ms;
+  animation-timing-function: var(--ease-out-ui);
 }

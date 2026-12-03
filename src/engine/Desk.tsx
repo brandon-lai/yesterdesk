@@ -109,7 +109,10 @@ export function Desk({
   errRef.current = onError
   useEffect(() => {
     let live = true
-    loadEra(manifest, { fresh: freshAtMount, readOnly: preview }).then(
+    // A preview opened just after leaving its era waits for that desk's last save.
+    ;(preview ? desksSettled() : Promise.resolve())
+      .then(() => loadEra(manifest, { fresh: freshAtMount, readOnly: preview }))
+      .then(
       (l) => live && setLoaded(l),
       (e: Error) => live && errRef.current?.(e),
     )
@@ -176,7 +179,9 @@ function Session({
   useEffect(() => {
     if (preview) {
       eng.ui.getState().setPhase("desk")
-      return
+      // Shown once the desk has painted, so the timeline can fade it in.
+      const raf = requestAnimationFrame(() => onReadyRef.current?.({ eng, flush: async () => {}, shutDown: () => {} }))
+      return () => cancelAnimationFrame(raf)
     }
     liveSessions++
     const auto = createAutosave<DeskState>((s) => saveDesk(s), {
@@ -273,7 +278,7 @@ function Session({
         width={pack.screen.width}
         height={pack.screen.height}
         className={pack.className}
-        pixelated={pack.screen.pixelated}
+        pixelated={pack.screen.pixelated && !preview}
         letterbox={pack.screen.letterbox}
         fill={fill}
         label={`${manifest.name} desktop`}

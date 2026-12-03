@@ -24,7 +24,8 @@ import type { DeskSettings, PackManifest } from "@/engine/types"
 import { loadArchived, swapArchived } from "@/fs/desks"
 import type { PersistState } from "@/fs/persist"
 import { AboutDialog } from "./AboutDialog"
-import { linkClick, navigate } from "./router"
+import { navigate, plainClick } from "./router"
+import { zoomOut } from "./zoom"
 
 const FILL_KEY = "yesterdesk.fill"
 const fillListeners = new Set<() => void>()
@@ -104,11 +105,11 @@ export default function EraPage({ manifest, fresh }: { manifest: PackManifest; f
         <a
           href="/"
           onClick={(e) => {
-            if (handle) {
-              // Leaving saves the desk on the way out, as a shutdown would.
-              void handle.flush()
-            }
-            linkClick(e)
+            if (!plainClick(e)) return
+            e.preventDefault()
+            // Leaving saves the desk on the way out, as a shutdown would.
+            void handle?.flush()
+            zoomOut(manifest.id)
           }}
           className="my-auto inline-flex h-9 items-center gap-1.5 rounded-sm px-2.5 text-[13px] font-[560] text-on-wall-muted no-underline outline-none hover:text-on-wall focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-room"
         >
@@ -152,7 +153,7 @@ export default function EraPage({ manifest, fresh }: { manifest: PackManifest; f
           </DropdownMenu>
         </div>
       </header>
-      <main className="relative min-h-0 flex-1" aria-label={`${manifest.name} screen`}>
+      <main className="yd-era-main relative min-h-0 flex-1" aria-label={`${manifest.name} screen`}>
         {error ? (
           <DeskError
             error={error}
@@ -168,7 +169,7 @@ export default function EraPage({ manifest, fresh }: { manifest: PackManifest; f
             fresh={session.fresh}
             fill={fill}
             onReady={setHandle}
-            onExit={() => navigate("/")}
+            onExit={() => zoomOut(manifest.id)}
             onPersist={setPersist}
             onError={setError}
           />

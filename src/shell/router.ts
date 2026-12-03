@@ -27,13 +27,19 @@ export function navigate(to: string, opts: { replace?: boolean } = {}) {
   notify()
 }
 
+/** True for a plain click on a same-site link: the page handles it. A modified
+ *  click (new tab, new window, download) is left to the browser. */
+export function plainClick(e: MouseEvent<HTMLAnchorElement>): boolean {
+  if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return false
+  const a = e.currentTarget
+  if (a.target && a.target !== "_self") return false
+  return new URL(a.href).origin === location.origin
+}
+
 /** An anchor's onClick that navigates in-page but leaves modified clicks to the browser. */
 export function linkClick(e: MouseEvent<HTMLAnchorElement>) {
-  if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
-  const a = e.currentTarget
-  if (a.target && a.target !== "_self") return
-  const url = new URL(a.href)
-  if (url.origin !== location.origin) return
+  if (!plainClick(e)) return
   e.preventDefault()
+  const url = new URL(e.currentTarget.href)
   navigate(url.pathname + url.search)
 }
