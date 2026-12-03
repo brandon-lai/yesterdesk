@@ -46,8 +46,8 @@ export interface TextOptions {
 export interface FilesOptions {
   /** Windows 95's My Computer: a root of drives, plus Control Panel. */
   computer?: { label: string; drive: string; controlPanel?: string }
-  /** A status bar with the item count and size. */
-  statusBar?: boolean
+  /** A status bar: Explorer's item count and size, or File Manager's free space and file total. */
+  statusBar?: boolean | "manager"
   /** The menu labels of the view modes. */
   views?: ("icons" | "small" | "list" | "details")[]
   /** Window chrome inside the window: a toolbar of the folder's path. */
@@ -56,8 +56,10 @@ export interface FilesOptions {
   diskInfo?: boolean | "line"
   /** The Type column's words: "Text Document", "File Folder". */
   types?: Partial<Record<"folder" | "text" | "picture" | "unknown", string>>
-  /** Explorer's title: "Exploring - {dir}". */
+  /** Explorer's title: "Exploring - {dir}", or File Manager's "File Manager - [{path}\\*.*]" ({path} is C:\\DOCS). */
   exploring?: string
+  /** File Manager's drive bar, in place of Explorer's pane headings: the drive's label, "C: [YESTERDISK]". */
+  driveBar?: string
   /** Applications shown as icons in a folder (System 1's disk held MacPaint): folder path to app ids. */
   apps?: Record<string, AppId[]>
 }
@@ -124,4 +126,23 @@ export interface AboutOptions {
   /** The line under the name; "{era}" and "{year}" fill in. */
   caption?: string
   labels?: Partial<Record<"ok" | "credits" | "storage" | "kept" | "mayClear", string>>
+}
+
+export interface ProgramItem {
+  id: string
+  label: string
+  icon: string
+  app: AppId
+  props?: Record<string, unknown>
+  /** Bring its window forward instead of opening a second one (File Manager, Control Panel). */
+  single?: boolean
+}
+
+export interface ProgramsOptions {
+  /** The program groups, in order: each a small window of icons inside Program Manager. */
+  groups?: { id: string; title: string; items: ProgramItem[] }[]
+  /** Where each group starts, in the workspace's pixels; a group not listed starts minimized. */
+  initial?: Record<string, { x: number; y: number; w: number; h: number }>
+  /** The icon of a minimized group. */
+  groupIcon?: string
 }

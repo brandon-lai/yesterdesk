@@ -138,7 +138,9 @@ export function Desktop() {
   const dbl = useDoubleClick()
   const typed = useRef({ s: "", t: 0 })
 
+  const bare = b.desktopIcons === false
   const items: DeskItem[] = useMemo(() => {
+    if (bare) return []
     const full = (trashItems?.length ?? 0) > 0
     const sp: DeskItem[] = pack.special.map((s) => ({
       key: `@${s.key}`,
@@ -152,7 +154,7 @@ export function Desktop() {
     const names = list.map((e) => e.name)
     const fs: DeskItem[] = list.map((e) => ({ key: e.path, label: eng.label(e, names), icon: eng.iconOf(e), path: e.path, entry: e, drop: e.kind === "folder" ? `dir:${e.path}` : undefined }))
     return [...sp, ...fs]
-  }, [entries, trashItems, pack, eng])
+  }, [entries, trashItems, pack, eng, bare])
   const byKey = useMemo(() => new Map(items.map((i) => [i.key, i])), [items])
 
   // Icons with no position yet take the first free slots (specials first, at their homes).
@@ -264,6 +266,10 @@ export function Desktop() {
   const displayLabel = `${pack.apps.display?.title ?? "Display"}…`
   useCtx("desktop", (at) => {
     select([])
+    // A bare desktop has nothing of its own to offer. Under a screen-level
+    // menu (NeXTSTEP), the right button brings up the desktop's menus where
+    // the pointer is, as it did there; Windows 3.1's desktop had no menu.
+    if (bare) return b.menus === "in-window" || !pack.desktopMenus ? null : pack.desktopMenus(eng, eng.desktop).map((m) => ({ kind: "submenu" as const, id: m.id, label: m.label, items: m.items }))
     if (b.dialect === "win")
       return [
         {
@@ -329,6 +335,7 @@ export function Desktop() {
     if (e.button !== 0) return
     eng.desk.getState().focus(null)
     listRef.current?.focus({ preventScroll: true })
+    if (bare) return
     const base = e.ctrlKey || e.metaKey || e.shiftKey ? ui.getState().selected : []
     select(base)
     marquee(eng, e.nativeEvent, listRef.current!, base, select)
@@ -423,10 +430,10 @@ export function Desktop() {
     <div
       ref={listRef}
       className="yd-desktop"
-      role="listbox"
-      aria-label="Desktop"
-      aria-multiselectable="true"
-      aria-orientation="vertical"
+      role={bare ? undefined : "listbox"}
+      aria-label={bare ? undefined : "Desktop"}
+      aria-multiselectable={bare ? undefined : "true"}
+      aria-orientation={bare ? undefined : "vertical"}
       tabIndex={-1}
       style={{ background: wall || undefined }}
       data-drop="desktop"

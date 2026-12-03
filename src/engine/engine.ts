@@ -7,7 +7,7 @@ import type { SoundPlayer } from "./sound"
 import type { Volume } from "../fs/volume"
 import { FsError } from "../fs/volume"
 import * as idb from "../fs/idb"
-import { basename, checkNewName, dirname, displayName, isInside, join, uniqueName, type NameCheck } from "../fs/names"
+import { basename, checkNewName, dirname, displayName, isInside, join, shortName, uniqueName, type NameCheck } from "../fs/names"
 import { flyCaption, localRect, scaleTo } from "./anim"
 
 export type DialogKind = "alert" | "open" | "save" | "shutdown"
@@ -227,7 +227,7 @@ export function createEngine(init: EngineInit): Engine {
 
     pathLabel(path) {
       const segs = path.split("/").filter(Boolean)
-      if (b.dialect === "win") return `C:\\${segs.join("\\")}`
+      if (b.dialect === "win") return `C:\\${(b.extensions === "8.3" ? segs.map((g) => shortName(g)) : segs).join("\\")}`
       if (b.dialect === "mac") return [pack.vocab.disk, ...segs].join(":")
       return `/${segs.join("/")}`
     },

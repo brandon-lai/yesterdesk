@@ -181,7 +181,9 @@ export default function FilesApp() {
     setSel((s) => (s.every((k) => byKey.has(k)) ? s : s.filter((k) => byKey.has(k))))
   }, [byKey])
 
-  const title = explorer ? (o.exploring ?? "Exploring - {dir}").replace("{dir}", dirLabel(dir)) : dirLabel(dir)
+  const title = explorer
+    ? (o.exploring ?? "Exploring - {dir}").replace("{dir}", dirLabel(dir)).replace("{path}", virtual ? dirLabel(dir) : eng.pathLabel(dir).replace(/\\$/, ""))
+    : dirLabel(dir)
   const icon = dirIcon(dir)
   useEffect(() => {
     eng.desk.getState().setTitle(id, title)
@@ -571,7 +573,14 @@ export default function FilesApp() {
   )
 
   const n = sel.length || items.length
-  const status = o.statusBar ? (
+  const commas = (x: number) => x.toLocaleString("en-US")
+  const status =
+    o.statusBar === "manager" ? (
+      <div className="yd-statusbar" role="status">
+        <span className="yd-status-cell">{sel.length ? `Selected ${sel.length} file(s) (${commas(selTotal)} bytes)` : free !== null ? `C: ${commas(Math.floor(free / 1024))}KB free` : ""}</span>
+        <span className="yd-status-cell">{`Total ${items.length} file(s) (${commas(total)} bytes)`}</span>
+      </div>
+    ) : o.statusBar ? (
     <div className="yd-statusbar" role="status">
       <span className="yd-status-cell">{sel.length ? `${n} object(s) selected` : `${n} object(s)`}</span>
       <span className="yd-status-cell">{dir === COMPUTER || dir === "/" ? (free !== null ? `Free Space: ${fmtBig(free)}` : "") : fmtSize(sel.length ? selTotal : total, d)}</span>
@@ -596,10 +605,22 @@ export default function FilesApp() {
       {header}
       {explorer ? (
         <div className="yd-explorer">
-          <div className="yd-explorer-head">
-            <span>All Folders</span>
-            <span>{`Contents of '${dirLabel(dir)}'`}</span>
-          </div>
+          {o.driveBar ? (
+            <div className="yd-drivebar">
+              <button type="button" className="yd-drive" data-current="" aria-label={`Drive C, ${o.driveBar}`} onClick={() => go("/")}>
+                <Icon id="drive" size="sm" />
+                <span aria-hidden="true">c</span>
+              </button>
+              <span className="yd-drivebar-label" aria-hidden="true">
+                {o.driveBar}
+              </span>
+            </div>
+          ) : (
+            <div className="yd-explorer-head">
+              <span>All Folders</span>
+              <span>{`Contents of '${dirLabel(dir)}'`}</span>
+            </div>
+          )}
           <div className="yd-explorer-panes">
             <FolderTree eng={eng} dir={dir} label={dirLabel} onGo={(path) => go(path)} />
             {list}

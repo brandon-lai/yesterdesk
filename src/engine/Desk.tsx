@@ -158,6 +158,8 @@ function Session({
   const finishBoot = () => {
     eng.desk.getState().bumpBoots()
     eng.ui.getState().setPhase("desk")
+    // The era's shell opens quietly, under the startup sound.
+    for (const s of pack.startup ?? []) if (!eng.desk.getState().windows.some((w) => w.app === s.app)) eng.desk.getState().open(s.app, s.props ?? {}, { at: s.at, size: s.size })
     requestAnimationFrame(() => {
       if (window.__yd?.eng === eng) window.__yd.readyAt = performance.now()
     })

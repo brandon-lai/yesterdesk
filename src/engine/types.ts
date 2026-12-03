@@ -7,7 +7,7 @@
 import type { ComponentType, ReactNode } from "react"
 
 export type EraId = string
-export type AppId = "files" | "text" | "paint" | "minesweeper" | "puzzle" | "display" | "about" | "dialog"
+export type AppId = "files" | "text" | "paint" | "minesweeper" | "puzzle" | "display" | "about" | "dialog" | "programs"
 
 export interface Point {
   x: number
@@ -64,6 +64,12 @@ export interface BehaviourRules {
   folders: "spatial" | "browse"
   /** Ask before shutting down (Windows asks; the Macs just do it). */
   confirmShutdown: boolean
+  /**
+   * Icons on the desktop: the shared Desktop folder's files and the era's
+   * special icons. Windows 3.1 and NeXTSTEP kept the desktop bare, and their
+   * files live in File Manager or the File Viewer. Defaults to true.
+   */
+  desktopIcons?: boolean
 }
 
 /* ------------------------- Menus as data -------------------------- */
@@ -382,6 +388,12 @@ export interface ThemePack {
   desktopMenus?: (eng: import("./engine").Engine, view: import("./engine").DesktopCommands) => MenuDef[]
   /** How the clock in the taskbar or menu bar reads: '3:27 PM'. */
   clock?: (d: Date) => string
+  /**
+   * Apps the era runs at every boot when none of their windows is open: the
+   * shell itself, such as Windows 3.1's Program Manager or NeXTSTEP's File
+   * Viewer.
+   */
+  startup?: { app: AppId; props?: Record<string, unknown>; at?: Point; size?: Size }[]
   /** Optional overrides of the engine's minimize and restore animations. */
   animations?: {
     minimize?: (el: HTMLElement, to: Rect | null, opts: AnimOpts) => Promise<void>
