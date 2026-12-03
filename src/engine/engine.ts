@@ -9,6 +9,7 @@ import { FsError } from "../fs/volume"
 import * as idb from "../fs/idb"
 import { basename, checkNewName, dirname, displayName, isInside, join, shortName, uniqueName, type NameCheck } from "../fs/names"
 import { flyCaption, localRect, scaleTo } from "./anim"
+import type { FolderView } from "./app-options"
 
 export type DialogKind = "alert" | "open" | "save" | "shutdown"
 
@@ -47,7 +48,7 @@ export interface DesktopCommands {
   newFolder(at?: Point): void
   newText(at?: Point): void
   /** A folder window's view mode, for the Finder's View menu (the desktop has none). */
-  view?: { current: "icons" | "list" | "details"; set(v: "icons" | "list" | "details"): void }
+  view?: { current: FolderView; set(v: FolderView): void }
   /** The folder a window shows; absent for the desktop. */
   dir?: string
   close?(): void
@@ -229,7 +230,8 @@ export function createEngine(init: EngineInit): Engine {
       const segs = path.split("/").filter(Boolean)
       if (b.dialect === "win") return `C:\\${(b.extensions === "8.3" ? segs.map((g) => shortName(g)) : segs).join("\\")}`
       if (b.dialect === "mac") return [pack.vocab.disk, ...segs].join(":")
-      return `/${segs.join("/")}`
+      // NeXT: the disk is the visitor's home directory, so the root reads /me.
+      return `/${[pack.vocab.disk, ...segs].join("/")}`
     },
 
     toLocal(cx, cy) {

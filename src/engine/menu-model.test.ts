@@ -107,6 +107,14 @@ describe("menu routing under each behaviour rule", () => {
     expect(allDisabled(r.bar!)).toBe(true)
   })
 
+  it("a dialog dims the commands in NeXT's column too", () => {
+    const hide = { id: "hide", label: "Hide", items: [], onSelect: () => {} }
+    const windows = [win("dlg", { app: "dialog", dialog: true })]
+    const r = routeMenus("vertical-column", windows[0], byWindow, [...desktop, hide], { windows })
+    expect(r.bar!.find((m) => m.id === "hide")?.disabled).toBe(true)
+    expect(hide).not.toHaveProperty("disabled")
+  })
+
   it("in-window menus are untouched by a dialog", () => {
     const windows = [win("a"), win("dlg", { app: "dialog", dialog: true, parent: "a" })]
     expect(routeMenus("in-window", windows[1], byWindow, desktop, { windows })).toEqual({ bar: null, barOwner: null, inWindow: byWindow })
@@ -137,6 +145,9 @@ describe("shortcuts", () => {
   it("writes shortcuts in each dialect", () => {
     expect(shortcutLabel({ key: "S", mod: true, shift: true }, "win")).toBe("Ctrl+Shift+S")
     expect(shortcutLabel({ key: "S", mod: true, shift: true }, "mac")).toBe("\u21E7\u2318S")
+    // NeXT writes the bare key equivalent: lowercase, uppercase with Shift.
+    expect(shortcutLabel({ key: "S", mod: true }, "next")).toBe("s")
+    expect(shortcutLabel({ key: "s", mod: true, shift: true }, "next")).toBe("S")
   })
 })
 

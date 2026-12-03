@@ -62,6 +62,18 @@ function useReleasePick() {
     }
   }, [])
 }
+/**
+ * A command that sits in the bar itself (NeXT's Hide and Quit): no menu
+ * opens; a press runs it, and focus goes back to the active window as after
+ * any pick.
+ */
+const runCommand = (eng: Engine, fn: () => void) => {
+  const now = performance.now()
+  if (now - pickedAt < 50) return
+  pickedAt = now
+  fn()
+  requestAnimationFrame(() => void afterPick(eng))
+}
 function afterPick(eng: Engine): HTMLElement | false | null {
   picked = false
   const a = document.activeElement as HTMLElement | null
@@ -152,7 +164,7 @@ export function MenuItems({ items }: { items: MenuEntry[] }) {
               </Menu.SubmenuTrigger>
               <Menu.Portal container={layer}>
                 <Menu.Positioner className="ydm-pos" side="right" align="start" sideOffset={m.subSideOffset ?? 0} alignOffset={m.subAlignOffset ?? 0} collisionPadding={0}>
-                  <Menu.Popup className="ydm-popup ydm-sub" onKeyDownCapture={(e) => onMnemonicKey(e, d)}>
+                  <Menu.Popup className="ydm-popup ydm-sub" data-title={stripMnemonic(it.label)} onKeyDownCapture={(e) => onMnemonicKey(e, d)}>
                     <MenuItems items={it.items} />
                   </Menu.Popup>
                 </Menu.Positioner>
@@ -192,6 +204,7 @@ function Popup({ menu, className }: { menu: MenuDef; className?: string }) {
     <Menu.Popup
       className={`ydm-popup${className ? ` ${className}` : ""}`}
       data-menu={menu.id}
+      data-title={stripMnemonic(menu.label)}
       finalFocus={finalFocus(eng)}
       onKeyDownCapture={(e) => onMnemonicKey(e, eng.pack.behaviour.dialect)}
     >
@@ -208,7 +221,10 @@ export function MenuBar({ menus, orientation = "horizontal", className, label }:
   const layer = eng.screen.el
   return (
     <Menubar modal={false} orientation={orientation} loopFocus className={`ydm-bar${className ? ` ${className}` : ""}`} aria-label={label ?? "Menu bar"} data-orientation={orientation}>
-      {menus.map((menu) => (
+      {menus.map((menu) =>
+        menu.onSelect ? (
+          <CommandTrigger key={menu.id} menu={menu} />
+        ) : (
         <Menu.Root key={menu.id}>
           <Menu.Trigger className="ydm-trigger" data-menu={menu.id} data-mn={parseMnemonic(menu.label).key?.toLowerCase()} aria-label={menu.icon ? stripMnemonic(menu.label) : undefined}>
             {menu.icon ? <MenuIcon id={menu.icon} /> : <MnemonicLabel text={menu.label} dialect={d} />}
@@ -226,8 +242,39 @@ export function MenuBar({ menus, orientation = "horizontal", className, label }:
             </Menu.Positioner>
           </Menu.Portal>
         </Menu.Root>
-      ))}
+        ),
+      )}
     </Menubar>
+  )
+}
+
+/**
+ * A command in the bar. It's still a Base UI menu root, so it takes part in
+ * the bar's arrow keys and typeahead; every request to open is cancelled, and
+ * a press (click, Enter or Space) runs the command instead. It drops the
+ * popup's ARIA, so it reads as a plain menu item.
+ */
+function CommandTrigger({ menu }: { menu: MenuDef }) {
+  const eng = useEngine()
+  return (
+    <Menu.Root
+      onOpenChange={(open, details) => {
+        if (!open) return
+        details.cancel()
+        if (details.reason === "trigger-press" && !menu.disabled && menu.onSelect) runCommand(eng, menu.onSelect)
+      }}
+    >
+      <Menu.Trigger
+        className="ydm-trigger"
+        data-menu={menu.id}
+        data-command=""
+        data-disabled={menu.disabled ? "" : undefined}
+        aria-disabled={menu.disabled || undefined}
+        render={(props) => <button {...(props as Record<string, unknown>)} aria-haspopup={undefined} aria-expanded={undefined} aria-controls={undefined} />}
+      >
+        <MnemonicLabel text={menu.label} dialect={eng.pack.behaviour.dialect} />
+      </Menu.Trigger>
+    </Menu.Root>
   )
 }
 

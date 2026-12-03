@@ -43,6 +43,9 @@ export interface TextOptions {
   timeDate?: boolean
 }
 
+/** How a folder window shows its contents; "browser" is NeXT's columns. */
+export type FolderView = "icons" | "list" | "details" | "browser"
+
 export interface FilesOptions {
   /** Windows 95's My Computer: a root of drives, plus Control Panel. */
   computer?: { label: string; drive: string; controlPanel?: string }
@@ -62,6 +65,14 @@ export interface FilesOptions {
   driveBar?: string
   /** Applications shown as icons in a folder (System 1's disk held MacPaint): folder path to app ids. */
   apps?: Record<string, AppId[]>
+  /** The view a folder opens in. */
+  defaultView?: FolderView
+  /** The view modes a folder offers, in menu order, with the era's names: { browser: "Browser", icons: "Icon" }. */
+  viewNames?: Partial<Record<FolderView, string>>
+  /** NeXT's shelf: folders kept above the browser, one click away. */
+  shelf?: string[]
+  /** Title the window with the folder's path (/me/Documents) instead of its name. */
+  titlePath?: boolean
 }
 
 export interface PaintOptions {

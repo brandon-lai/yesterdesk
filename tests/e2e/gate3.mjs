@@ -38,7 +38,15 @@ const menuItem = async (label) => {
 }
 const pickInDialog = async (label) => {
   await p.waitFor(`[...document.querySelectorAll('.yd-fd-item .yd-fd-name')].some(n=>n.textContent===${JSON.stringify(label)})`, { timeout: 8000 })
-  const it = await p.eval(`(()=>{const n=[...document.querySelectorAll('.yd-fd-item .yd-fd-name')].find(n=>n.textContent===${JSON.stringify(label)});const r=n.closest('.yd-fd-item').getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2}})()`)
+  // Aqua's sheet slides down from the title bar: wait for it to come to rest.
+  const at = () => p.eval(`(()=>{const n=[...document.querySelectorAll('.yd-fd-item .yd-fd-name')].find(n=>n.textContent===${JSON.stringify(label)});const r=n.closest('.yd-fd-item').getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2}})()`)
+  let it = await at()
+  for (let i = 0; i < 20; i++) {
+    await sleep(80)
+    const next = await at()
+    if (next.x === it.x && next.y === it.y) break
+    it = next
+  }
   await p.dblclick(it.x, it.y)
   await sleep(600)
 }

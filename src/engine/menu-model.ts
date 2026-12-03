@@ -61,7 +61,7 @@ export function routeMenus(
 export function dimMenus(menus: MenuDef[]): MenuDef[] {
   const dim = (items: MenuEntry[]): MenuEntry[] =>
     items.map((it) => (it.kind === "separator" ? it : it.kind === "submenu" ? { ...it, items: dim(it.items) } : { ...it, disabled: true }))
-  return menus.map((m) => ({ ...m, items: dim(m.items) }))
+  return menus.map((m) => ({ ...m, items: dim(m.items), ...(m.onSelect ? { disabled: true } : {}) }))
 }
 
 /** 'E&xit' -> { text: 'Exit', key: 'x', index: 1 }; '&&' is a literal '&'. */
@@ -140,8 +140,12 @@ export function findMnemonicMenu(menus: MenuDef[], letter: string): MenuDef | nu
   return menus.find((m) => parseMnemonic(m.label).key === l) ?? null
 }
 
-/** How a shortcut is written in each dialect: 'Ctrl+S', '⌘S'. */
+/**
+ * How a shortcut is written in each dialect: 'Ctrl+S', '⌘S', and NeXT's
+ * bare key equivalent, 's', which is 'S' with Shift (Command is implied).
+ */
 export function shortcutLabel(sc: Shortcut, dialect: BehaviourRules["dialect"]): string {
+  if (dialect === "next" && sc.key.length === 1) return `${sc.alt ? "\u2325" : ""}${sc.shift ? sc.key.toUpperCase() : sc.key.toLowerCase()}`
   const key = sc.key.length === 1 ? sc.key.toUpperCase() : sc.key === "Delete" ? "Del" : sc.key
   if (dialect === "win") {
     return [sc.mod && "Ctrl", sc.alt && "Alt", sc.shift && "Shift", key].filter(Boolean).join("+")

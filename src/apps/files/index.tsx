@@ -1,17 +1,17 @@
 // The file browser every era shares: My Computer and Explorer, the Finder's
 // windows, NeXT's viewer. One component; the pack names it and skins it.
-import { useEffect, useMemo, useRef, useState, type KeyboardEvent as RKeyboardEvent, type PointerEvent as RPointerEvent } from "react"
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent as RKeyboardEvent, type PointerEvent as RPointerEvent } from "react"
 import { Icon, useCtx, useDir, useDoubleClick, useEngine, useWinId, useWinProps, useWindowMenus } from "../../engine/react"
 import { RenameField } from "../../engine/Desktop"
 import { beginDrag, marquee } from "../../engine/dnd"
 import { neighbour } from "../../engine/grid"
 import { localRect } from "../../engine/anim"
-import type { FilesOptions } from "../../engine/app-options"
+import type { FilesOptions, FolderView } from "../../engine/app-options"
 import type { DesktopCommands, Engine } from "../../engine/engine"
 import type { Entry, MenuDef, MenuEntry } from "../../engine/types"
 import { basename, dirname, extOf } from "../../fs/names"
 
-type View = "icons" | "list" | "details"
+type View = FolderView
 type SortBy = "name" | "type" | "size" | "date"
 type Props = { dir: string; mode?: "explorer"; view?: View; sort?: SortBy; icon?: string }
 
@@ -83,7 +83,8 @@ export default function FilesApp() {
   const win = d === "win"
   const o = (pack.apps.files?.options ?? {}) as FilesOptions
   const dir = p.dir ?? "/"
-  const view: View = p.view ?? "icons"
+  const view: View = p.view ?? o.defaultView ?? "icons"
+  const browser = view === "browser"
   const sort: SortBy = p.sort ?? "name"
   const explorer = p.mode === "explorer"
   const virtual = isVirtual(dir)
@@ -119,8 +120,13 @@ export default function FilesApp() {
   const dirIcon = (path: string) => (path === "/" ? "drive" : path === COMPUTER ? "computer" : path === CONTROLS ? "control-panel" : path === TRASH ? "trash" : "folder")
 
   // Navigate: in place (Explorer, browse eras), or a window per folder (spatial eras).
-  const go = (path: string, from?: HTMLElement | null) => {
+  // NeXT's browser: after a move, focus follows into the new last column,
+  // selecting what `pending` names ("first", a path, or "" for nothing).
+  const pending = useRef<string | null>(null)
+  const go = (path: string, from?: HTMLElement | null, select = "") => {
     if (explorer || b.folders === "browse") {
+      if (browser && path === dir) return void listRef.current?.focus({ preventScroll: true })
+      if (browser) pending.current = select
       set({ dir: path })
       setSel([])
       setFocusKey(null)
@@ -131,6 +137,10 @@ export default function FilesApp() {
     eng.launch("files", { dir: path }, { title: dirLabel(path), reuse: (w) => w.props.dir === path && !w.props.mode })
   }
   const up = () => {
+    if (browser) {
+      if (dir !== "/") go(dirname(dir), null, dir)
+      return
+    }
     if (dir === COMPUTER) return
     if (dir === "/") {
       if (o.computer) go(COMPUTER)
@@ -176,14 +186,18 @@ export default function FilesApp() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [missing])
 
-  // Selections of items that left the folder are dropped.
+  // Selections of items that left the folder are dropped (once it has loaded).
   useEffect(() => {
+    if (!virtual && entries === null) return
     setSel((s) => (s.every((k) => byKey.has(k)) ? s : s.filter((k) => byKey.has(k))))
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [byKey])
 
   const title = explorer
     ? (o.exploring ?? "Exploring - {dir}").replace("{dir}", dirLabel(dir)).replace("{path}", virtual ? dirLabel(dir) : eng.pathLabel(dir).replace(/\\$/, ""))
-    : dirLabel(dir)
+    : o.titlePath && !virtual && dir !== TRASH
+      ? eng.pathLabel(dir)
+      : dirLabel(dir)
   const icon = dirIcon(dir)
   useEffect(() => {
     eng.desk.getState().setTitle(id, title)
@@ -233,11 +247,14 @@ export default function FilesApp() {
   const canDelete = sel.length > 0 && selected().every((i) => i.entry)
 
   const setView = (v: View) => set({ view: v })
-  const viewItems = (): MenuEntry[] => [
-    { id: "v-icons", label: win ? "Lar&ge Icons" : "by Icon", radio: true, checked: view === "icons", onSelect: () => setView("icons") },
-    { id: "v-list", label: win ? "&List" : "by Small Icon", radio: true, checked: view === "list", onSelect: () => setView("list") },
-    { id: "v-details", label: win ? "&Details" : "by Name", radio: true, checked: view === "details", onSelect: () => setView("details") },
-  ]
+  const viewItems = (): MenuEntry[] =>
+    o.viewNames
+      ? Object.entries(o.viewNames).map(([v, label]) => ({ id: `v-${v}`, label, radio: true, checked: view === v, onSelect: () => setView(v as View) }))
+      : [
+          { id: "v-icons", label: win ? "Lar&ge Icons" : "by Icon", radio: true, checked: view === "icons", onSelect: () => setView("icons") },
+          { id: "v-list", label: win ? "&List" : "by Small Icon", radio: true, checked: view === "list", onSelect: () => setView("list") },
+          { id: "v-details", label: win ? "&Details" : "by Name", radio: true, checked: view === "details", onSelect: () => setView("details") },
+        ]
   const arrangeItems = (): MenuEntry[] => [
     { id: "by-name", label: win ? "by &Name" : "by Name", radio: true, checked: sort === "name", onSelect: () => set({ sort: "name" }) },
     { id: "by-type", label: win ? "by &Type" : "by Kind", radio: true, checked: sort === "type", onSelect: () => set({ sort: "type" }) },
@@ -367,7 +384,7 @@ export default function FilesApp() {
     listRef.current?.focus({ preventScroll: true })
     const base = e.ctrlKey || e.metaKey || e.shiftKey ? sel : []
     setSel(base)
-    if (view !== "details") marquee(eng, e.nativeEvent, listRef.current!, base, setSel)
+    if (view !== "details" && !browser) marquee(eng, e.nativeEvent, listRef.current!, base, setSel)
   }
 
   const onItemDown = (e: RPointerEvent<HTMLDivElement>, it: Item) => {
@@ -400,6 +417,8 @@ export default function FilesApp() {
       from: "folder",
       onClick: () => {
         if (!toggle && !e.shiftKey && next.length > 1) setSel([it.key])
+        // The browser opens a folder into the next column on a click.
+        if (browser && !toggle && !e.shiftKey && it.kind === "folder") go(it.key)
       },
     })
   }
@@ -429,6 +448,15 @@ export default function FilesApp() {
     const cur = focusKey && byKey.has(focusKey) ? focusKey : (sel[sel.length - 1] ?? null)
     const dirs = { ArrowUp: "up", ArrowDown: "down", ArrowLeft: "left", ArrowRight: "right" } as const
     const mod = e.ctrlKey || e.metaKey
+    if (browser && (e.key === "ArrowLeft" || e.key === "ArrowRight") && !mod && !e.shiftKey && !e.altKey) {
+      // Left goes back a column with the folder you came from selected; right
+      // goes into the selected folder.
+      e.preventDefault()
+      const it = cur ? byKey.get(cur) : null
+      if (e.key === "ArrowLeft") up()
+      else if (it?.kind === "folder") go(it.key, null, "first")
+      return
+    }
     if (e.key in dirs && !(mod && e.key === "ArrowUp" && !win)) {
       e.preventDefault()
       if (!cur) return moveTo(items[0]?.key ?? null, false, false)
@@ -474,14 +502,47 @@ export default function FilesApp() {
   }
 
   const tabKey = focusKey && byKey.has(focusKey) ? focusKey : (sel.find((k) => byKey.has(k)) ?? items[0]?.key)
+
+  // Once the browser's new folder has loaded: select what `pending` names and focus it.
+  useLayoutEffect(() => {
+    const want = pending.current
+    if (want === null || (!virtual && entries === null)) return
+    pending.current = null
+    const k = want === "first" ? (items[0]?.key ?? null) : want && byKey.has(want) ? want : null
+    if (k) {
+      setSel([k])
+      setFocusKey(k)
+      setAnchor(k)
+    }
+    const t = (k ? itemEl(k) : null) ?? listRef.current
+    t?.focus({ preventScroll: true })
+    t?.scrollIntoView({ block: "nearest", inline: "nearest" })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [items])
+  const browseRef = useRef<HTMLDivElement>(null)
+  const [ncols, setNcols] = useState(3)
+  const { entries: rootEntries } = useDir(browser && o.shelf?.length ? "/" : null)
+  useLayoutEffect(() => {
+    const el = browseRef.current
+    if (!el) return
+    const fit = () => setNcols(Math.max(1, Math.floor(el.clientWidth / 150)))
+    fit()
+    const ro = new ResizeObserver(fit)
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [browser])
+  // The last column stays in view as the path grows past the window.
+  useLayoutEffect(() => {
+    const el = browseRef.current
+    if (el) el.scrollLeft = el.scrollWidth
+  }, [dir, ncols, browser])
   const total = items.reduce((n, i) => n + (i.entry?.kind !== "folder" ? (i.entry?.size ?? 0) : 0), 0)
   const selTotal = selected().reduce((n, i) => n + (i.entry?.kind !== "folder" ? (i.entry?.size ?? 0) : 0), 0)
   const dropKey = virtual ? undefined : inTrash ? "trash" : `dir:${dir}`
   const small = view !== "icons"
 
-  const list = (
-    <div className="yd-files-pane">
-      {view === "details" ? (
+  const head =
+    view === "details" ? (
         <div className="yd-files-head" role="presentation">
           {(
             [
@@ -496,7 +557,8 @@ export default function FilesApp() {
             </button>
           ))}
         </div>
-      ) : null}
+      ) : null
+  const listbox = (
       <div
         ref={listRef}
         className="yd-files-items yd-scroll"
@@ -569,6 +631,70 @@ export default function FilesApp() {
           )
         })}
       </div>
+  )
+  const list = (
+    <div className="yd-files-pane">
+      {head}
+      {listbox}
+    </div>
+  )
+
+  // NeXT's browser: the shelf, then a column per folder on the path, each
+  // under its icon, with the folder you're in last; the columns past it
+  // stand empty (the first shows a lone selection's icon).
+  const chain = virtual ? [] : dir === "/" ? ["/"] : [...ancestors(dir), dir]
+  const lone = sel.length === 1 ? byKey.get(sel[0]) : undefined
+  const units = Math.max(ncols, chain.length)
+  const onBrowseRow = (e: RPointerEvent<HTMLElement>, entry: Entry, col: string) => {
+    if (e.button !== 0) return
+    if (dbl(e, `${id}:${entry.path}`) && entry.kind !== "folder") return void eng.openEntry(entry, { from: id })
+    if (entry.kind === "folder") go(entry.path)
+    else go(col, null, entry.path)
+  }
+  const shelf = (o.shelf ?? []).filter((path) => path === "/" || rootEntries?.some((e) => e.path === path && e.kind === "folder"))
+  const browserView = (
+    <div className="yd-browser">
+      {shelf.length ? (
+        <div className="yd-browser-shelf" role="toolbar" aria-label="Shelf">
+          {shelf.map((path) => (
+            <button key={path} type="button" className="yd-shelf-item" data-current={path === dir || undefined} data-drop={`dir:${path}`} onClick={() => go(path)}>
+              <Icon id={dirIcon(path)} size="lg" />
+              <span className="yd-shelf-label">{dirLabel(path)}</span>
+            </button>
+          ))}
+        </div>
+      ) : null}
+      <div ref={browseRef} className="yd-browser-scroll" style={{ "--bcols": ncols } as CSSProperties}>
+        {Array.from({ length: units }, (_, i) => {
+          const path = chain[i]
+          if (path === undefined) {
+            const shown = i === chain.length ? lone : undefined
+            return (
+              <div key={`blank-${i}`} className="yd-bunit" data-blank="">
+                <div className="yd-bhead" aria-hidden="true">
+                  {shown ? (
+                    <>
+                      <Icon id={shown.icon} size="lg" />
+                      <span className="yd-bhead-label">{shown.label}</span>
+                    </>
+                  ) : null}
+                </div>
+                <div className="yd-bcol" />
+              </div>
+            )
+          }
+          const last = i === chain.length - 1
+          return (
+            <div key={path} className="yd-bunit" data-current={last || undefined}>
+              <button type="button" className="yd-bhead" tabIndex={-1} data-drop={`dir:${path}`} onClick={() => go(path)}>
+                <Icon id={dirIcon(path)} size="lg" />
+                <span className="yd-bhead-label">{dirLabel(path)}</span>
+              </button>
+              {last ? listbox : <BrowserColumn path={path} child={chain[i + 1]} label={dirLabel} onRow={onBrowseRow} />}
+            </div>
+          )
+        })}
+      </div>
     </div>
   )
 
@@ -626,10 +752,48 @@ export default function FilesApp() {
             {list}
           </div>
         </div>
+      ) : browser ? (
+        browserView
       ) : (
         list
       )}
       {status}
+    </div>
+  )
+}
+
+/** A browser column for a folder on the path: the path's next folder stays highlighted. */
+function BrowserColumn({ path, child, label, onRow }: { path: string; child: string | undefined; label: (path: string) => string; onRow: (e: RPointerEvent<HTMLElement>, entry: Entry, col: string) => void }) {
+  const eng = useEngine()
+  const { entries } = useDir(path)
+  const ref = useRef<HTMLDivElement>(null)
+  const rows = useMemo(() => {
+    const list = (entries ?? []).filter((e) => !e.name.startsWith(".") && !(path === "/" && e.path === TRASH))
+    const names = list.map((e) => e.name)
+    return list.map((e) => ({ e, label: eng.label(e, names) })).sort((a, c) => a.label.localeCompare(c.label, undefined, { sensitivity: "base", numeric: true }))
+  }, [entries, path, eng])
+  useLayoutEffect(() => {
+    const col = ref.current
+    const row = child ? col?.querySelector<HTMLElement>(`[data-key="${CSS.escape(child)}"]`) : null
+    if (!col || !row) return
+    if (row.offsetTop < col.scrollTop || row.offsetTop + row.offsetHeight > col.scrollTop + col.clientHeight) col.scrollTop = row.offsetTop - (col.clientHeight - row.offsetHeight) / 2
+  }, [child, rows])
+  return (
+    <div ref={ref} className="yd-bcol yd-scroll" role="list" aria-label={label(path)} data-drop={`dir:${path}`}>
+      {rows.map(({ e, label: l }) => (
+        <div
+          key={e.path}
+          role="listitem"
+          className="yd-fitem"
+          data-key={e.path}
+          data-kind={e.kind}
+          data-selected={e.path === child || undefined}
+          data-drop={e.kind === "folder" ? `dir:${e.path}` : undefined}
+          onPointerDown={(ev) => onRow(ev, e, path)}
+        >
+          <span className="yd-fitem-label">{l}</span>
+        </div>
+      ))}
     </div>
   )
 }

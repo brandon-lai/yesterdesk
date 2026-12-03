@@ -114,6 +114,9 @@ export interface MenuDef {
   /** Shown instead of the label (the system menu slot on the Macs). */
   icon?: string
   items: MenuEntry[]
+  /** A command in the bar itself, with no menu behind it (NeXT's Hide and Quit). */
+  onSelect?: () => void
+  disabled?: boolean
 }
 
 /* ------------------------- Windows ------------------------------- */
