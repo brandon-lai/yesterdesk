@@ -97,7 +97,7 @@ export function createDeskStore(initial: DeskState, pack: ThemePack): DeskStore 
           props,
           parent: opts.parent,
           dialog: opts.dialog,
-          resizable: opts.resizable ?? !opts.dialog,
+          resizable: opts.resizable ?? skin?.resizable ?? !opts.dialog,
           createdAt: Date.now(),
         }
         apply((w) => wm.add(w, win))

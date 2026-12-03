@@ -290,6 +290,10 @@
   flex: 1 1 auto;
   cursor: progress;
 }
+/* Alert messages keep their line breaks: Best Times is three lines. */
+.yd-alert-text p {
+  white-space: pre-line;
+}
 .yd-crash {
   padding: 8px;
   user-select: text;

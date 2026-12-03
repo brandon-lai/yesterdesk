@@ -128,6 +128,8 @@
   margin-top: 3px;
   padding: 0 2px 1px;
   color: var(--w95-hi);
+  /* As in the era: labels sit on a box of the desktop colour, so they read over any wallpaper. */
+  background: var(--w95-desk);
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
@@ -1125,4 +1127,205 @@
   font-size: 22px;
   line-height: 26px;
   color: #ff9a00;
+}
+
+/* ------------------------- Property sheets ------------------------- */
+
+.w95 .yd-tabs {
+  display: flex;
+  padding-left: 2px;
+  margin-bottom: -2px;
+  position: relative;
+  z-index: 1;
+}
+.w95 .yd-tab {
+  padding: 3px 8px 3px;
+  background: var(--w95-face);
+  box-shadow:
+    inset 1px 1px var(--w95-hi),
+    inset 2px 2px var(--w95-light),
+    inset -1px 0 var(--w95-dark),
+    inset -2px 0 var(--w95-shadow);
+  border-radius: 3px 3px 0 0;
+}
+.w95 .yd-tab[aria-selected="true"] {
+  margin: -2px -2px 0;
+  padding: 4px 10px 5px;
+}
+.w95 .yd-tabpanel {
+  padding: 12px 10px 10px;
+  box-shadow: var(--w95-raised);
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+}
+.w95 .yd-group {
+  margin: 0;
+  padding: 8px 8px 6px;
+  border: 0;
+  box-shadow:
+    inset 1px 1px var(--w95-shadow),
+    inset -1px -1px var(--w95-hi),
+    inset 2px 2px var(--w95-hi),
+    inset -2px -2px var(--w95-shadow);
+  display: grid;
+  gap: 6px;
+}
+.w95 .yd-group legend {
+  padding: 0 2px;
+  margin-left: 4px;
+}
+.w95 .yd-group:disabled .yd-radio-label {
+  color: var(--w95-gray-text);
+  text-shadow: 1px 1px 0 var(--w95-hi);
+}
+
+/* ------------------------------ Display ------------------------------ */
+
+.w95 .yd-display-dlg {
+  gap: 7px;
+  padding: 7px 6px 6px;
+}
+/* A monitor drawn in the era's grey plastic, the preview its screen. */
+.w95 .yd-monitor {
+  position: relative;
+  padding: 10px 11px 16px;
+  margin-bottom: 14px;
+  background: var(--w95-face);
+  box-shadow: var(--w95-raised);
+}
+.w95 .yd-monitor::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -14px;
+  width: 60px;
+  height: 12px;
+  translate: -50% 0;
+  background: var(--w95-face);
+  box-shadow: var(--w95-raised);
+}
+.w95 .yd-monitor::before {
+  content: "";
+  position: absolute;
+  right: 12px;
+  bottom: 5px;
+  width: 6px;
+  height: 4px;
+  background: #00ff00;
+  box-shadow: inset -1px -1px var(--w95-shadow);
+}
+.w95 .yd-preview-screen {
+  display: block;
+  box-shadow: 0 0 0 1px var(--w95-shadow), 0 0 0 2px var(--w95-dark), 1px 1px 0 2px var(--w95-hi);
+  image-rendering: pixelated;
+}
+.w95 .yd-display-row {
+  display: flex;
+  gap: 10px;
+  align-items: stretch;
+  justify-self: stretch;
+}
+.w95 .yd-display-col {
+  display: grid;
+  gap: 3px;
+  flex: 1;
+}
+.w95 .yd-display-side {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  padding-top: 16px;
+}
+.w95 .yd-listbox {
+  height: 98px;
+  min-width: 150px;
+  padding: 2px;
+  overflow-y: auto;
+  outline: none;
+}
+.w95 .yd-listbox-item {
+  height: 14px;
+  padding: 0 2px;
+  white-space: nowrap;
+}
+.w95 .yd-listbox-item[data-selected] {
+  background: var(--w95-navy);
+  color: var(--w95-hi);
+}
+.w95 .yd-listbox:focus-visible .yd-listbox-item[data-selected] {
+  outline: 1px dotted #ffff80;
+  outline-offset: -1px;
+}
+.w95 .yd-display-buttons {
+  justify-content: flex-end;
+}
+.w95 .yd-alert-input {
+  display: block;
+  width: 100%;
+  margin-top: 8px;
+}
+
+/* ---------------------------- Minesweeper ---------------------------- */
+
+.w95 .yd-mines {
+  background: var(--w95-face);
+}
+.w95 .yd-mines-inner {
+  width: max-content;
+  display: grid;
+  gap: 6px;
+  padding: 6px 6px 6px 6px;
+  box-shadow: inset 3px 3px var(--w95-hi);
+}
+.w95 .yd-mines-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 6px 4px 5px;
+  box-shadow:
+    inset 2px 2px var(--w95-shadow),
+    inset -2px -2px var(--w95-hi);
+}
+.w95 .yd-mines canvas {
+  display: block;
+  image-rendering: pixelated;
+}
+.w95 .yd-led {
+  box-shadow:
+    -1px -1px 0 var(--w95-shadow),
+    1px 1px 0 var(--w95-hi);
+}
+.w95 .yd-mines-face {
+  width: 26px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+  background: var(--w95-face);
+  box-shadow:
+    0 0 0 1px var(--w95-shadow),
+    inset -2px -2px var(--w95-shadow),
+    inset 2px 2px var(--w95-hi);
+}
+.w95 .yd-mines-face[data-pressed] {
+  box-shadow:
+    0 0 0 1px var(--w95-shadow),
+    inset 1px 1px var(--w95-shadow);
+}
+.w95 .yd-mines-face[data-pressed] canvas {
+  translate: 1px 1px;
+}
+.w95 .yd-mines-face:focus-visible {
+  outline: 1px dotted var(--w95-dark);
+  outline-offset: -4px;
+}
+.w95 .yd-mines-board {
+  padding: 3px;
+  box-shadow:
+    inset 3px 3px var(--w95-shadow),
+    inset -3px -3px var(--w95-hi);
+}
+.w95 .yd-mines-board canvas {
+  outline: none;
+  touch-action: none;
 }

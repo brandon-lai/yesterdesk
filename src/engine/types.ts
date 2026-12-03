@@ -295,6 +295,10 @@ export interface AppSkin {
   icon: string
   /** Default window size in screen pixels. */
   size: Size
+  /** False for fixed-size windows (a game board, a control panel). */
+  resizable?: boolean
+  /** A property sheet: fixed size, Close only (no Minimize or Maximize), still on the taskbar. */
+  sheet?: boolean
   /** Era options for the app (paint tools, game look, open dialog style). */
   options?: Record<string, unknown>
 }

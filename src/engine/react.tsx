@@ -160,21 +160,27 @@ export function Icon({ id, size = "lg", className }: { id: string; size?: "lg" |
 }
 
 /**
- * Size the window to its content once, before the first paint: dialogs,
- * Display Properties, a game board. `el` is the element whose natural size
- * the window should wrap. Centred on the parent window, or on the work area.
+ * Size the window to its content before the first paint: dialogs, Display
+ * Properties, a game board. `ref` is the element whose natural size the
+ * window should wrap. Centred on the parent window, or on the work area.
+ *
+ * It fits again when the content box changes by itself: a window's menu bar
+ * registers in an effect, after the first fit, and takes its height out of
+ * the content. A window the user can resize is only fitted on `deps`.
  */
 export function useFitWindow(ref: { current: HTMLElement | null }, opts: { center?: "screen" | "parent" | "upper-third" | false; deps?: unknown[] } = {}) {
   const eng = useEngine()
   const id = useWinId()
   const deps = opts.deps ?? []
-  useLayoutEffect(() => {
+  const placed = useRef<Point | null>(null)
+  const fit = useRef<(later: boolean) => void>(() => {})
+  fit.current = (later) => {
     const inner = ref.current
     const win = eng.winEl(id)
     if (!inner || !win) return
     const s = eng.desk.getState()
     const me = s.windows.find((w) => w.id === id)
-    if (!me || me.maximized) return
+    if (!me || me.maximized || (later && me.resizable)) return
     const content = inner.parentElement ?? inner
     const chromeW = win.offsetWidth - content.clientWidth
     const chromeH = win.offsetHeight - content.clientHeight
@@ -186,8 +192,12 @@ export function useFitWindow(ref: { current: HTMLElement | null }, opts: { cente
     const areaH = H - a.top - a.bottom
     let x = me.x
     let y = me.y
+    // Place it on the first fit, and again later only if nobody has moved it since.
+    const place = !placed.current || (placed.current.x === me.x && placed.current.y === me.y)
     const parent = me.parent ? s.windows.find((p) => p.id === me.parent) : undefined
-    if (opts.center === "parent" && parent && !parent.minimized) {
+    if (!place) {
+      // Keep it where the user put it.
+    } else if (opts.center === "parent" && parent && !parent.minimized) {
       x = parent.x + (parent.w - w) / 2
       y = parent.y + (parent.h - h) / 2
     } else if (opts.center === "screen" || (opts.center === "parent" && !parent)) {
@@ -199,7 +209,21 @@ export function useFitWindow(ref: { current: HTMLElement | null }, opts: { cente
     }
     x = Math.round(Math.max(a.left, Math.min(x, a.left + areaW - w)))
     y = Math.round(Math.max(a.top, Math.min(y, a.top + areaH - h)))
+    placed.current = { x, y }
     if (w !== me.w || h !== me.h || x !== me.x || y !== me.y) s.setRect(id, { x, y, w, h })
+  }
+  useLayoutEffect(() => {
+    fit.current(false)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, deps)
+  useEffect(() => {
+    const inner = ref.current
+    const content = inner?.parentElement
+    if (!inner || !content || typeof ResizeObserver === "undefined") return
+    const ro = new ResizeObserver(() => fit.current(true))
+    ro.observe(inner)
+    ro.observe(content)
+    return () => ro.disconnect()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 }

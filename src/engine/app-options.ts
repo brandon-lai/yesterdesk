@@ -60,12 +60,20 @@ export interface PaintOptions {
   palette?: string[]
   /** MacPaint's 8x8 fill patterns (1-bit rows, top to bottom), instead of colours. */
   patterns?: number[][]
-  tools?: ("pencil" | "brush" | "eraser" | "line" | "rect" | "frect" | "ellipse" | "fellipse" | "fill" | "spray" | "text" | "select")[]
+  tools?: PaintTool[]
   /** Where the tool box sits. */
   toolbox?: "left" | "top"
   /** The depth saving writes at: 1-bit, the 16 VGA colours, or full colour. */
   depth?: "1bit" | "vga16" | "full"
+  /** Windows' option box under the tools: outline, outline and fill, or fill, for the shape tools. */
+  fillStyles?: boolean
+  /** How many steps Undo goes back (Windows 95 Paint kept three, MacPaint one). */
+  undo?: number
+  /** File menu items that set the picture as the wallpaper. */
+  setAsWallpaper?: boolean
 }
+
+export type PaintTool = "pencil" | "brush" | "eraser" | "line" | "rect" | "frect" | "rrect" | "ellipse" | "fellipse" | "fill" | "spray" | "text" | "select" | "picker"
 
 export interface MinesOptions {
   /** The smiley and LED counters (Windows), or a plainer header. */
@@ -82,5 +90,13 @@ export interface PuzzleOptions {
 export interface DisplayOptions {
   /** The control panel's title and wording. */
   title?: string
+  /** A drawn monitor around the preview (Windows 95 and XP). */
   previewMonitor?: boolean
+  /** Windows waits for OK or Apply; a Mac control panel changes the desktop as you click. */
+  apply?: "buttons" | "live"
+  /** How a picture wallpaper may sit: Tile and Center in Windows 95; Stretch from XP. */
+  modes?: ("tile" | "center" | "stretch")[]
+  /** The property sheet's tab label. */
+  tab?: string
+  labels?: Partial<Record<"wallpaper" | "display" | "browse" | "tile" | "center" | "stretch" | "ok" | "cancel" | "apply" | "none", string>>
 }

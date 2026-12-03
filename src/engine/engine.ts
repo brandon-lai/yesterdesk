@@ -20,6 +20,8 @@ export interface AlertOptions {
   /** Button labels, default first. Escape picks the last one. */
   buttons?: string[]
   parent?: string
+  /** A text field under the message (prompt() only). */
+  input?: { value: string; label?: string; maxLength?: number }
 }
 
 export interface FileDialogOptions {
@@ -87,6 +89,8 @@ export interface Engine {
   openPath(path: string, opts?: { from?: string }): Promise<void>
   openEntry(e: Entry, opts?: { from?: string }): Promise<void>
   alert(opts: AlertOptions): Promise<string>
+  /** An alert with a text field: the typed text if the first button was pressed, else null. */
+  prompt(opts: AlertOptions & { input: NonNullable<AlertOptions["input"]> }): Promise<string | null>
   fileDialog(opts: FileDialogOptions): Promise<string | null>
   shutDown(): void
   /** Set by the Desk: runs the era's shutdown. */
@@ -284,6 +288,23 @@ export function createEngine(init: EngineInit): Engine {
         )
         init.sound.play(opts.icon === "error" ? "error" : "alert")
         eng.dialogs.set(id, (r) => resolve(typeof r === "string" ? r : buttons[buttons.length - 1]))
+      })
+    },
+
+
+    prompt(opts) {
+      return new Promise((resolve) => {
+        const buttons = opts.buttons ?? ["OK"]
+        const id = desk.getState().open(
+          "dialog",
+          { kind: "alert", ...opts, buttons },
+          { title: opts.title ?? (b.dialect === "win" ? pack.vocab.computer : ""), parent: opts.parent ?? desk.getState().focusedId ?? undefined, dialog: true, size: { w: 300, h: 140 } },
+        )
+        init.sound.play("alert")
+        eng.dialogs.set(id, (r) => {
+          const a = r as { button?: string; value?: string } | null
+          resolve(a && typeof a === "object" && a.button === buttons[0] ? (a.value ?? "") : null)
+        })
       })
     },
 

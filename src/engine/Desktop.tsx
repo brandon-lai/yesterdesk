@@ -9,7 +9,7 @@ import { beginDrag, marquee } from "./dnd"
 import { localRect } from "./anim"
 import { arrangeInOrder, neighbour, placeNew, snapToGrid } from "./grid"
 import { workArea } from "./store"
-import { eraPictureUrl } from "./picture"
+import { decodePng, encodePng, eraView } from "./picture"
 import type { Engine } from "./engine"
 import type { Entry, MenuEntry, Point, SpecialIcon } from "./types"
 import { extOf } from "../fs/names"
@@ -26,22 +26,33 @@ export interface DeskItem {
   drop?: string
 }
 
-/** The CSS background of the desktop: a pack wallpaper, or a picture from the volume in the era's palette. */
-export function useWallpaperCss(eng: Engine, ref: { id: string; path?: string; mode?: string }): string {
+/**
+ * The CSS background of the desktop: a pack wallpaper, or a picture from the
+ * volume in the era's palette. `view` renders it for a smaller screen (the
+ * Display preview): patterns stay at their own pixel size, pictures scale.
+ */
+export function useWallpaperCss(eng: Engine, ref: { id: string; path?: string; mode?: string }, view?: { w: number; h: number }): string {
   const [css, setCss] = useState("")
+  const vw = view?.w
+  const vh = view?.h
   useEffect(() => {
     let live = true
     let url: string | null = null
     const { pack, vol } = eng
+    const W = vw ?? pack.screen.width
+    const H = vh ?? pack.screen.height
+    const k = W / pack.screen.width
     const baseId = ref.id === "file" ? pack.defaultWallpaper.id : ref.id
     const base = pack.wallpapers.find((w) => w.id === baseId) ?? pack.wallpapers[0]
     void (async () => {
-      const baseCss = base ? await base.css({ w: pack.screen.width, h: pack.screen.height }) : "transparent"
+      const baseCss = base ? await base.css({ w: W, h: H }) : "transparent"
       if (ref.id === "file" && ref.path) {
         try {
-          url = await eraPictureUrl(pack, await vol.readBytes(ref.path))
+          const px = eraView(pack, await decodePng(await vol.readBytes(ref.path)))
+          url = URL.createObjectURL(new Blob([(await encodePng(px)) as BlobPart], { type: "image/png" }))
+          const size = `${px.width * k}px ${px.height * k}px`
           const m = ref.mode ?? "center"
-          const layer = m === "tile" ? `url("${url}") 0 0 repeat` : m === "stretch" ? `url("${url}") center / 100% 100% no-repeat` : `url("${url}") center no-repeat`
+          const layer = m === "tile" ? `url("${url}") 0 0 / ${size} repeat` : m === "stretch" ? `url("${url}") center / 100% 100% no-repeat` : `url("${url}") center / ${size} no-repeat`
           if (live) setCss(`${layer}, ${baseCss}`)
           return
         } catch {
@@ -54,7 +65,7 @@ export function useWallpaperCss(eng: Engine, ref: { id: string; path?: string; m
       live = false
       if (url) URL.revokeObjectURL(url)
     }
-  }, [eng, ref.id, ref.path, ref.mode])
+  }, [eng, ref.id, ref.path, ref.mode, vw, vh])
   return css
 }
 

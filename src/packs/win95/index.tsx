@@ -4,7 +4,7 @@
 import "./win95.css"
 import { Px, svgUrl, tileUrl } from "../../engine/pixelart"
 import { escapeMnemonic } from "../../engine/menu-model"
-import type { DialogOptions, FilesOptions, MinesOptions, PaintOptions, TextOptions } from "../../engine/app-options"
+import type { DialogOptions, DisplayOptions, FilesOptions, MinesOptions, PaintOptions, TextOptions } from "../../engine/app-options"
 import type { MenuEntry, ThemePack } from "../../engine/types"
 import { Boot, Frame, Shutdown, Taskbar } from "./components"
 import icons from "./icons"
@@ -191,6 +191,7 @@ const pack: ThemePack = {
       title: "Minesweeper",
       icon: "app-mines",
       size: { w: 164, h: 250 },
+      resizable: false,
       options: {
         face: true,
         levels: [
@@ -200,8 +201,15 @@ const pack: ThemePack = {
         ],
       } satisfies MinesOptions,
     },
-    display: { title: "Display Properties", icon: "display", size: { w: 360, h: 410 } },
-    about: { title: "About Yesterdesk", icon: "help", size: { w: 380, h: 300 } },
+    display: {
+      title: "Display Properties",
+      icon: "display",
+      size: { w: 360, h: 410 },
+      resizable: false,
+      sheet: true,
+      options: { previewMonitor: true, apply: "buttons", modes: ["tile", "center"], tab: "Background" } satisfies DisplayOptions,
+    },
+    about: { title: "About Yesterdesk", icon: "help", size: { w: 380, h: 300 }, resizable: false, sheet: true },
     dialog: {
       title: "",
       icon: "",

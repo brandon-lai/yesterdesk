@@ -39,23 +39,46 @@ export default function DialogApp() {
 
 function Alert({ p, opts }: { p: AlertOptions; opts: DialogOptions }) {
   const answer = useAnswer()
+  const id = useWinId()
   const ref = useRef<HTMLDivElement>(null)
   useFitWindow(ref, { center: opts.place ?? "screen" })
   const buttons = p.buttons ?? ["OK"]
   const shown = (l: string) => (opts.mnemonics ? (WIN_MNEMONICS[l] ?? l) : l)
+  const [value, setValue] = useState(p.input?.value ?? "")
+  // A prompt answers with the button and the text; a plain alert with the button.
+  const reply = (label: string) => answer(p.input ? { button: plain(label), value } : plain(label))
   return (
-    <div className="yd-content yd-dialog yd-alert" data-icon={p.icon} onKeyDown={(e) => dialogKeys(e, { onEscape: () => answer(buttons[buttons.length - 1]) })}>
+    <div
+      className="yd-content yd-dialog yd-alert"
+      data-icon={p.icon}
+      onKeyDown={(e) => dialogKeys(e, { onEscape: () => reply(buttons[buttons.length - 1]), onEnter: p.input ? () => reply(buttons[0]) : undefined })}
+    >
       <div className="yd-dlg" ref={ref}>
         <div className="yd-alert-body">
           {p.icon ? <Icon id={`dlg-${p.icon}`} className="yd-alert-icon" /> : null}
           <div className="yd-alert-text yd-selectable">
-            <p>{p.message}</p>
+            <p id={`${id}-msg`}>{p.message}</p>
             {p.detail ? <p className="yd-alert-detail">{p.detail}</p> : null}
+            {p.input ? (
+              <input
+                className="yd-input yd-alert-input"
+                type="text"
+                value={value}
+                maxLength={p.input.maxLength}
+                aria-labelledby={p.input.label ? undefined : `${id}-msg`}
+                aria-label={p.input.label}
+                data-autofocus
+                spellCheck={false}
+                autoComplete="off"
+                onChange={(e) => setValue(e.target.value)}
+                onFocus={(e) => e.currentTarget.select()}
+              />
+            ) : null}
           </div>
         </div>
         <div className="yd-btnrow">
           {buttons.map((label, i) => (
-            <Button key={label} label={shown(label)} isDefault={i === 0} autoFocus={i === 0} onClick={() => answer(plain(label))} />
+            <Button key={label} label={shown(label)} isDefault={i === 0} autoFocus={i === 0 && !p.input} onClick={() => reply(label)} />
           ))}
         </div>
       </div>

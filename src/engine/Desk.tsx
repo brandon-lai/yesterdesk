@@ -519,8 +519,15 @@ function useWindowMenu() {
     if (!w) return null
     eng.desk.getState().focus(w.id)
     const resizable = w.resizable ?? true
-    const canMax = !w.dialog && b.maximize && resizable
-    const canMin = !w.dialog && b.minimize !== "none"
+    const sheet = !!eng.pack.apps[w.app]?.sheet
+    const canMax = !w.dialog && !sheet && b.maximize && resizable
+    const canMin = !w.dialog && !sheet && b.minimize !== "none"
+    if (b.dialect === "win" && (sheet || w.dialog))
+      return [
+        { id: "move", label: "&Move", onSelect: () => moveMode(eng, w.id, "move") },
+        { kind: "separator" },
+        { id: "close", label: "&Close", shortcut: { key: "F4", alt: true }, default: true, onSelect: () => void eng.closeWindow(w.id) },
+      ] satisfies MenuEntry[]
     if (b.dialect !== "win") {
       const out: MenuEntry[] = []
       if (canMax) out.push({ id: "zoom", label: "Zoom", onSelect: () => eng.desk.getState().toggleMaximize(w.id) })

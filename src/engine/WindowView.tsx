@@ -124,9 +124,9 @@ const WindowView = memo(function WindowView({ id }: { id: string }) {
   const area = workArea(pack)
   const resizable = win.resizable ?? true
   const canResize = resizable && !win.maximized && !win.shaded
-  const canMinimize = !win.dialog && b.minimize !== "none"
-  const canMaximize = !win.dialog && b.maximize && resizable
   const skin = pack.apps[win.app]
+  const canMinimize = !win.dialog && !skin?.sheet && b.minimize !== "none"
+  const canMaximize = !win.dialog && !skin?.sheet && b.maximize && resizable
   const App = appComponent(win.app)
 
   const titleDouble = () => {
