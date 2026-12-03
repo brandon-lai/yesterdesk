@@ -241,6 +241,8 @@ export interface TopBarProps {
 
 export interface ShelfItem {
   id: string
+  /** The window's app: a dock groups windows under their app's icon. */
+  app: AppId
   title: string
   icon: string
   active: boolean

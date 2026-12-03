@@ -402,7 +402,7 @@ function ShelfHost() {
       windows
         .filter((w) => !w.dialog)
         .sort((a, b) => a.createdAt - b.createdAt)
-        .map((w) => ({ id: w.id, title: w.title, icon: (w.props.icon as string | undefined) ?? pack.apps[w.app]?.icon ?? "", active: w.id === focusedId && !w.minimized, minimized: !!w.minimized })),
+        .map((w) => ({ id: w.id, app: w.app, title: w.title, icon: (w.props.icon as string | undefined) ?? pack.apps[w.app]?.icon ?? "", active: w.id === focusedId && !w.minimized, minimized: !!w.minimized })),
     [windows, focusedId, pack],
   )
   return (

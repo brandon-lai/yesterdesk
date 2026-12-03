@@ -577,13 +577,19 @@ export default function FilesApp() {
       <span className="yd-status-cell">{dir === COMPUTER || dir === "/" ? (free !== null ? `Free Space: ${fmtBig(free)}` : "") : fmtSize(sel.length ? selTotal : total, d)}</span>
     </div>
   ) : null
-  const header = o.diskInfo ? (
-    <div className="yd-files-info" aria-live="polite">
-      <span>{`${items.length} item${items.length === 1 ? "" : "s"}`}</span>
-      <span>{`${fmtSize(total, d)} in folder`}</span>
-      <span>{free !== null ? `${Math.floor(free / 1024).toLocaleString("en-US")}K available` : ""}</span>
-    </div>
-  ) : null
+  const itemCount = `${items.length} item${items.length === 1 ? "" : "s"}`
+  const header =
+    o.diskInfo === "line" ? (
+      <div className="yd-files-info" data-line="" aria-live="polite">
+        <span>{[sel.length ? `${sel.length} of ${itemCount} selected` : itemCount, free !== null ? `${fmtBig(free).replace(/([KMG]B)$/, " $1")} available` : ""].filter(Boolean).join(", ")}</span>
+      </div>
+    ) : o.diskInfo ? (
+      <div className="yd-files-info" aria-live="polite">
+        <span>{itemCount}</span>
+        <span>{`${fmtSize(total, d)} in folder`}</span>
+        <span>{free !== null ? `${Math.floor(free / 1024).toLocaleString("en-US")}K available` : ""}</span>
+      </div>
+    ) : null
 
   return (
     <div className="yd-content yd-files" data-view={view} data-explorer={explorer || undefined} data-dir-kind={virtual ? "virtual" : inTrash ? "trash" : "folder"}>

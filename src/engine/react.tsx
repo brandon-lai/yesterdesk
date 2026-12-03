@@ -168,7 +168,7 @@ export function Icon({ id, size = "lg", className }: { id: string; size?: "lg" |
  * registers in an effect, after the first fit, and takes its height out of
  * the content. A window the user can resize is only fitted on `deps`.
  */
-export function useFitWindow(ref: { current: HTMLElement | null }, opts: { center?: "screen" | "parent" | "upper-third" | false; deps?: unknown[] } = {}) {
+export function useFitWindow(ref: { current: HTMLElement | null }, opts: { center?: "screen" | "parent" | "upper-third" | "sheet" | false; deps?: unknown[] } = {}) {
   const eng = useEngine()
   const id = useWinId()
   const deps = opts.deps ?? []
@@ -200,10 +200,14 @@ export function useFitWindow(ref: { current: HTMLElement | null }, opts: { cente
     } else if (opts.center === "parent" && parent && !parent.minimized) {
       x = parent.x + (parent.w - w) / 2
       y = parent.y + (parent.h - h) / 2
+    } else if (opts.center === "sheet" && parent && !parent.minimized) {
+      // A sheet hangs from the bottom of its window's title bar.
+      x = parent.x + (parent.w - w) / 2
+      y = parent.y + eng.pack.metrics.titleBar
     } else if (opts.center === "screen" || (opts.center === "parent" && !parent)) {
       x = a.left + (areaW - w) / 2
       y = a.top + (areaH - h) / 2
-    } else if (opts.center === "upper-third") {
+    } else if (opts.center === "upper-third" || opts.center === "sheet") {
       x = a.left + (areaW - w) / 2
       y = a.top + Math.max(8, (areaH - h) / 3)
     }

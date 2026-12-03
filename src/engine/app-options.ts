@@ -5,8 +5,13 @@
 import type { AppId } from "./types"
 
 export interface DialogOptions {
-  /** Where alerts appear: centred on the screen, in its upper third (the Macs), or over their window. */
-  place?: "screen" | "upper-third" | "parent"
+  /**
+   * Where alerts appear: centred on the screen, in its upper third (the
+   * Macs), over their window, or as a sheet hanging from their window's
+   * title bar (Mac OS X). A sheet with no window to hang from goes in the
+   * upper third.
+   */
+  place?: "screen" | "upper-third" | "parent" | "sheet"
   labels?: Partial<Record<"lookIn" | "fileName" | "saveAs" | "fileType" | "open" | "save" | "cancel" | "up" | "textType" | "pictureType" | "anyType", string>>
   /** Open dialogs with a name field (Windows) or without one (the Macs). */
   nameOnOpen?: boolean
@@ -47,8 +52,8 @@ export interface FilesOptions {
   views?: ("icons" | "small" | "list" | "details")[]
   /** Window chrome inside the window: a toolbar of the folder's path. */
   header?: "none" | "path" | "toolbar" | "mac-info"
-  /** The Mac's window header: "5 items   120K in disk   280K available". */
-  diskInfo?: boolean
+  /** The Mac's window header: "5 items   120K in disk   280K available", or one line: "5 items, 1.2 GB available" (Mac OS X). */
+  diskInfo?: boolean | "line"
   /** The Type column's words: "Text Document", "File Folder". */
   types?: Partial<Record<"folder" | "text" | "picture" | "unknown", string>>
   /** Explorer's title: "Exploring - {dir}". */
