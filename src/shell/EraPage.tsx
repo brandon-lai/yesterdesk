@@ -236,8 +236,8 @@ function SettingsItems({ handle }: { handle: DeskHandle }) {
         Skip the startup screens
       </DropdownMenuCheckboxItem>
       <DropdownMenuSeparator />
-      <DropdownMenuLabel>Effects (glow, genie, glass)</DropdownMenuLabel>
       <DropdownMenuRadioGroup value={settings.effects} onValueChange={(v) => set("effects", v as DeskSettings["effects"])}>
+        <DropdownMenuLabel>Effects (glow, genie, glass)</DropdownMenuLabel>
         <DropdownMenuRadioItem value="auto">Automatic ({weak ? "off" : "on"} on this device)</DropdownMenuRadioItem>
         <DropdownMenuRadioItem value="on">On</DropdownMenuRadioItem>
         <DropdownMenuRadioItem value="off">Off</DropdownMenuRadioItem>
