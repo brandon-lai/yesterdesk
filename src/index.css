@@ -1,0 +1,164 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@import "@fontsource-variable/archivo/standard.css";
+@import "@fontsource-variable/libre-franklin/wght.css";
+
+/* Tokens for the site's own surface. See DESIGN.md. Eras never read these:
+   each theme pack carries its own palette under .yd-screen. */
+:root {
+  --oxblood-700: oklch(0.43 0.13 22);
+  --oxblood-800: oklch(0.35 0.11 22);
+  --oxblood-900: oklch(0.27 0.085 22);
+  --oxblood-950: oklch(0.19 0.055 22);
+  --brass-100: oklch(0.945 0.04 82);
+  --brass-200: oklch(0.89 0.07 82);
+  --brass-300: oklch(0.82 0.1 82);
+  --brass-400: oklch(0.72 0.12 82);
+  --brass-700: oklch(0.43 0.089 82);
+  --stone-50: oklch(0.975 0.006 40);
+  --stone-100: oklch(0.945 0.008 40);
+  --stone-200: oklch(0.89 0.01 40);
+  --stone-300: oklch(0.82 0.012 40);
+  --stone-400: oklch(0.72 0.014 40);
+  --stone-700: oklch(0.43 0.016 40);
+  --stone-900: oklch(0.27 0.02 40);
+  --stone-950: oklch(0.19 0.02 40);
+
+  --wall: var(--oxblood-800);
+  --wall-deep: var(--oxblood-900);
+  --room: var(--stone-950);
+  --on-wall: var(--stone-50);
+  --on-wall-muted: var(--stone-300);
+  --paper: var(--stone-50);
+  --paper-sunk: var(--stone-100);
+  --ink: var(--stone-900);
+  --ink-muted: var(--stone-700);
+  --rail: var(--brass-400);
+  --primary-on-paper: var(--brass-700);
+  --danger-on-paper: var(--oxblood-700);
+  --track-light: oklch(0.43 0.12 22);
+  --shadow-ring: oklch(0.19 0.02 40 / 0.14);
+  --shadow-drop: oklch(0.19 0.055 22 / 0.42);
+  --hairline-on-wall: oklch(0.975 0.006 40 / 0.14);
+
+  /* shadcn's variables, mapped from the tokens above */
+  --background: var(--wall);
+  --foreground: var(--on-wall);
+  --card: var(--paper);
+  --card-foreground: var(--ink);
+  --popover: var(--paper);
+  --popover-foreground: var(--ink);
+  --primary: var(--brass-300);
+  --primary-hover: var(--brass-200);
+  --primary-foreground: var(--oxblood-950);
+  --secondary: var(--oxblood-900);
+  --secondary-foreground: var(--stone-50);
+  --muted: var(--stone-100);
+  --muted-foreground: var(--stone-700);
+  --accent: var(--oxblood-800);
+  --accent-foreground: var(--stone-50);
+  --destructive: var(--oxblood-700);
+  --border: var(--stone-200);
+  --input: var(--stone-300);
+  --ring: var(--brass-200);
+
+  --dur-press: 150ms;
+  --dur-menu: 200ms;
+  --dur-exit: 150ms;
+  --dur-dialog: 300ms;
+  --dur-zoom: 520ms;
+
+  color-scheme: dark;
+}
+
+@theme inline {
+  --font-sans: "Libre Franklin Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-heading: "Archivo Variable", "Libre Franklin Variable", ui-sans-serif, sans-serif;
+  --color-wall: var(--wall);
+  --color-wall-deep: var(--wall-deep);
+  --color-room: var(--room);
+  --color-on-wall: var(--on-wall);
+  --color-on-wall-muted: var(--on-wall-muted);
+  --color-paper: var(--paper);
+  --color-paper-sunk: var(--paper-sunk);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-rail: var(--rail);
+  --color-brass: var(--brass-300);
+  --color-brass-soft: var(--brass-200);
+  --color-primary-on-paper: var(--primary-on-paper);
+  --color-danger-on-paper: var(--danger-on-paper);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-foreground: var(--foreground);
+  --color-background: var(--background);
+  --radius-sm: 3px;
+  --radius-md: 6px;
+  --radius-lg: 6px;
+  --radius-xl: 6px;
+}
+
+@theme {
+  --ease-out-ui: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    @apply font-sans;
+    background: var(--room);
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+  body {
+    @apply bg-background text-foreground;
+    caret-color: var(--brass-300);
+    accent-color: var(--brass-300);
+    scrollbar-color: var(--brass-400) var(--wall-deep);
+    -webkit-font-smoothing: antialiased;
+  }
+  ::selection {
+    background: var(--brass-300);
+    color: var(--oxblood-950);
+  }
+  a {
+    text-underline-offset: 0.2em;
+    text-decoration-thickness: 1px;
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  /* Paper surfaces carry their own focus and selection colours. */
+  .on-paper {
+    --ring: var(--brass-700);
+    caret-color: var(--brass-700);
+    accent-color: var(--brass-700);
+  }
+  .on-paper ::selection {
+    background: var(--oxblood-800);
+    color: var(--stone-50);
+  }
+}
