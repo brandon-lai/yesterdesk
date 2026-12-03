@@ -1,0 +1,220 @@
+// Menus render through Base UI (focus, typeahead, Escape, arrow keys,
+// press-drag-release), unstyled. Each pack skins the ydm-* classes and the
+// data attributes Base UI sets (data-highlighted, data-disabled, data-popup-open).
+import { Menu } from "@base-ui/react/menu"
+import { Menubar } from "@base-ui/react/menubar"
+import { ContextMenu } from "@base-ui/react/context-menu"
+import { useState, type KeyboardEvent, type ReactElement, type ReactNode } from "react"
+import { useEngine } from "./react"
+import { parseMnemonic, shortcutLabel, stripMnemonic } from "./menu-model"
+import type { BehaviourRules, MenuDef, MenuEntry, MenuItemDef } from "./types"
+import { iconUrl } from "./react"
+
+export function MnemonicLabel({ text, dialect }: { text: string; dialect: BehaviourRules["dialect"] }) {
+  const { text: t, index } = parseMnemonic(text)
+  if (dialect !== "win" || index < 0) return <>{t}</>
+  return (
+    <>
+      {t.slice(0, index)}
+      <span className="ydm-mn">{t[index]}</span>
+      {t.slice(index + 1)}
+    </>
+  )
+}
+
+function MenuIcon({ id }: { id: string }) {
+  const eng = useEngine()
+  const spec = eng.icon(id)
+  if (!spec) return null
+  return <img className="ydm-icon" src={iconUrl(spec.svg)} width={spec.w} height={spec.h} alt="" draggable={false} />
+}
+
+/** Windows menus: a letter key picks the item with that mnemonic. */
+function onMnemonicKey(e: KeyboardEvent<HTMLElement>, dialect: BehaviourRules["dialect"]) {
+  if (dialect !== "win" || e.ctrlKey || e.metaKey || e.altKey || e.key.length !== 1) return
+  const k = e.key.toLowerCase()
+  const popup = e.currentTarget
+  const hits = [...popup.querySelectorAll<HTMLElement>(":scope > [data-mn]")].filter((el) => el.dataset.mn === k && !el.hasAttribute("data-disabled"))
+  if (!hits.length) return
+  e.preventDefault()
+  e.stopPropagation()
+  const el = hits[0]
+  if (el.hasAttribute("data-submenu")) {
+    el.focus()
+    el.dispatchEvent(new globalThis.KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true }))
+  } else if (hits.length === 1) el.click()
+  else el.focus()
+}
+
+function ItemBody({ it, dialect, arrow }: { it: MenuItemDef | { label: string; icon?: string; shortcut?: undefined }; dialect: BehaviourRules["dialect"]; arrow?: boolean }) {
+  return (
+    <>
+      <span className="ydm-check" aria-hidden="true" />
+      {it.icon ? <MenuIcon id={it.icon} /> : null}
+      <span className="ydm-label">
+        <MnemonicLabel text={it.label} dialect={dialect} />
+      </span>
+      {it.shortcut ? <span className="ydm-sc">{shortcutLabel(it.shortcut, dialect)}</span> : null}
+      {arrow ? <span className="ydm-arrow" aria-hidden="true" /> : null}
+    </>
+  )
+}
+
+export function MenuItems({ items }: { items: MenuEntry[] }) {
+  const eng = useEngine()
+  const d = eng.pack.behaviour.dialect
+  const m = eng.pack.metrics.menu ?? {}
+  const layer = eng.screen.el
+  return (
+    <>
+      {items.map((it, i) => {
+        if (it.kind === "separator") return <Menu.Separator key={`sep${i}`} className="ydm-sep" />
+        const mn = parseMnemonic(it.label).key?.toLowerCase()
+        if (it.kind === "submenu")
+          return (
+            <Menu.SubmenuRoot key={it.id} disabled={it.disabled}>
+              <Menu.SubmenuTrigger className="ydm-item" label={stripMnemonic(it.label)} data-mn={mn} data-submenu="" data-id={it.id}>
+                <ItemBody it={it} dialect={d} arrow />
+              </Menu.SubmenuTrigger>
+              <Menu.Portal container={layer}>
+                <Menu.Positioner className="ydm-pos" side="right" align="start" sideOffset={m.subSideOffset ?? 0} alignOffset={m.subAlignOffset ?? 0} collisionPadding={0}>
+                  <Menu.Popup className="ydm-popup ydm-sub" onKeyDownCapture={(e) => onMnemonicKey(e, d)}>
+                    <MenuItems items={it.items} />
+                  </Menu.Popup>
+                </Menu.Positioner>
+              </Menu.Portal>
+            </Menu.SubmenuRoot>
+          )
+        if (it.checked !== undefined)
+          return (
+            <Menu.CheckboxItem
+              key={it.id}
+              className="ydm-item"
+              checked={it.checked}
+              closeOnClick
+              disabled={it.disabled}
+              label={stripMnemonic(it.label)}
+              onCheckedChange={() => it.onSelect()}
+              data-mn={mn}
+              data-id={it.id}
+              data-radio={it.radio ? "" : undefined}
+            >
+              <ItemBody it={it} dialect={d} />
+            </Menu.CheckboxItem>
+          )
+        return (
+          <Menu.Item key={it.id} className="ydm-item" disabled={it.disabled} label={stripMnemonic(it.label)} onClick={() => it.onSelect()} data-mn={mn} data-id={it.id}>
+            <ItemBody it={it} dialect={d} />
+          </Menu.Item>
+        )
+      })}
+    </>
+  )
+}
+
+function Popup({ menu, className }: { menu: MenuDef; className?: string }) {
+  const eng = useEngine()
+  return (
+    <Menu.Popup className={`ydm-popup${className ? ` ${className}` : ""}`} data-menu={menu.id} onKeyDownCapture={(e) => onMnemonicKey(e, eng.pack.behaviour.dialect)}>
+      <MenuItems items={menu.items} />
+    </Menu.Popup>
+  )
+}
+
+/** A bar of menus: in a window (Windows), at the top of the screen (Mac), or a column (NeXT). */
+export function MenuBar({ menus, orientation = "horizontal", className, label }: { menus: MenuDef[]; orientation?: "horizontal" | "vertical"; className?: string; label?: string }) {
+  const eng = useEngine()
+  const d = eng.pack.behaviour.dialect
+  const m = eng.pack.metrics.menu ?? {}
+  const layer = eng.screen.el
+  return (
+    <Menubar modal={false} orientation={orientation} loopFocus className={`ydm-bar${className ? ` ${className}` : ""}`} aria-label={label ?? "Menu bar"} data-orientation={orientation}>
+      {menus.map((menu) => (
+        <Menu.Root key={menu.id} modal={false}>
+          <Menu.Trigger className="ydm-trigger" data-menu={menu.id} data-mn={parseMnemonic(menu.label).key?.toLowerCase()} aria-label={menu.icon ? stripMnemonic(menu.label) : undefined}>
+            {menu.icon ? <MenuIcon id={menu.icon} /> : <MnemonicLabel text={menu.label} dialect={d} />}
+          </Menu.Trigger>
+          <Menu.Portal container={layer}>
+            <Menu.Positioner
+              className="ydm-pos"
+              side={orientation === "vertical" ? "right" : "bottom"}
+              align="start"
+              sideOffset={m.sideOffset ?? 0}
+              alignOffset={m.alignOffset ?? 0}
+              collisionPadding={0}
+            >
+              <Popup menu={menu} />
+            </Menu.Positioner>
+          </Menu.Portal>
+        </Menu.Root>
+      ))}
+    </Menubar>
+  )
+}
+
+/** One menu on its own trigger: the Start menu, a pop-up button. */
+export function SingleMenu({
+  menu,
+  trigger,
+  side = "bottom",
+  className,
+  align = "start",
+}: {
+  menu: MenuDef
+  trigger: (props: Record<string, unknown>) => ReactNode
+  side?: "top" | "bottom" | "right" | "left"
+  className?: string
+  align?: "start" | "center" | "end"
+}) {
+  const eng = useEngine()
+  const m = eng.pack.metrics.menu ?? {}
+  return (
+    <Menu.Root modal={false}>
+      <Menu.Trigger render={(props) => trigger(props as Record<string, unknown>) as ReactElement} />
+      <Menu.Portal container={eng.screen.el}>
+        <Menu.Positioner className="ydm-pos" side={side} align={align} sideOffset={m.sideOffset ?? 0} collisionPadding={0}>
+          <Popup menu={menu} className={className} />
+        </Menu.Positioner>
+      </Menu.Portal>
+    </Menu.Root>
+  )
+}
+
+/**
+ * The right-click layer: one context menu over the whole screen. Elements
+ * opt in with data-ctx="<key>"; the engine asks the handler registered for
+ * the nearest key what to show. Opens on right-click, long-press, and
+ * Shift+F10 or the context-menu key (which dispatch a contextmenu event).
+ */
+export function ContextLayer({ children }: { children: ReactNode }) {
+  const eng = useEngine()
+  const [items, setItems] = useState<MenuEntry[]>([])
+  return (
+    <ContextMenu.Root
+      onOpenChange={(open, details) => {
+        if (!open) return
+        const ev = details.event as MouseEvent | TouchEvent
+        const target = ev.target instanceof Element ? ev.target : null
+        const host = target?.closest<HTMLElement>("[data-ctx]")
+        const fn = host ? eng.ctx.get(host.dataset.ctx!) : undefined
+        const pt = "clientX" in ev ? { x: ev.clientX, y: ev.clientY } : { x: ev.touches[0]?.clientX ?? 0, y: ev.touches[0]?.clientY ?? 0 }
+        const next = fn && host ? fn(eng.toLocal(pt.x, pt.y), target as HTMLElement) : null
+        if (!next || !next.length) {
+          details.cancel()
+          return
+        }
+        setItems(next)
+        eng.sound.play("menu")
+      }}
+    >
+      <ContextMenu.Trigger className="yd-ctx-root">{children}</ContextMenu.Trigger>
+      <ContextMenu.Portal container={eng.screen.el}>
+        <ContextMenu.Positioner className="ydm-pos" sideOffset={0} alignOffset={0} collisionPadding={0}>
+          <ContextMenu.Popup className="ydm-popup ydm-context" onKeyDownCapture={(e) => onMnemonicKey(e, eng.pack.behaviour.dialect)}>
+            <MenuItems items={items} />
+          </ContextMenu.Popup>
+        </ContextMenu.Positioner>
+      </ContextMenu.Portal>
+    </ContextMenu.Root>
+  )
+}

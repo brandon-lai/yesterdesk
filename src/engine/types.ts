@@ -7,7 +7,7 @@
 import type { ComponentType, ReactNode } from "react"
 
 export type EraId = string
-export type AppId = "files" | "text" | "paint" | "minesweeper" | "puzzle" | "display" | "about"
+export type AppId = "files" | "text" | "paint" | "minesweeper" | "puzzle" | "display" | "about" | "dialog"
 
 export interface Point {
   x: number
@@ -303,6 +303,8 @@ export interface SpecialIcon {
   /** The trash accepts drops; so does a folder. */
   drop?: "trash" | "folder"
   path?: string
+  /** A fixed home on the desktop (the Mac's disk top-right, its Trash bottom-right). */
+  at?: Point
 }
 
 export interface ThemePack {
@@ -313,7 +315,14 @@ export interface ThemePack {
   /** Insets of the area windows may use (a menu bar above, a taskbar below). */
   workArea: Insets
   behaviour: BehaviourRules
-  metrics: { titleBar: number; minW: number; minH: number; cascade: number }
+  metrics: {
+    titleBar: number
+    minW: number
+    minH: number
+    cascade: number
+    /** Menu placement: offsets of drop-downs from the bar, and of submenus from their item. */
+    menu?: { sideOffset?: number; alignOffset?: number; subSideOffset?: number; subAlignOffset?: number }
+  }
   vocab: {
     /** The desktop's own app, named in the global menu bar: 'Finder'. */
     desktopApp: string
@@ -346,6 +355,8 @@ export interface ThemePack {
   }
   /** The system menu: the Start menu's contents, or the Apple-menu slot's. */
   systemMenu: (api: SystemMenuApi) => MenuDef
+  /** The desktop's own menus in a global menu bar (the Finder's), when no window is active. */
+  desktopMenus?: (eng: import("./engine").Engine) => MenuDef[]
   /** Optional overrides of the engine's minimize and restore animations. */
   animations?: {
     minimize?: (el: HTMLElement, to: Rect | null, opts: AnimOpts) => Promise<void>
