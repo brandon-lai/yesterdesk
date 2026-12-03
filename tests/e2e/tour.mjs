@@ -112,8 +112,13 @@ try {
     }
   }
 
+  // Open, from the text editor's File menu as a visitor would reach it: the
+  // dialog belongs to that window (a sheet in Aqua), and lists the desktop.
   await closeAll()
-  await run(`void eng.fileDialog({ kind: "open", title: "Open" })`)
+  await run(`eng.launch("text", {})`)
+  await waitWin()
+  await sleep(400)
+  await run(`void eng.fileDialog({ kind: "open", filter: "text", dir: "/Desktop", parent: eng.desk.getState().focusedId })`)
   await waitWin(".yd-win[data-dialog]")
   await sleep(500)
   await shot("open-dialog")
