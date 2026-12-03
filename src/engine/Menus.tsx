@@ -4,11 +4,35 @@
 import { Menu } from "@base-ui/react/menu"
 import { Menubar } from "@base-ui/react/menubar"
 import { ContextMenu } from "@base-ui/react/context-menu"
-import { useState, type KeyboardEvent, type ReactElement, type ReactNode } from "react"
+import { useRef, useState, type KeyboardEvent, type ReactElement, type ReactNode } from "react"
 import { useEngine } from "./react"
 import { parseMnemonic, shortcutLabel, stripMnemonic } from "./menu-model"
 import type { BehaviourRules, MenuDef, MenuEntry, MenuItemDef } from "./types"
 import { iconUrl } from "./react"
+import { focusIn } from "./focus"
+import type { Engine } from "./engine"
+
+// Base UI hands focus back to a menu's trigger when it closes. That's right
+// for Escape, but a command belongs to the window: after a pick, focus goes
+// back to where it was in the active window, as on the real systems (unless
+// the command moved focus itself, say into a dialog or a rename field).
+let picked = false
+const pick = (fn: () => void) => {
+  picked = true
+  fn()
+}
+function afterPick(eng: Engine): HTMLElement | false | null {
+  picked = false
+  const a = document.activeElement as HTMLElement | null
+  if (a && a !== document.body && !a.closest(".ydm-popup, .ydm-bar") && !a.classList.contains("yd-ctx-root")) return false
+  const s = eng.desk.getState()
+  return focusIn(s.focusedId ? eng.winEl(s.focusedId) : null, eng.screen.el) ?? false
+}
+const finalFocus = (eng: Engine, fallback?: () => HTMLElement | null | undefined) => () => {
+  if (picked) return afterPick(eng) ?? false
+  const f = fallback?.()
+  return f && f.isConnected ? f : true
+}
 
 export function MnemonicLabel({ text, dialect }: { text: string; dialect: BehaviourRules["dialect"] }) {
   const { text: t, index } = parseMnemonic(text)
@@ -94,7 +118,7 @@ export function MenuItems({ items }: { items: MenuEntry[] }) {
               closeOnClick
               disabled={it.disabled}
               label={stripMnemonic(it.label)}
-              onCheckedChange={() => it.onSelect()}
+              onCheckedChange={() => pick(it.onSelect)}
               data-mn={mn}
               data-id={it.id}
               data-radio={it.radio ? "" : undefined}
@@ -103,7 +127,7 @@ export function MenuItems({ items }: { items: MenuEntry[] }) {
             </Menu.CheckboxItem>
           )
         return (
-          <Menu.Item key={it.id} className="ydm-item" disabled={it.disabled} label={stripMnemonic(it.label)} onClick={() => it.onSelect()} data-mn={mn} data-id={it.id}>
+          <Menu.Item key={it.id} className="ydm-item" disabled={it.disabled} label={stripMnemonic(it.label)} onClick={() => pick(it.onSelect)} data-mn={mn} data-id={it.id}>
             <ItemBody it={it} dialect={d} />
           </Menu.Item>
         )
@@ -115,7 +139,12 @@ export function MenuItems({ items }: { items: MenuEntry[] }) {
 function Popup({ menu, className }: { menu: MenuDef; className?: string }) {
   const eng = useEngine()
   return (
-    <Menu.Popup className={`ydm-popup${className ? ` ${className}` : ""}`} data-menu={menu.id} onKeyDownCapture={(e) => onMnemonicKey(e, eng.pack.behaviour.dialect)}>
+    <Menu.Popup
+      className={`ydm-popup${className ? ` ${className}` : ""}`}
+      data-menu={menu.id}
+      finalFocus={finalFocus(eng)}
+      onKeyDownCapture={(e) => onMnemonicKey(e, eng.pack.behaviour.dialect)}
+    >
       <MenuItems items={menu.items} />
     </Menu.Popup>
   )
@@ -189,10 +218,12 @@ export function SingleMenu({
 export function ContextLayer({ children }: { children: ReactNode }) {
   const eng = useEngine()
   const [items, setItems] = useState<MenuEntry[]>([])
+  const before = useRef<HTMLElement | null>(null)
   return (
     <ContextMenu.Root
       onOpenChange={(open, details) => {
         if (!open) return
+        before.current = document.activeElement instanceof HTMLElement && document.activeElement !== document.body ? document.activeElement : null
         const ev = details.event as MouseEvent | TouchEvent
         const target = ev.target instanceof Element ? ev.target : null
         const host = target?.closest<HTMLElement>("[data-ctx]")
@@ -212,7 +243,7 @@ export function ContextLayer({ children }: { children: ReactNode }) {
       <ContextMenu.Trigger className="yd-ctx-root">{children}</ContextMenu.Trigger>
       <ContextMenu.Portal container={eng.screen.el}>
         <ContextMenu.Positioner className="ydm-pos" sideOffset={0} alignOffset={0} collisionPadding={0}>
-          <ContextMenu.Popup className="ydm-popup ydm-context" onKeyDownCapture={(e) => onMnemonicKey(e, eng.pack.behaviour.dialect)}>
+          <ContextMenu.Popup className="ydm-popup ydm-context" finalFocus={finalFocus(eng, () => before.current)} onKeyDownCapture={(e) => onMnemonicKey(e, eng.pack.behaviour.dialect)}>
             <MenuItems items={items} />
           </ContextMenu.Popup>
         </ContextMenu.Positioner>

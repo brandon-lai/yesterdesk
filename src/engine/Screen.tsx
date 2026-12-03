@@ -88,6 +88,7 @@ export function Screen({
           height,
           transform: fit ? `translate(${fit.x}px, ${fit.y}px) scale(${fit.k})` : undefined,
           visibility: fit ? undefined : "hidden",
+          ["--yd-k" as string]: fit?.k ?? 1,
         }}
       >
         {el && fit && ready ? children : null}

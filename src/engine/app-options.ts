@@ -1,0 +1,82 @@
+// What a pack may say about each shared app: part of the theme-pack
+// interface. Apps read these from pack.apps[id].options; packs write them
+// with `satisfies`. Every field is optional, with a sensible default.
+
+export interface DialogOptions {
+  /** Where alerts appear: centred on the screen, in its upper third (the Macs), or over their window. */
+  place?: "screen" | "upper-third" | "parent"
+  labels?: Partial<Record<"lookIn" | "fileName" | "saveAs" | "fileType" | "open" | "save" | "cancel" | "up" | "textType" | "pictureType" | "anyType", string>>
+  /** Open dialogs with a name field (Windows) or without one (the Macs). */
+  nameOnOpen?: boolean
+  /** Windows button mnemonics: Yes becomes &Yes. */
+  mnemonics?: boolean
+  shutdown?: {
+    prompt: string
+    icon?: string
+    style: "radios" | "buttons" | "confirm"
+    choices: { id: "shutdown" | "restart"; label: string; icon?: string }[]
+    ok?: string
+    cancel?: string
+  }
+  shutdownSize?: { w: number; h: number }
+}
+
+export interface TextOptions {
+  /** The window title: "{doc} - {app}" (Windows 95), "{app} - {doc}" (Windows 3.1), "{doc}" (the Macs). */
+  titleFormat?: string
+  /** The name of a new document. */
+  untitled?: string
+  /** Notepad's menus, a Mac editor's, or NeXT's Document menu. */
+  menus?: "notepad" | "mac" | "next"
+  /** Word wrap: on, off (Notepad's default), or always on with no menu item (the Macs). */
+  wrap?: "on" | "off" | "always"
+  /** Asked when closing unsaved work; "{doc}" is the document's name. Buttons: save, discard, cancel. */
+  savePrompt?: { message: string; detail?: string; buttons: [string, string, string]; icon?: "warning" | "question" | "info" }
+  /** How Time/Date (F5) writes the time. */
+  timeDate?: boolean
+}
+
+export interface FilesOptions {
+  /** Windows 95's My Computer: a root of drives, plus Control Panel. */
+  computer?: { label: string; drive: string; controlPanel?: string }
+  /** A status bar with the item count and size. */
+  statusBar?: boolean
+  /** The menu labels of the view modes. */
+  views?: ("icons" | "small" | "list" | "details")[]
+  /** Window chrome inside the window: a toolbar of the folder's path. */
+  header?: "none" | "path" | "toolbar" | "mac-info"
+  /** The Mac's window header: "5 items   120K in disk   280K available". */
+  diskInfo?: boolean
+}
+
+export interface PaintOptions {
+  /** The size of a new picture, in pixels. */
+  newSize?: { w: number; h: number }
+  /** The palette shown, as hex colours; the first two are the default ink and paper. */
+  palette?: string[]
+  /** MacPaint's 8x8 fill patterns (1-bit rows, top to bottom), instead of colours. */
+  patterns?: number[][]
+  tools?: ("pencil" | "brush" | "eraser" | "line" | "rect" | "frect" | "ellipse" | "fellipse" | "fill" | "spray" | "text" | "select")[]
+  /** Where the tool box sits. */
+  toolbox?: "left" | "top"
+  /** The depth saving writes at: 1-bit, the 16 VGA colours, or full colour. */
+  depth?: "1bit" | "vga16" | "full"
+}
+
+export interface MinesOptions {
+  /** The smiley and LED counters (Windows), or a plainer header. */
+  face?: boolean
+  levels?: { id: string; label: string; w: number; h: number; mines: number }[]
+}
+
+export interface PuzzleOptions {
+  /** Tile faces: numbers, or a picture cut into tiles. */
+  faces?: "numbers" | "picture"
+  size?: number
+}
+
+export interface DisplayOptions {
+  /** The control panel's title and wording. */
+  title?: string
+  previewMonitor?: boolean
+}

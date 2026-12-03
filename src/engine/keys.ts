@@ -7,6 +7,7 @@
 import type { Engine } from "./engine"
 import { findMnemonicMenu, findShortcut, routeMenus } from "./menu-model"
 import * as wm from "./wm"
+import { focusIn } from "./focus"
 
 const isTyping = (t: EventTarget | null) => t instanceof HTMLElement && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))
 
@@ -60,6 +61,13 @@ export function installKeys(eng: Engine): () => void {
     const s = eng.desk.getState()
     const focused = s.focusedId ? s.windows.find((w) => w.id === s.focusedId) : undefined
     const blocked = focused ? !!wm.modalFor(s, focused.id) : false
+
+    // Escape on a menu bar with no menu open hands focus back to the window.
+    if (e.key === "Escape" && t.closest?.(".ydm-bar")) {
+      e.preventDefault()
+      focusIn(focused ? eng.winEl(focused.id) : null, eng.screen.el)
+      return
+    }
 
     // Shift+F10: the right-click menu of whatever has focus.
     if (e.key === "F10" && e.shiftKey) {
@@ -136,8 +144,7 @@ export function installKeys(eng: Engine): () => void {
     const bar = menuBarFor(eng)
     if (bar && bar.contains(document.activeElement)) {
       const s = eng.desk.getState()
-      const el = s.focusedId ? eng.winEl(s.focusedId) : null
-      ;(el?.querySelector<HTMLElement>(".yd-content [tabindex], .yd-content textarea, .yd-content input") ?? el)?.focus({ preventScroll: true })
+      focusIn(s.focusedId ? eng.winEl(s.focusedId) : null, eng.screen.el)
     } else if (focusBar()) e.preventDefault()
   }
   const pointer = () => (altAlone = false)

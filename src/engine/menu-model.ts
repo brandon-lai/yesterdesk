@@ -112,3 +112,6 @@ export function shortcutLabel(sc: Shortcut, dialect: BehaviourRules["dialect"]):
   }
   return `${sc.shift ? "\u21E7" : ""}${sc.alt ? "\u2325" : ""}${sc.mod ? "\u2318" : ""}${key}`
 }
+
+/** A file name as a menu label: its '&' is literal, never a mnemonic. */
+export const escapeMnemonic = (s: string) => s.replace(/&/g, "&&")

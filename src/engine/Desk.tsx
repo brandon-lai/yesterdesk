@@ -1,5 +1,6 @@
 // One era's session: load the pack and your desk, boot, run, shut down.
 // Only this desk is mounted; every other era sits saved in storage.
+import "./engine.css"
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react"
 import { useStore } from "zustand"
 import { EngineContext, iconUrl, useClock, useCtx, useDesk, useEngine, useUi } from "./react"

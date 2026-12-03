@@ -63,6 +63,9 @@
   --input: var(--stone-300);
   --ring: var(--brass-200);
 
+  --font-ui: "Libre Franklin Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Archivo Variable", "Libre Franklin Variable", ui-sans-serif, sans-serif;
+
   --dur-press: 150ms;
   --dur-menu: 200ms;
   --dur-exit: 150ms;
@@ -73,8 +76,8 @@
 }
 
 @theme inline {
-  --font-sans: "Libre Franklin Variable", ui-sans-serif, system-ui, sans-serif;
-  --font-heading: "Archivo Variable", "Libre Franklin Variable", ui-sans-serif, sans-serif;
+  --font-sans: var(--font-ui);
+  --font-heading: var(--font-display);
   --color-wall: var(--wall);
   --color-wall-deep: var(--wall-deep);
   --color-room: var(--room);

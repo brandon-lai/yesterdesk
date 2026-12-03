@@ -1,0 +1,357 @@
+/* The engine's base rules: layout and stacking only. Every colour, border and
+   font inside an era comes from its theme pack, scoped under the pack's class.
+   The one exception is the power screen, which is the site's own surface. */
+
+@font-face {
+  font-family: "Yesterdesk Pixel";
+  src: url("../fonts/yd-pixel.woff") format("woff");
+  font-weight: 400;
+  font-display: block;
+}
+@font-face {
+  font-family: "Yesterdesk Pixel";
+  src: url("../fonts/yd-pixel-bold.woff") format("woff");
+  font-weight: 700;
+  font-display: block;
+}
+@font-face {
+  font-family: "Yesterdesk Pixel Mono";
+  src: url("../fonts/yd-pixel-mono.woff") format("woff");
+  font-weight: 400;
+  font-display: block;
+}
+
+.yd-stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.yd-screen {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+  overflow: hidden;
+  isolation: isolate;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: none;
+  cursor: default;
+  line-height: normal;
+  font-synthesis: none;
+  font-kerning: none;
+  text-align: left;
+}
+.yd-screen[data-pixelated],
+.yd-screen canvas {
+  image-rendering: pixelated;
+}
+.yd-screen img {
+  max-width: none;
+}
+
+.yd-phase,
+.yd-overlay {
+  position: absolute;
+  inset: 0;
+}
+.yd-overlay {
+  z-index: 2147483100;
+}
+
+/* ---------------------------- Desktop ---------------------------- */
+
+.yd-ctx-root {
+  position: absolute;
+  inset: 0;
+}
+.yd-desktop {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  outline: none;
+}
+.yd-icon {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  outline: none;
+}
+.yd-icon-img {
+  position: relative;
+  display: block;
+}
+.yd-icon-img img {
+  display: block;
+  pointer-events: none;
+}
+.yd-icon-label {
+  display: block;
+  max-width: 100%;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.yd-rename {
+  display: block;
+  text-align: center;
+  user-select: text;
+  -webkit-user-select: text;
+  resize: none;
+  overflow: hidden;
+}
+
+/* ---------------------------- Windows ---------------------------- */
+
+.yd-win {
+  position: absolute;
+  left: 0;
+  top: 0;
+  outline: none;
+}
+.yd-win-body {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+.yd-win[data-shaded] .yd-win-body {
+  height: auto;
+}
+.yd-win[data-dragging],
+.yd-win[data-resizing] {
+  will-change: transform;
+}
+
+/* Resize grips sit on the frame's border; a pack sets --yd-grip to its thickness. */
+.yd-grip {
+  --g: var(--yd-grip, 4px);
+  position: absolute;
+  z-index: 3;
+}
+.yd-grip[data-edge="n"] {
+  top: 0;
+  left: var(--g);
+  right: var(--g);
+  height: var(--g);
+  cursor: ns-resize;
+}
+.yd-grip[data-edge="s"] {
+  bottom: 0;
+  left: var(--g);
+  right: var(--g);
+  height: var(--g);
+  cursor: ns-resize;
+}
+.yd-grip[data-edge="e"] {
+  right: 0;
+  top: var(--g);
+  bottom: var(--g);
+  width: var(--g);
+  cursor: ew-resize;
+}
+.yd-grip[data-edge="w"] {
+  left: 0;
+  top: var(--g);
+  bottom: var(--g);
+  width: var(--g);
+  cursor: ew-resize;
+}
+.yd-grip[data-edge="ne"],
+.yd-grip[data-edge="nw"],
+.yd-grip[data-edge="se"],
+.yd-grip[data-edge="sw"] {
+  width: calc(var(--g) * 4);
+  height: calc(var(--g) * 4);
+}
+.yd-grip[data-edge="ne"] {
+  top: 0;
+  right: 0;
+  height: var(--g);
+  cursor: nesw-resize;
+}
+.yd-grip[data-edge="nw"] {
+  top: 0;
+  left: 0;
+  height: var(--g);
+  cursor: nwse-resize;
+}
+.yd-grip[data-edge="se"] {
+  bottom: 0;
+  right: 0;
+  cursor: nwse-resize;
+}
+.yd-grip[data-edge="sw"] {
+  bottom: 0;
+  left: 0;
+  cursor: nesw-resize;
+}
+/* On touch, the bottom corners grow to a finger's width (the top ones would cover the caption buttons). */
+@media (pointer: coarse) {
+  .yd-grip[data-edge="se"],
+  .yd-grip[data-edge="sw"] {
+    width: max(calc(var(--g) * 4), calc(28px / var(--yd-k, 1)));
+    height: max(calc(var(--g) * 4), calc(28px / var(--yd-k, 1)));
+  }
+}
+
+/* Outline dragging, the drag-select rectangle and dragged icons float above everything. */
+.yd-outline,
+.yd-marquee,
+.yd-drag {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 2147483000;
+  pointer-events: none;
+}
+.yd-zoomrect,
+.yd-fly {
+  box-sizing: border-box;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+/* ----------------------------- Menus ----------------------------- */
+
+.ydm-pos {
+  z-index: 20000;
+  outline: none;
+}
+.ydm-popup {
+  outline: none;
+}
+.ydm-bar {
+  display: flex;
+  align-items: stretch;
+  outline: none;
+}
+.ydm-bar[data-orientation="vertical"] {
+  flex-direction: column;
+}
+.ydm-trigger {
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+  outline: none;
+  cursor: default;
+}
+.ydm-item {
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+  outline: none;
+  cursor: default;
+}
+.ydm-label {
+  flex: 1 1 auto;
+}
+.ydm-sc {
+  margin-left: auto;
+}
+.ydm-icon {
+  display: block;
+  flex: none;
+}
+
+/* ------------------------------ Apps ----------------------------- */
+
+.yd-content {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+}
+/* Documents and messages select like text; the chrome around them doesn't. */
+.yd-screen :is(textarea, input[type="text"], .yd-selectable) {
+  user-select: text;
+  -webkit-user-select: text;
+  touch-action: auto;
+}
+.yd-screen textarea {
+  resize: none;
+}
+.yd-scroll {
+  overflow: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-x pan-y;
+}
+.yd-loading {
+  flex: 1 1 auto;
+  cursor: progress;
+}
+.yd-crash {
+  padding: 8px;
+  user-select: text;
+  -webkit-user-select: text;
+}
+.yd-vh {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* --------------------- The power screen (site) -------------------- */
+
+.yd-power {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: calc(12px / var(--yd-k, 1));
+  background: var(--room);
+  color: var(--on-wall-muted);
+  font-family: var(--font-ui);
+}
+.yd-power-btn {
+  display: grid;
+  place-items: center;
+  width: max(48px, calc(64px / var(--yd-k, 1)));
+  height: max(48px, calc(64px / var(--yd-k, 1)));
+  border-radius: 50%;
+  border: 1px solid transparent;
+  background: var(--wall-deep);
+  color: var(--brass-300);
+  box-shadow: 0 0 0 1px var(--hairline-on-wall);
+  cursor: pointer;
+  transition:
+    background-color var(--dur-press) ease-out,
+    scale var(--dur-press) ease-out;
+}
+.yd-power-btn svg {
+  width: 44%;
+  height: 44%;
+}
+@media (hover: hover) {
+  .yd-power-btn:hover {
+    background: var(--wall);
+  }
+}
+.yd-power-btn:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .yd-power-btn:active {
+    scale: 0.96;
+  }
+}
+.yd-power-label {
+  margin: 0;
+  font-size: max(11px, calc(14px / var(--yd-k, 1)));
+  line-height: 1.4;
+}

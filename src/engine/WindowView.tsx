@@ -9,6 +9,7 @@ import { appComponent } from "./registry"
 import { workArea } from "./store"
 import * as wm from "./wm"
 import { zoomRects } from "./anim"
+import { focusTarget, noteFocus } from "./focus"
 import type { Engine } from "./engine"
 import type { Rect, ResizeEdge } from "./types"
 
@@ -96,12 +97,7 @@ const WindowView = memo(function WindowView({ id }: { id: string }) {
     const el = ref.current
     if (!active || !el || el.contains(document.activeElement)) return
     if (document.activeElement?.closest(".ydm-popup")) return
-    const t =
-      el.querySelector<HTMLElement>("[data-autofocus]") ??
-      el.querySelector<HTMLElement>(".yd-content :is(textarea, input, select, button, [tabindex='0'])") ??
-      el.querySelector<HTMLElement>(".yd-content [tabindex='-1']") ??
-      el
-    t.focus({ preventScroll: true })
+    focusTarget(el).focus({ preventScroll: true })
   }, [active])
 
   if (!win) return null
@@ -244,6 +240,7 @@ const WindowView = memo(function WindowView({ id }: { id: string }) {
       data-dialog={win.dialog || undefined}
       data-maximized={win.maximized || undefined}
       data-shaded={win.shaded || undefined}
+      data-dirty={win.props.dirty ? "" : undefined}
       role={win.dialog ? "alertdialog" : "dialog"}
       aria-modal={win.dialog ? true : undefined}
       aria-label={title || skin?.title || win.app}
@@ -255,6 +252,7 @@ const WindowView = memo(function WindowView({ id }: { id: string }) {
         zIndex: win.z,
         display: win.minimized ? "none" : undefined,
       }}
+      onFocusCapture={(e) => noteFocus(e.currentTarget, e.target)}
       onPointerDownCapture={() => {
         if (blocked) eng.sound.play("alert")
         if (!active || blocked) eng.desk.getState().focus(id)

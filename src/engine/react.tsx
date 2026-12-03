@@ -146,3 +146,58 @@ export function iconUrl(svg: string): string {
   }
   return u
 }
+
+/** An era icon as an <img>; small="sm" asks the pack for its 16px variant first. */
+export function Icon({ id, size = "lg", className }: { id: string; size?: "lg" | "sm"; className?: string }) {
+  const eng = useEngine()
+  const spec = (size === "sm" ? eng.icon(`${id}-sm`) : undefined) ?? eng.icon(id)
+  if (!spec) return null
+  const w = size === "sm" && !eng.icon(`${id}-sm`) ? Math.round(spec.w / 2) : spec.w
+  const h = size === "sm" && !eng.icon(`${id}-sm`) ? Math.round(spec.h / 2) : spec.h
+  return <img className={className} src={iconUrl(spec.svg)} width={w} height={h} alt="" draggable={false} />
+}
+
+/**
+ * Size the window to its content once, before the first paint: dialogs,
+ * Display Properties, a game board. `el` is the element whose natural size
+ * the window should wrap. Centred on the parent window, or on the work area.
+ */
+export function useFitWindow(ref: { current: HTMLElement | null }, opts: { center?: "screen" | "parent" | "upper-third" | false; deps?: unknown[] } = {}) {
+  const eng = useEngine()
+  const id = useWinId()
+  const deps = opts.deps ?? []
+  useLayoutEffect(() => {
+    const inner = ref.current
+    const win = eng.winEl(id)
+    if (!inner || !win) return
+    const s = eng.desk.getState()
+    const me = s.windows.find((w) => w.id === id)
+    if (!me || me.maximized) return
+    const content = inner.parentElement ?? inner
+    const chromeW = win.offsetWidth - content.clientWidth
+    const chromeH = win.offsetHeight - content.clientHeight
+    const w = Math.ceil(chromeW + inner.offsetWidth)
+    const h = Math.ceil(chromeH + inner.offsetHeight)
+    const { width: W, height: H } = eng.pack.screen
+    const a = eng.pack.workArea
+    const areaW = W - a.left - a.right
+    const areaH = H - a.top - a.bottom
+    let x = me.x
+    let y = me.y
+    const parent = me.parent ? s.windows.find((p) => p.id === me.parent) : undefined
+    if (opts.center === "parent" && parent && !parent.minimized) {
+      x = parent.x + (parent.w - w) / 2
+      y = parent.y + (parent.h - h) / 2
+    } else if (opts.center === "screen" || (opts.center === "parent" && !parent)) {
+      x = a.left + (areaW - w) / 2
+      y = a.top + (areaH - h) / 2
+    } else if (opts.center === "upper-third") {
+      x = a.left + (areaW - w) / 2
+      y = a.top + Math.max(8, (areaH - h) / 3)
+    }
+    x = Math.round(Math.max(a.left, Math.min(x, a.left + areaW - w)))
+    y = Math.round(Math.max(a.top, Math.min(y, a.top + areaH - h)))
+    if (w !== me.w || h !== me.h || x !== me.x || y !== me.y) s.setRect(id, { x, y, w, h })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, deps)
+}

@@ -7,7 +7,7 @@ import type { SoundPlayer } from "./sound"
 import type { Volume } from "../fs/volume"
 import { FsError } from "../fs/volume"
 import * as idb from "../fs/idb"
-import { basename, checkNewName, dirname, displayName, isInside, join, uniqueName } from "../fs/names"
+import { basename, checkNewName, dirname, displayName, isInside, join, uniqueName, type NameCheck } from "../fs/names"
 import { flyCaption, localRect, scaleTo } from "./anim"
 
 export type DialogKind = "alert" | "open" | "save" | "shutdown"
@@ -113,6 +113,15 @@ export interface EngineInit {
 }
 
 const TRASH = "/Trash"
+
+/** Why a typed name was refused, in the era's words. */
+export function nameError(reason: NameCheck["reason"], b: ThemePack["behaviour"]): string {
+  if (reason === "illegal")
+    return b.dialect === "win" ? 'A filename cannot contain any of the following characters:\n\\ / : * ? " < > |' : `A name can't contain ${b.dialect === "mac" ? "a colon (:)" : "a slash (/)"}.`
+  if (reason === "too-long") return b.extensions === "8.3" ? "Names here have up to 8 letters, a dot, and up to 3 more." : "That name is too long."
+  if (reason === "reserved") return "That name is reserved for a device."
+  return "You must type a name."
+}
 
 export function createEngine(init: EngineInit): Engine {
   const { pack, desk, vol } = init
@@ -383,19 +392,7 @@ export function createEngine(init: EngineInit): Engine {
       if (!e) return null
       const check = checkNewName(typed, e.kind === "folder" ? "unknown" : e.kind, b.extensions, b.dialect)
       if (!check.ok) {
-        const msg =
-          check.reason === "illegal"
-            ? b.dialect === "win"
-              ? 'A filename cannot contain any of the following characters:\n\\ / : * ? " < > |'
-              : `A name can't contain ${b.dialect === "mac" ? "a colon (:)" : "a slash (/)"}.`
-            : check.reason === "too-long"
-              ? b.extensions === "8.3"
-                ? "Names here have up to 8 letters, a dot, and up to 3 more."
-                : "That name is too long."
-              : check.reason === "reserved"
-                ? "That name is reserved for a device."
-                : "You must type a name."
-        await eng.alert({ icon: "error", title: "Rename", message: msg })
+        await eng.alert({ icon: "error", title: "Rename", message: nameError(check.reason, b) })
         return null
       }
       // Renaming keeps an extension the visitor didn't type where the era hides it.
