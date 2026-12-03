@@ -345,7 +345,7 @@ export interface ThemePack {
   defaultWallpaper: WallpaperRef
   special: SpecialIcon[]
   /** The palette paint apps quantise to; null means full colour. */
-  paint: { palette: string[] | null; dither: "atkinson" | "none"; newSize: Size }
+  paint: { palette: string[] | null; dither: "atkinson" | "bayer" | "none"; newSize: Size }
   components: {
     WindowFrame: ComponentType<FrameProps>
     TopBar?: ComponentType<TopBarProps>

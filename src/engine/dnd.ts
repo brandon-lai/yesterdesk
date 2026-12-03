@@ -21,9 +21,10 @@ export interface DragSource {
 
 const SLOP = 4
 
-function dropTarget(x: number, y: number, ghost: HTMLElement): HTMLElement | null {
+function dropTarget(x: number, y: number, ghost: HTMLElement, skip: HTMLElement[]): HTMLElement | null {
   for (const el of document.elementsFromPoint(x, y)) {
-    if (ghost.contains(el)) continue
+    // The ghost, and the icons being dragged, are never their own target.
+    if (ghost.contains(el) || skip.some((s) => s.contains(el))) continue
     const t = (el as HTMLElement).closest<HTMLElement>("[data-drop]")
     if (t) return t
     // A window that isn't a folder swallows the drop.
@@ -43,6 +44,7 @@ export function beginDrag(eng: Engine, e: PointerEvent, items: DragItem[], src: 
   let cancelled = false
   const rects = items.map((it) => localRect(screen, eng.screen.scale, it.el))
   const dragged = new Set(items.map((i) => i.path).filter(Boolean) as string[])
+  const skip = items.map((i) => i.el)
 
   const start = () => {
     ghost = document.createElement("div")
@@ -81,7 +83,7 @@ export function beginDrag(eng: Engine, e: PointerEvent, items: DragItem[], src: 
       if (Math.abs(last.x - p0.x) < SLOP && Math.abs(last.y - p0.y) < SLOP) return
       start()
     }
-    setHover(dropTarget(ev.clientX, ev.clientY, ghost!))
+    setHover(dropTarget(ev.clientX, ev.clientY, ghost!, skip))
     if (!raf) raf = requestAnimationFrame(paint)
   }
 
@@ -107,7 +109,7 @@ export function beginDrag(eng: Engine, e: PointerEvent, items: DragItem[], src: 
   const up = (ev: PointerEvent) => {
     if (ev.pointerId !== e.pointerId) return
     const wasDrag = !!ghost
-    const target = ghost ? dropTarget(ev.clientX, ev.clientY, ghost) : null
+    const target = ghost ? dropTarget(ev.clientX, ev.clientY, ghost, skip) : null
     cleanup()
     if (!wasDrag) {
       src.onClick?.(ev)
