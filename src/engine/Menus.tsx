@@ -46,9 +46,10 @@ export function MnemonicLabel({ text, dialect }: { text: string; dialect: Behavi
   )
 }
 
+/** Menus show an icon's small variant where it has one. */
 function MenuIcon({ id }: { id: string }) {
   const eng = useEngine()
-  const spec = eng.icon(id)
+  const spec = (id.endsWith("-sm") ? undefined : eng.icon(`${id}-sm`)) ?? eng.icon(id)
   if (!spec) return null
   return <img className="ydm-icon" src={iconUrl(spec.svg)} width={spec.w} height={spec.h} alt="" draggable={false} />
 }

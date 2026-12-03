@@ -44,6 +44,11 @@ export interface DesktopCommands {
   selectAll(): void
   newFolder(at?: Point): void
   newText(at?: Point): void
+  /** A folder window's view mode, for the Finder's View menu (the desktop has none). */
+  view?: { current: "icons" | "list" | "details"; set(v: "icons" | "list" | "details"): void }
+  /** The folder a window shows; absent for the desktop. */
+  dir?: string
+  close?(): void
 }
 
 export interface Engine {

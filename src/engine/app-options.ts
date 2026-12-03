@@ -47,6 +47,10 @@ export interface FilesOptions {
   header?: "none" | "path" | "toolbar" | "mac-info"
   /** The Mac's window header: "5 items   120K in disk   280K available". */
   diskInfo?: boolean
+  /** The Type column's words: "Text Document", "File Folder". */
+  types?: Partial<Record<"folder" | "text" | "picture" | "unknown", string>>
+  /** Explorer's title: "Exploring - {dir}". */
+  exploring?: string
 }
 
 export interface PaintOptions {

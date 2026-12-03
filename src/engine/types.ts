@@ -357,8 +357,12 @@ export interface ThemePack {
   }
   /** The system menu: the Start menu's contents, or the Apple-menu slot's. */
   systemMenu: (api: SystemMenuApi) => MenuDef
-  /** The desktop's own menus in a global menu bar (the Finder's), when no window is active. */
-  desktopMenus?: (eng: import("./engine").Engine) => MenuDef[]
+  /**
+   * The desktop's own menus in a global menu bar (the Finder's). They show
+   * when no window is active, and over a folder window, acting on `view`:
+   * the desktop's commands or the front folder window's.
+   */
+  desktopMenus?: (eng: import("./engine").Engine, view: import("./engine").DesktopCommands) => MenuDef[]
   /** How the clock in the taskbar or menu bar reads: '3:27 PM'. */
   clock?: (d: Date) => string
   /** Optional overrides of the engine's minimize and restore animations. */

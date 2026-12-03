@@ -58,7 +58,7 @@ export function useWallpaperCss(eng: Engine, ref: { id: string; path?: string; m
   return css
 }
 
-function RenameField({ initial, isFolder, onDone }: { initial: string; isFolder: boolean; onDone: (name: string | null) => void }) {
+export function RenameField({ initial, isFolder, onDone }: { initial: string; isFolder: boolean; onDone: (name: string | null) => void }) {
   const [v, setV] = useState(initial)
   const ref = useRef<HTMLInputElement>(null)
   const done = useRef(false)
@@ -238,7 +238,7 @@ export function Desktop() {
     }
   })
   useEffect(() => {
-    if (pack.desktopMenus) ui.getState().setDesktopMenus(pack.desktopMenus(eng))
+    if (pack.desktopMenus) ui.getState().setDesktopMenus(pack.desktopMenus(eng, eng.desktop))
   }, [eng, pack, ui, selected, items])
 
   const displayLabel = `${pack.apps.display?.title ?? "Display"}…`

@@ -1,0 +1,695 @@
+// The file browser every era shares: My Computer and Explorer, the Finder's
+// windows, NeXT's viewer. One component; the pack names it and skins it.
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent as RKeyboardEvent, type PointerEvent as RPointerEvent } from "react"
+import { Icon, useCtx, useDir, useDoubleClick, useEngine, useWinId, useWinProps, useWindowMenus } from "../../engine/react"
+import { RenameField } from "../../engine/Desktop"
+import { beginDrag, marquee } from "../../engine/dnd"
+import { neighbour } from "../../engine/grid"
+import { localRect } from "../../engine/anim"
+import type { FilesOptions } from "../../engine/app-options"
+import type { DesktopCommands, Engine } from "../../engine/engine"
+import type { Entry, MenuDef, MenuEntry } from "../../engine/types"
+import { basename, dirname, extOf } from "../../fs/names"
+
+type View = "icons" | "list" | "details"
+type SortBy = "name" | "type" | "size" | "date"
+type Props = { dir: string; mode?: "explorer"; view?: View; sort?: SortBy; icon?: string }
+
+/** Windows' My Computer and Control Panel: places with no folder behind them. */
+const COMPUTER = "::computer"
+const CONTROLS = "::controls"
+const TRASH = "/Trash"
+const isVirtual = (dir: string) => dir.startsWith("::")
+
+interface Item {
+  key: string
+  label: string
+  icon: string
+  kind: Entry["kind"] | "drive" | "control"
+  entry?: Entry
+  /** What opening a virtual item does. */
+  open?: () => void
+}
+
+let freeCache: number | null = null
+function useFreeSpace(): number | null {
+  const [free, setFree] = useState(freeCache)
+  useEffect(() => {
+    if (freeCache !== null) return
+    navigator.storage?.estimate?.().then(
+      (e) => {
+        freeCache = Math.max(0, (e.quota ?? 0) - (e.usage ?? 0))
+        setFree(freeCache)
+      },
+      () => {},
+    )
+  }, [])
+  return free
+}
+
+function fmtSize(n: number, d: string): string {
+  if (d === "win") return n >= 10 * 1048576 ? `${(n / 1048576).toFixed(1)}MB` : `${Math.ceil(n / 1024)}KB`
+  return `${Math.ceil(n / 1024)}K`
+}
+function fmtBig(n: number): string {
+  if (n >= 1073741824) return `${(n / 1073741824).toFixed(1)}GB`
+  if (n >= 1048576) return `${(n / 1048576).toFixed(1)}MB`
+  return `${Math.ceil(n / 1024)}KB`
+}
+function fmtDate(t: number, d: string): string {
+  const x = new Date(t)
+  if (d === "win") {
+    const h = x.getHours() % 12 || 12
+    return `${x.getMonth() + 1}/${x.getDate()}/${String(x.getFullYear()).slice(-2)} ${h}:${String(x.getMinutes()).padStart(2, "0")} ${x.getHours() < 12 ? "AM" : "PM"}`
+  }
+  return x.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", year: "numeric" })
+}
+
+function ancestors(dir: string): string[] {
+  if (isVirtual(dir)) return ["/"]
+  const out = ["/"]
+  const parts = dir.split("/").filter(Boolean)
+  for (let i = 1; i < parts.length; i++) out.push(`/${parts.slice(0, i).join("/")}`)
+  return out
+}
+
+export default function FilesApp() {
+  const eng = useEngine()
+  const id = useWinId()
+  const [p, set] = useWinProps<Props>()
+  const { pack } = eng
+  const { vocab, behaviour: b } = pack
+  const d = b.dialect
+  const win = d === "win"
+  const o = (pack.apps.files?.options ?? {}) as FilesOptions
+  const dir = p.dir ?? "/"
+  const view: View = p.view ?? "icons"
+  const sort: SortBy = p.sort ?? "name"
+  const explorer = p.mode === "explorer"
+  const virtual = isVirtual(dir)
+  const { entries, missing } = useDir(virtual ? null : dir)
+  const [sel, setSel] = useState<string[]>([])
+  const [anchor, setAnchor] = useState<string | null>(null)
+  const [focusKey, setFocusKey] = useState<string | null>(null)
+  const [renaming, setRenaming] = useState<string | null>(null)
+  const listRef = useRef<HTMLDivElement>(null)
+  const dbl = useDoubleClick()
+  const typed = useRef({ s: "", t: 0 })
+  const free = useFreeSpace()
+  const displayTitle = pack.apps.display?.title ?? "Display"
+
+  const typeName = (kind: Item["kind"], name = ""): string => {
+    const t = o.types ?? {}
+    if (kind === "folder") return t.folder ?? (win ? "File Folder" : "folder")
+    if (kind === "text") return t.text ?? (win ? "Text Document" : `${pack.apps.text?.title ?? "text"} document`)
+    if (kind === "picture") return t.picture ?? (win ? "Picture" : `${pack.apps.paint?.title ?? "paint"} document`)
+    if (kind === "drive") return win ? "Local Disk" : "disk"
+    if (kind === "control") return win ? "Control Panel" : "control panel"
+    return t.unknown ?? (extOf(name) ? `${extOf(name).toUpperCase()} File` : win ? "File" : "document")
+  }
+
+  const dirLabel = (path: string): string => {
+    if (path === "/") return o.computer?.drive ?? vocab.disk
+    if (path === COMPUTER) return vocab.computer
+    if (path === CONTROLS) return o.computer?.controlPanel ?? "Control Panel"
+    if (path === TRASH) return vocab.trash
+    return eng.label({ name: basename(path), path })
+  }
+  const dirIcon = (path: string) => (path === "/" ? "drive" : path === COMPUTER ? "computer" : path === CONTROLS ? "control-panel" : path === TRASH ? "trash" : "folder")
+
+  // Navigate: in place (Explorer, browse eras), or a window per folder (spatial eras).
+  const go = (path: string, from?: HTMLElement | null) => {
+    if (explorer || b.folders === "browse") {
+      set({ dir: path })
+      setSel([])
+      setFocusKey(null)
+      return
+    }
+    const layer = eng.screen.el
+    eng.openFrom = from && layer ? localRect(layer, eng.screen.scale, from) : null
+    eng.launch("files", { dir: path }, { title: dirLabel(path), reuse: (w) => w.props.dir === path && !w.props.mode })
+  }
+  const up = () => {
+    if (dir === COMPUTER) return
+    if (dir === "/") {
+      if (o.computer) go(COMPUTER)
+      return
+    }
+    if (dir === CONTROLS) return go(COMPUTER)
+    go(dirname(dir))
+  }
+
+  const items: Item[] = useMemo(() => {
+    if (dir === COMPUTER)
+      return [
+        { key: "::drive", label: o.computer?.drive ?? vocab.disk, icon: "drive", kind: "drive" as const, open: () => go("/") },
+        ...(o.computer?.controlPanel ? [{ key: CONTROLS, label: o.computer.controlPanel, icon: "control-panel", kind: "control" as const, open: () => go(CONTROLS) }] : []),
+      ]
+    if (dir === CONTROLS) return [{ key: "::display", label: displayTitle, icon: "display", kind: "control" as const, open: () => void eng.launch("display", {}, { reuse: () => true }) }]
+    const list = (entries ?? []).filter((e) => !e.name.startsWith(".") && !(dir === "/" && e.path === TRASH))
+    const names = list.map((e) => e.name)
+    const out: Item[] = list.map((e) => ({ key: e.path, label: eng.label(e, names), icon: eng.iconOf(e), kind: e.kind, entry: e }))
+    const byName = (a: Item, c: Item) => a.label.localeCompare(c.label, undefined, { sensitivity: "base", numeric: true })
+    const cmp: Record<SortBy, (a: Item, c: Item) => number> = {
+      name: byName,
+      type: (a, c) => typeName(a.kind, a.entry?.name).localeCompare(typeName(c.kind, c.entry?.name)) || byName(a, c),
+      size: (a, c) => (a.entry?.size ?? 0) - (c.entry?.size ?? 0) || byName(a, c),
+      date: (a, c) => (c.entry?.mtime ?? 0) - (a.entry?.mtime ?? 0) || byName(a, c),
+    }
+    // Windows lists folders first; the Mac sorts them in with everything else.
+    return out.sort((a, c) => (win ? (a.kind === "folder" ? 0 : 1) - (c.kind === "folder" ? 0 : 1) : 0) || cmp[sort](a, c))
+    // `go` and `typeName` read only stable values.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [dir, entries, sort, eng, vocab, o, win, displayTitle])
+  const byKey = useMemo(() => new Map(items.map((i) => [i.key, i])), [items])
+
+  // A folder that's gone: Explorer climbs to its parent; a folder's own window closes.
+  useEffect(() => {
+    if (!missing) return
+    if (explorer || b.folders === "browse") set({ dir: dirname(dir) })
+    else void eng.closeWindow(id)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [missing])
+
+  // Selections of items that left the folder are dropped.
+  useEffect(() => {
+    setSel((s) => (s.every((k) => byKey.has(k)) ? s : s.filter((k) => byKey.has(k))))
+  }, [byKey])
+
+  const title = explorer ? (o.exploring ?? "Exploring - {dir}").replace("{dir}", dirLabel(dir)) : dirLabel(dir)
+  const icon = dirIcon(dir)
+  useEffect(() => {
+    eng.desk.getState().setTitle(id, title)
+    if (p.icon !== icon) set({ icon })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [title, icon])
+
+  const itemEl = (k: string) => listRef.current?.querySelector<HTMLElement>(`[data-key="${CSS.escape(k)}"]`) ?? null
+  const selected = () => sel.map((k) => byKey.get(k)).filter((i): i is Item => !!i)
+  const paths = (list: Item[]) => list.map((i) => i.entry?.path).filter((x): x is string => !!x)
+
+  const openItem = (it: Item) => {
+    const el = itemEl(it.key)
+    if (it.open) return it.open()
+    if (!it.entry) return
+    if (it.entry.kind === "folder") return go(it.entry.path, el?.querySelector<HTMLElement>("[data-hit]") ?? el)
+    const layer = eng.screen.el
+    eng.openFrom = el && layer ? localRect(layer, eng.screen.scale, el.querySelector("[data-hit]") ?? el) : null
+    void eng.openEntry(it.entry, { from: id })
+  }
+  const openSel = () => selected().forEach(openItem)
+  const trashSel = () => {
+    const ps = paths(selected())
+    if (ps.length) void eng.trash(ps)
+  }
+  const restoreSel = () => {
+    const ps = paths(selected())
+    if (ps.length) void eng.restoreFromTrash(ps)
+  }
+  const startRename = (k?: string) => {
+    const key = k ?? (sel.length === 1 ? sel[0] : null)
+    if (key && byKey.get(key)?.entry) setRenaming(key)
+  }
+  const selectAll = () => setSel(items.map((i) => i.key))
+  const invert = () => setSel(items.filter((i) => !sel.includes(i.key)).map((i) => i.key))
+  const canCreate = !virtual && dir !== TRASH
+  const create = async (kind: "folder" | "text") => {
+    if (!canCreate) return
+    const e = kind === "folder" ? await eng.newFolder(dir) : await eng.newText(dir)
+    if (!e) return
+    setSel([e.path])
+    setFocusKey(e.path)
+    if (win) setRenaming(e.path)
+  }
+  const inTrash = dir === TRASH
+  const anyFiles = items.some((i) => i.entry)
+  const canDelete = sel.length > 0 && selected().every((i) => i.entry)
+
+  const setView = (v: View) => set({ view: v })
+  const viewItems = (): MenuEntry[] => [
+    { id: "v-icons", label: win ? "Lar&ge Icons" : "by Icon", radio: true, checked: view === "icons", onSelect: () => setView("icons") },
+    { id: "v-list", label: win ? "&List" : "by Small Icon", radio: true, checked: view === "list", onSelect: () => setView("list") },
+    { id: "v-details", label: win ? "&Details" : "by Name", radio: true, checked: view === "details", onSelect: () => setView("details") },
+  ]
+  const arrangeItems = (): MenuEntry[] => [
+    { id: "by-name", label: win ? "by &Name" : "by Name", radio: true, checked: sort === "name", onSelect: () => set({ sort: "name" }) },
+    { id: "by-type", label: win ? "by &Type" : "by Kind", radio: true, checked: sort === "type", onSelect: () => set({ sort: "type" }) },
+    { id: "by-size", label: win ? "by Si&ze" : "by Size", radio: true, checked: sort === "size", onSelect: () => set({ sort: "size" }) },
+    { id: "by-date", label: win ? "by &Date" : "by Date", radio: true, checked: sort === "date", onSelect: () => set({ sort: "date" }) },
+  ]
+  const newItems = (): MenuEntry[] => [
+    { id: "new-folder", label: win ? "&Folder" : vocab.newFolder, icon: win ? pack.fileIcons.folder : undefined, onSelect: () => void create("folder") },
+    { kind: "separator" },
+    { id: "new-text", label: win ? "Text Document" : `New ${pack.apps.text?.title ?? "Text"} Document`, icon: win ? pack.fileIcons.text : undefined, onSelect: () => void create("text") },
+  ]
+
+  // The commands the Finder's menus act on when this window is in front.
+  const cmds: DesktopCommands = {
+    selection: () => sel,
+    open: openSel,
+    trash: trashSel,
+    rename: () => startRename(),
+    cleanUp: () => set({ sort: "name" }),
+    arrange: (by) => set({ sort: by }),
+    selectAll,
+    newFolder: () => void create("folder"),
+    newText: () => void create("text"),
+    view: { current: view, set: setView },
+    dir,
+    close: () => void eng.closeWindow(id),
+  }
+  const cmdsRef = useRef(cmds)
+  cmdsRef.current = cmds
+  const live: DesktopCommands = useMemo(
+    () => ({
+      selection: () => cmdsRef.current.selection(),
+      open: () => cmdsRef.current.open(),
+      trash: () => cmdsRef.current.trash(),
+      rename: () => cmdsRef.current.rename(),
+      cleanUp: () => cmdsRef.current.cleanUp(),
+      arrange: (by) => cmdsRef.current.arrange(by),
+      selectAll: () => cmdsRef.current.selectAll(),
+      newFolder: () => cmdsRef.current.newFolder(),
+      newText: () => cmdsRef.current.newText(),
+      get view() {
+        return cmdsRef.current.view
+      },
+      get dir() {
+        return cmdsRef.current.dir
+      },
+      close: () => cmdsRef.current.close?.(),
+    }),
+    [],
+  )
+
+  const menus = useMemo((): MenuDef[] => {
+    if (!win) return pack.desktopMenus ? pack.desktopMenus(eng, live) : []
+    const file: MenuEntry[] = [
+      { id: "open", label: "&Open", disabled: !sel.length, onSelect: openSel },
+      ...(sel.length === 1 && byKey.get(sel[0])?.kind === "folder" ? [{ id: "explore", label: "&Explore", onSelect: () => eng.launch("files", { dir: sel[0], mode: "explorer" }, { title: "" }) }] : []),
+      { kind: "separator" },
+    ]
+    if (canCreate) file.push({ kind: "submenu", id: "new", label: "Ne&w", items: newItems() }, { kind: "separator" })
+    if (inTrash) file.push({ id: "restore", label: "R&estore", disabled: !canDelete, onSelect: restoreSel }, { id: "empty", label: `Empty ${vocab.trash}`, disabled: !anyFiles, onSelect: () => void eng.emptyTrash() }, { kind: "separator" })
+    file.push(
+      { id: "delete", label: "&Delete", disabled: !canDelete, onSelect: trashSel },
+      { id: "rename", label: "Rena&me", disabled: sel.length !== 1 || !byKey.get(sel[0])?.entry, onSelect: () => startRename() },
+      { kind: "separator" },
+      { id: "close", label: "&Close", onSelect: () => void eng.closeWindow(id) },
+    )
+    return [
+      { id: "file", label: "&File", items: file },
+      {
+        id: "edit",
+        label: "&Edit",
+        items: [
+          { id: "select-all", label: "Select &All", shortcut: { key: "A", mod: true }, disabled: !items.length, onSelect: selectAll },
+          { id: "invert", label: "&Invert Selection", disabled: !items.length, onSelect: invert },
+        ],
+      },
+      {
+        id: "view",
+        label: "&View",
+        items: [
+          ...viewItems(),
+          { kind: "separator" },
+          { kind: "submenu", id: "arrange", label: "Arrange &Icons", items: arrangeItems() },
+          { kind: "separator" },
+          { id: "up", label: "&Up One Level", disabled: dir === COMPUTER || (dir === "/" && !o.computer), onSelect: up },
+        ],
+      },
+      { id: "help", label: "&Help", items: [{ id: "about", label: "&About Yesterdesk", onSelect: () => eng.about() }] },
+    ]
+    // Rebuilt when what they show changes; handlers read this render's state.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [win, sel, view, sort, dir, items, pack, eng, live])
+  useWindowMenus(menus)
+
+  useCtx(`fitem:${id}`, (_at, target) => {
+    const k = target.closest<HTMLElement>("[data-key]")?.dataset.key
+    const it = k ? byKey.get(k) : null
+    if (!it) return null
+    const now = sel.includes(it.key) ? sel : [it.key]
+    if (now !== sel) setSel(now)
+    setFocusKey(it.key)
+    const list = now.map((x) => byKey.get(x)).filter((i): i is Item => !!i)
+    const out: MenuEntry[] = [{ id: "open", label: win ? "&Open" : "Open", onSelect: () => list.forEach(openItem) }]
+    if (it.kind === "folder" && win) out.push({ id: "explore", label: "&Explore", onSelect: () => eng.launch("files", { dir: it.key, mode: "explorer" }, { title: "" }) })
+    if (!it.entry) return out
+    out.push({ kind: "separator" })
+    if (inTrash) out.push({ id: "restore", label: win ? "R&estore" : "Put Away", onSelect: () => void eng.restoreFromTrash(paths(list)) })
+    out.push(
+      { id: "delete", label: win ? "&Delete" : inTrash ? "Delete Now" : `Move to ${vocab.trash}`, onSelect: () => void eng.trash(paths(list)) },
+      { id: "rename", label: win ? "Rena&me" : "Rename", disabled: list.length !== 1, onSelect: () => startRename(it.key) },
+    )
+    return out
+  })
+  useCtx(`fbg:${id}`, () => {
+    setSel([])
+    const out: MenuEntry[] = [
+      { kind: "submenu", id: "view", label: win ? "&View" : "View", items: viewItems() },
+      { kind: "submenu", id: "arrange", label: win ? "Arrange &Icons" : "Arrange", items: arrangeItems() },
+    ]
+    if (canCreate) out.push({ kind: "separator" }, { kind: "submenu", id: "new", label: win ? "Ne&w" : "New", items: newItems() })
+    if (inTrash) out.push({ kind: "separator" }, { id: "empty", label: win ? `E&mpty ${vocab.trash}` : `Empty ${vocab.trash}`, disabled: !anyFiles, onSelect: () => void eng.emptyTrash() })
+    return out
+  })
+
+  const onBgDown = (e: RPointerEvent<HTMLDivElement>) => {
+    if (e.target !== e.currentTarget || e.button !== 0) return
+    listRef.current?.focus({ preventScroll: true })
+    const base = e.ctrlKey || e.metaKey || e.shiftKey ? sel : []
+    setSel(base)
+    if (view !== "details") marquee(eng, e.nativeEvent, listRef.current!, base, setSel)
+  }
+
+  const onItemDown = (e: RPointerEvent<HTMLDivElement>, it: Item) => {
+    if (e.button !== 0 || renaming === it.key) return
+    setFocusKey(it.key)
+    if (dbl(e, `${id}:${it.key}`)) {
+      if (!sel.includes(it.key)) setSel([it.key])
+      ;(sel.includes(it.key) ? selected() : [it]).forEach(openItem)
+      return
+    }
+    let next = sel
+    const toggle = e.ctrlKey || e.metaKey
+    if (e.shiftKey && anchor && byKey.has(anchor)) {
+      const a = items.findIndex((i) => i.key === anchor)
+      const z = items.findIndex((i) => i.key === it.key)
+      next = items.slice(Math.min(a, z), Math.max(a, z) + 1).map((i) => i.key)
+    } else if (toggle) {
+      next = sel.includes(it.key) ? sel.filter((k) => k !== it.key) : [...sel, it.key]
+      setAnchor(it.key)
+    } else if (!sel.includes(it.key)) {
+      next = [it.key]
+      setAnchor(it.key)
+    }
+    setSel(next)
+    if (!next.includes(it.key) || virtual) return
+    const drag = next
+      .map((k) => ({ key: k, path: byKey.get(k)?.entry?.path, el: itemEl(k) }))
+      .filter((x): x is { key: string; path: string; el: HTMLElement } => !!x.el && !!x.path)
+    beginDrag(eng, e.nativeEvent, drag, {
+      from: "folder",
+      onClick: () => {
+        if (!toggle && !e.shiftKey && next.length > 1) setSel([it.key])
+      },
+    })
+  }
+
+  const posOf = (k: string) => {
+    const el = itemEl(k)
+    return { x: el?.offsetLeft ?? 0, y: el?.offsetTop ?? 0 }
+  }
+  const moveTo = (k: string | null, extend: boolean, keep: boolean) => {
+    if (!k) return
+    setFocusKey(k)
+    if (extend && anchor) {
+      const a = items.findIndex((i) => i.key === anchor)
+      const z = items.findIndex((i) => i.key === k)
+      setSel(items.slice(Math.min(a, z), Math.max(a, z) + 1).map((i) => i.key))
+    } else if (!keep) {
+      setSel([k])
+      setAnchor(k)
+    }
+    const el = itemEl(k)
+    el?.focus({ preventScroll: true })
+    el?.scrollIntoView({ block: "nearest", inline: "nearest" })
+  }
+
+  const onKey = (e: RKeyboardEvent<HTMLDivElement>) => {
+    if (renaming || (e.target as HTMLElement).closest(".yd-rename")) return
+    const cur = focusKey && byKey.has(focusKey) ? focusKey : (sel[sel.length - 1] ?? null)
+    const dirs = { ArrowUp: "up", ArrowDown: "down", ArrowLeft: "left", ArrowRight: "right" } as const
+    const mod = e.ctrlKey || e.metaKey
+    if (e.key in dirs && !(mod && e.key === "ArrowUp" && !win)) {
+      e.preventDefault()
+      if (!cur) return moveTo(items[0]?.key ?? null, false, false)
+      const others = items.filter((i) => i.key !== cur).map((i) => ({ key: i.key, p: posOf(i.key) }))
+      moveTo(neighbour(posOf(cur), others, dirs[e.key as keyof typeof dirs]), e.shiftKey, mod)
+    } else if (e.key === "Home" || e.key === "End") {
+      e.preventDefault()
+      moveTo((e.key === "Home" ? items[0] : items[items.length - 1])?.key ?? null, e.shiftKey, mod)
+    } else if (e.key === "Enter" && !e.altKey) {
+      e.preventDefault()
+      openSel()
+    } else if (e.key === "Backspace" && !mod) {
+      e.preventDefault()
+      up()
+    } else if (mod && e.key === "ArrowUp") {
+      e.preventDefault()
+      up()
+    } else if (e.key === "F2") {
+      e.preventDefault()
+      startRename()
+    } else if (e.key === "Delete" || (e.key === "Backspace" && e.metaKey)) {
+      e.preventDefault()
+      trashSel()
+    } else if (e.key === " " && cur) {
+      e.preventDefault()
+      setSel(mod && sel.includes(cur) ? sel.filter((k) => k !== cur) : mod ? [...sel, cur] : [cur])
+    } else if (e.key === "Escape" && sel.length) {
+      e.preventDefault()
+      e.stopPropagation()
+      setSel([])
+    } else if (e.key.length === 1 && !mod && !e.altKey && /\S/.test(e.key)) {
+      const now = e.timeStamp
+      typed.current = { s: now - typed.current.t < 800 ? typed.current.s + e.key.toLowerCase() : e.key.toLowerCase(), t: now }
+      const q = typed.current.s
+      const start = cur ? items.findIndex((i) => i.key === cur) : -1
+      const from = start + (q.length === 1 ? 1 : 0)
+      const hit = [...items.slice(from), ...items.slice(0, from)].find((i) => i.label.toLowerCase().startsWith(q))
+      if (hit) {
+        e.preventDefault()
+        moveTo(hit.key, false, false)
+      }
+    }
+  }
+
+  const tabKey = focusKey && byKey.has(focusKey) ? focusKey : (sel.find((k) => byKey.has(k)) ?? items[0]?.key)
+  const total = items.reduce((n, i) => n + (i.entry?.kind !== "folder" ? (i.entry?.size ?? 0) : 0), 0)
+  const selTotal = selected().reduce((n, i) => n + (i.entry?.kind !== "folder" ? (i.entry?.size ?? 0) : 0), 0)
+  const dropKey = virtual ? undefined : inTrash ? "trash" : `dir:${dir}`
+  const small = view !== "icons"
+
+  const list = (
+    <div className="yd-files-pane">
+      {view === "details" ? (
+        <div className="yd-files-head" role="presentation">
+          {(
+            [
+              ["name", win ? "Name" : "Name"],
+              ["size", win ? "Size" : "Size"],
+              ["type", win ? "Type" : "Kind"],
+              ["date", win ? "Modified" : "Last Modified"],
+            ] as const
+          ).map(([k, label]) => (
+            <button key={k} type="button" className={`yd-files-col yd-fcol-${k}`} aria-pressed={sort === k} tabIndex={-1} onClick={() => set({ sort: k })}>
+              {label}
+            </button>
+          ))}
+        </div>
+      ) : null}
+      <div
+        ref={listRef}
+        className="yd-files-items yd-scroll"
+        data-view={view}
+        role="listbox"
+        aria-label={dirLabel(dir)}
+        aria-multiselectable="true"
+        aria-orientation={view === "list" ? "horizontal" : "vertical"}
+        tabIndex={-1}
+        data-autofocus={items.length ? undefined : ""}
+        data-drop={dropKey}
+        data-ctx={`fbg:${id}`}
+        onPointerDown={onBgDown}
+        onKeyDown={onKey}
+      >
+        {items.map((it) => {
+          const on = sel.includes(it.key)
+          return (
+            <div
+              key={it.key}
+              className="yd-fitem"
+              role="option"
+              aria-selected={on}
+              aria-label={it.label}
+              tabIndex={it.key === tabKey ? 0 : -1}
+              data-autofocus={it.key === tabKey ? "" : undefined}
+              data-key={it.key}
+              data-selected={on || undefined}
+              data-kind={it.kind}
+              data-ctx={`fitem:${id}`}
+              data-drop={it.kind === "folder" ? `dir:${it.key}` : undefined}
+              onPointerDown={(e) => onItemDown(e, it)}
+              onFocus={() => setFocusKey(it.key)}
+            >
+              <span className="yd-fitem-img" data-hit="">
+                <Icon id={it.icon} size={small ? "sm" : "lg"} />
+              </span>
+              {renaming === it.key && it.entry ? (
+                <RenameField
+                  initial={it.label}
+                  isFolder={it.kind === "folder"}
+                  onDone={(name) => {
+                    setRenaming(null)
+                    const path = it.entry!.path
+                    if (name === null || name === it.label) {
+                      itemEl(it.key)?.focus({ preventScroll: true })
+                      return
+                    }
+                    void eng.rename(path, name).then((to) => {
+                      const k = to ?? it.key
+                      setSel([k])
+                      setFocusKey(k)
+                      requestAnimationFrame(() => itemEl(k)?.focus({ preventScroll: true }))
+                    })
+                  }}
+                />
+              ) : (
+                <span className="yd-fitem-label" data-hit-label="">
+                  {it.label}
+                </span>
+              )}
+              {view === "details" ? (
+                <>
+                  <span className="yd-fcol-size">{it.entry && it.kind !== "folder" ? fmtSize(it.entry.size, d) : ""}</span>
+                  <span className="yd-fcol-type">{typeName(it.kind, it.entry?.name)}</span>
+                  <span className="yd-fcol-date">{it.entry ? fmtDate(it.entry.mtime, d) : ""}</span>
+                </>
+              ) : null}
+            </div>
+          )
+        })}
+      </div>
+    </div>
+  )
+
+  const n = sel.length || items.length
+  const status = o.statusBar ? (
+    <div className="yd-statusbar" role="status">
+      <span className="yd-status-cell">{sel.length ? `${n} object(s) selected` : `${n} object(s)`}</span>
+      <span className="yd-status-cell">{dir === COMPUTER || dir === "/" ? (free !== null ? `Free Space: ${fmtBig(free)}` : "") : fmtSize(sel.length ? selTotal : total, d)}</span>
+    </div>
+  ) : null
+  const header = o.diskInfo ? (
+    <div className="yd-files-info" aria-live="polite">
+      <span>{`${items.length} item${items.length === 1 ? "" : "s"}`}</span>
+      <span>{`${fmtSize(total, d)} in folder`}</span>
+      <span>{free !== null ? `${Math.floor(free / 1024).toLocaleString("en-US")}K available` : ""}</span>
+    </div>
+  ) : null
+
+  return (
+    <div className="yd-content yd-files" data-view={view} data-explorer={explorer || undefined} data-dir-kind={virtual ? "virtual" : inTrash ? "trash" : "folder"}>
+      {header}
+      {explorer ? (
+        <div className="yd-explorer">
+          <div className="yd-explorer-head">
+            <span>All Folders</span>
+            <span>{`Contents of '${dirLabel(dir)}'`}</span>
+          </div>
+          <div className="yd-explorer-panes">
+            <FolderTree eng={eng} dir={dir} label={dirLabel} onGo={(path) => go(path)} />
+            {list}
+          </div>
+        </div>
+      ) : (
+        list
+      )}
+      {status}
+    </div>
+  )
+}
+
+/** Explorer's All Folders pane: an ARIA tree, opened along the current path. */
+function FolderTree({ eng, dir, label, onGo }: { eng: Engine; dir: string; label: (path: string) => string; onGo: (path: string) => void }) {
+  const [open, setOpen] = useState<Set<string>>(() => new Set(ancestors(dir)))
+  useEffect(() => {
+    setOpen((o) => (ancestors(dir).every((a) => o.has(a)) ? o : new Set([...o, ...ancestors(dir)])))
+  }, [dir])
+  const ref = useRef<HTMLDivElement>(null)
+  const toggle = (path: string, to?: boolean) =>
+    setOpen((o) => {
+      const n = new Set(o)
+      if (to ?? !n.has(path)) n.add(path)
+      else n.delete(path)
+      return n
+    })
+  const onKey = (e: RKeyboardEvent<HTMLDivElement>) => {
+    const nodes = [...ref.current!.querySelectorAll<HTMLElement>('[role="treeitem"]')]
+    const i = nodes.indexOf(document.activeElement as HTMLElement)
+    const node = nodes[i]
+    if (!node) return
+    const path = node.dataset.path!
+    const pick = (el: HTMLElement | undefined) => {
+      if (!el) return
+      el.focus({ preventScroll: true })
+      el.scrollIntoView({ block: "nearest" })
+      onGo(el.dataset.path!)
+    }
+    if (e.key === "ArrowDown") pick(nodes[i + 1])
+    else if (e.key === "ArrowUp") pick(nodes[i - 1])
+    else if (e.key === "Home") pick(nodes[0])
+    else if (e.key === "End") pick(nodes[nodes.length - 1])
+    else if (e.key === "ArrowRight") {
+      if (node.getAttribute("aria-expanded") === "false") toggle(path, true)
+      else if (node.getAttribute("aria-expanded") === "true") pick(nodes[i + 1])
+    } else if (e.key === "ArrowLeft") {
+      if (node.getAttribute("aria-expanded") === "true") toggle(path, false)
+      else pick(nodes.find((n) => n.dataset.path === dirname(path) && path !== "/"))
+    } else return
+    e.preventDefault()
+    e.stopPropagation()
+  }
+  return (
+    <div ref={ref} className="yd-tree yd-scroll yd-sunken" role="tree" aria-label="All Folders" onKeyDown={onKey}>
+      <TreeNode eng={eng} path="/" level={1} open={open} toggle={toggle} current={dir} label={label} onGo={onGo} />
+    </div>
+  )
+}
+
+function TreeNode(props: { eng: Engine; path: string; level: number; open: Set<string>; toggle: (p: string) => void; current: string; label: (path: string) => string; onGo: (path: string) => void }) {
+  const { eng, path, level, open, toggle, current, label, onGo } = props
+  const { entries } = useDir(path)
+  const kids = (entries ?? []).filter((e) => e.kind === "folder" && !e.name.startsWith(".") && !(path === "/" && e.path === TRASH))
+  const isOpen = open.has(path)
+  const here = path === current
+  return (
+    <div
+      role="treeitem"
+      aria-level={level}
+      aria-expanded={kids.length ? isOpen : undefined}
+      aria-selected={here}
+      aria-label={label(path)}
+      tabIndex={here || (isVirtual(current) && path === "/") ? 0 : -1}
+      data-path={path}
+      className="yd-tree-item"
+      onClick={(e) => {
+        e.stopPropagation()
+        onGo(path)
+      }}
+    >
+      <div className="yd-tree-row" data-current={here || undefined} style={{ ["--level" as string]: level - 1 }}>
+        <span
+          className="yd-tree-box"
+          data-state={kids.length ? (isOpen ? "open" : "closed") : "none"}
+          aria-hidden="true"
+          onClick={(e) => {
+            e.stopPropagation()
+            if (kids.length) toggle(path)
+          }}
+        />
+        <Icon id={path === "/" ? "drive" : here ? "folder-open" : "folder"} size="sm" />
+        <span className="yd-tree-label">{label(path)}</span>
+      </div>
+      {isOpen && kids.length ? (
+        <div role="group">
+          {kids.map((k) => (
+            <TreeNode key={k.path} {...props} eng={eng} path={k.path} level={level + 1} />
+          ))}
+        </div>
+      ) : null}
+    </div>
+  )
+}
