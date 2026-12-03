@@ -95,14 +95,6 @@ export function installKeys(eng: Engine): () => void {
         if (tb) openContextAt(tb)
         return
       }
-      if (e.ctrlKey && e.key === "Escape") {
-        const start = eng.screen.el?.querySelector<HTMLElement>("[data-start]")
-        if (start) {
-          e.preventDefault()
-          pressOpen(start)
-        }
-        return
-      }
       // Alt+letter opens the active window's menu with that mnemonic.
       if (e.altKey && !e.ctrlKey && !e.metaKey && /^Key[A-Z]$/.test(e.code) && focused && !blocked) {
         const menus = eng.ui.getState().menus[focused.id] ?? []
@@ -135,6 +127,18 @@ export function installKeys(eng: Engine): () => void {
     }
   }
 
+  // Ctrl+Esc belongs to the system (the Start menu, the Task List), so it is
+  // caught before any app's own Escape handling can swallow it.
+  const system = (e: KeyboardEvent) => {
+    if (d !== "win" || !e.ctrlKey || e.key !== "Escape" || !inScope(e.target)) return
+    if ((e.target as HTMLElement).closest?.(".ydm-popup")) return
+    const start = eng.screen.el?.querySelector<HTMLElement>("[data-start]")
+    if (!start) return
+    e.preventDefault()
+    e.stopPropagation()
+    pressOpen(start)
+  }
+
   const up = (e: KeyboardEvent) => {
     if (e.key !== "Alt" || !altAlone) return
     altAlone = false
@@ -149,10 +153,12 @@ export function installKeys(eng: Engine): () => void {
   }
   const pointer = () => (altAlone = false)
 
+  document.addEventListener("keydown", system, true)
   document.addEventListener("keydown", down)
   document.addEventListener("keyup", up)
   document.addEventListener("pointerdown", pointer, true)
   return () => {
+    document.removeEventListener("keydown", system, true)
     document.removeEventListener("keydown", down)
     document.removeEventListener("keyup", up)
     document.removeEventListener("pointerdown", pointer, true)

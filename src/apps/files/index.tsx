@@ -455,7 +455,7 @@ export default function FilesApp() {
     } else if (e.key === " " && cur) {
       e.preventDefault()
       setSel(mod && sel.includes(cur) ? sel.filter((k) => k !== cur) : mod ? [...sel, cur] : [cur])
-    } else if (e.key === "Escape" && sel.length) {
+    } else if (e.key === "Escape" && !mod && !e.altKey && sel.length) {
       e.preventDefault()
       e.stopPropagation()
       setSel([])
@@ -684,7 +684,9 @@ function FolderTree({ eng, dir, label, onGo }: { eng: Engine; dir: string; label
 function TreeNode(props: { eng: Engine; path: string; level: number; open: Set<string>; toggle: (p: string) => void; current: string; label: (path: string) => string; onGo: (path: string) => void }) {
   const { eng, path, level, open, toggle, current, label, onGo } = props
   const { entries } = useDir(path)
-  const kids = (entries ?? []).filter((e) => e.kind === "folder" && !e.name.startsWith(".") && !(path === "/" && e.path === TRASH))
+  const kids = (entries ?? [])
+    .filter((e) => e.kind === "folder" && !e.name.startsWith(".") && !(path === "/" && e.path === TRASH))
+    .sort((a, b) => label(a.path).localeCompare(label(b.path), undefined, { sensitivity: "base", numeric: true }))
   const isOpen = open.has(path)
   const here = path === current
   return (
