@@ -37,6 +37,12 @@ describe("an interrupted save never leaves the desk pointing at a missing file",
     expect(d.focusedId).toBeNull()
   })
 
+  it("keeps windows on places that aren't files, such as My Computer", () => {
+    const mine = desk()
+    mine.windows = [{ id: "c1", app: "files", title: "My Computer", x: 0, y: 0, w: 100, h: 100, z: 1, props: { dir: "::computer" }, createdAt: 1 }]
+    expect(sanitize(mine, exists, wp).windows.map((w) => w.id)).toEqual(["c1"])
+  })
+
   it("drops icon spots for missing files and falls back to the default wallpaper", () => {
     const d = sanitize(desk(), exists, wp)
     expect(Object.keys(d.icons).sort()).toEqual(["/Desktop/here.txt", "@trash"])

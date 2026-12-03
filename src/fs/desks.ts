@@ -89,11 +89,13 @@ export function referencedPaths(d: DeskState): string[] {
  * whose folder is gone closes; a missing wallpaper falls back to the default.
  */
 export function sanitize(d: DeskState, exists: (path: string) => boolean, defaultWallpaper: WallpaperRef): DeskState {
+  // Only volume paths can go missing; places like "::computer" always exist.
+  const gone = (p: unknown) => typeof p === "string" && p.startsWith("/") && !exists(p)
   const windows = d.windows
-    .filter((w) => !(typeof w.props.dir === "string" && !exists(w.props.dir)))
+    .filter((w) => !gone(w.props.dir))
     .map((w) => {
       const p = w.props.path
-      if (typeof p === "string" && !exists(p)) {
+      if (gone(p)) {
         const { path: _gone, ...rest } = w.props
         return { ...w, props: { ...rest, dirty: true, orphaned: true } }
       }
