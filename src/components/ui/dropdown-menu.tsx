@@ -76,6 +76,10 @@ function DropdownMenuItem({ className, inset, variant = "default", ...props }: M
   )
 }
 
+function DropdownMenuLinkItem({ className, ...props }: MenuPrimitive.LinkItem.Props) {
+  return <MenuPrimitive.LinkItem data-slot="dropdown-menu-link-item" className={cn(item, "text-ink no-underline", className)} {...props} />
+}
+
 function DropdownMenuSub({ ...props }: MenuPrimitive.SubmenuRoot.Props) {
   return <MenuPrimitive.SubmenuRoot data-slot="dropdown-menu-sub" {...props} />
 }
@@ -149,6 +153,7 @@ export {
   DropdownMenuGroup,
   DropdownMenuLabel,
   DropdownMenuItem,
+  DropdownMenuLinkItem,
   DropdownMenuCheckboxItem,
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,

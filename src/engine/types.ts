@@ -414,5 +414,8 @@ export interface PackManifest {
   screen: Size
   /** Colours for the sleeping preview before the pack loads. */
   swatch: { desktop: string; chrome: string }
+  /** An emulator elsewhere that runs the real system. Only ever a link out:
+   *  nothing of theirs is embedded or fetched. */
+  realThing?: { by: string; url: string }
   load: () => Promise<{ default: ThemePack }>
 }

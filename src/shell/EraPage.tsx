@@ -2,7 +2,7 @@
 // era's screen. Only this era's desk is mounted; the rest wait in storage.
 import { useEffect, useState, useSyncExternalStore } from "react"
 import { useStore } from "zustand"
-import { ArrowLeftIcon, ChevronDownIcon, Volume2Icon, VolumeXIcon } from "lucide-react"
+import { ArrowLeftIcon, ArrowUpRightIcon, ChevronDownIcon, Volume2Icon, VolumeXIcon } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import {
   DropdownMenu,
@@ -10,6 +10,7 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuLabel,
+  DropdownMenuLinkItem,
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
   DropdownMenuSeparator,
@@ -140,6 +141,13 @@ export default function EraPage({ manifest, fresh }: { manifest: PackManifest; f
               </DropdownMenuItem>
               <DropdownMenuSeparator />
               <DropdownMenuItem onClick={() => setAbout(true)}>About Yesterdesk</DropdownMenuItem>
+              {manifest.realThing ? (
+                <DropdownMenuLinkItem href={manifest.realThing.url} target="_blank" rel="noreferrer" closeOnClick>
+                  Run the real thing at {manifest.realThing.by}
+                  <span className="sr-only"> (another site, opens in a new tab)</span>
+                  <ArrowUpRightIcon className="ms-auto text-ink-muted group-data-highlighted/dropdown-menu-item:text-on-wall" absoluteStrokeWidth strokeWidth={2} aria-hidden="true" />
+                </DropdownMenuLinkItem>
+              ) : null}
             </DropdownMenuContent>
           </DropdownMenu>
         </div>
