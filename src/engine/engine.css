@@ -303,6 +303,10 @@
   flex: 1 1 auto;
   min-width: 0;
 }
+/* Each era marks the focused picture in its own idiom; never the browser's ring. */
+.yd-paint-work {
+  outline: none;
+}
 .yd-loading {
   flex: 1 1 auto;
   cursor: progress;
