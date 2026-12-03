@@ -1,0 +1,89 @@
+# Credits and licences
+
+Every picture, sound, icon, wallpaper and bitmap font inside the eras was drawn or composed for Yesterdesk, in code. Nothing is taken from a real operating system or from period software:
+
+- no disk images, ROMs or screenshots;
+- no icons or cursors extracted or traced;
+- no system fonts;
+- no startup or shutdown sounds, recorded or transcribed;
+- no logos, and no wallpapers.
+
+Yesterdesk is an unofficial recreation. It isn't affiliated with or endorsed by Apple, Microsoft, NeXT or any other company that made these systems.
+
+## Made for Yesterdesk
+
+These ship under the repository's own terms, with the code.
+
+| Asset | Where | How it was made |
+| --- | --- | --- |
+| Bitmap fonts: Yesterdesk Pixel, Pixel Bold and Pixel Mono | `scripts/fonts/glyphs.mjs`, built by `scripts/fonts/build.mjs` into `src/fonts/*.woff` | Each glyph typed as rows of pixels, then outlined with opentype.js. Used by System 1 and Windows 95. |
+| Icons | `src/packs/*/icons.ts` | SVG drawn on each era's grid: 1-bit for System 1, the 16-colour VGA palette for Windows 95, gradients for Mac OS X. |
+| Window chrome glyphs | each pack's `index.tsx` | Close boxes, arrows, grow boxes, checkmarks and the title-bar stripes, drawn in code and injected as CSS images. |
+| The system-menu mark | `src/packs/*/icons.ts` | A rising sun drawn for Yesterdesk, in the slot where a company's logo sat. |
+| Wallpapers and desktop patterns | `src/packs/*/wallpapers.ts`, `src/engine/procedural.ts` | Procedural: noise clouds, rolling hills, ribbons of light and 8×8 patterns, generated in the browser. |
+| Sounds | `src/packs/*/sounds.ts`, `src/engine/sound.ts` | Web Audio recipes (oscillators, envelopes, filtered noise) composed in each era's character. None reproduces a real system sound's melody. |
+| Boot and shutdown screens | each pack's `components.tsx` | Drawn in CSS and SVG: a smiling computer of our own, clouds, a grey screen with a spinner. No company logo or wordmark. |
+| Favicon and apple-touch-icon | `public/favicon.svg`, rendered by `scripts/make-icons.mjs` | Drawn for Yesterdesk. |
+
+## Open fonts
+
+| Font | Authors | Licence | Used for |
+| --- | --- | --- | --- |
+| Open Sans | The Open Sans Project Authors | SIL OFL 1.1 (`src/packs/aqua/fonts/OFL.txt`) | Mac OS X's interface, in place of Lucida Grande, whose licence doesn't allow redistribution |
+| Libre Franklin | The Libre Franklin Project Authors | SIL OFL 1.1, via `@fontsource-variable/libre-franklin` | The site's own text: the landing, the bar above each screen, settings |
+| Archivo | The Archivo Project Authors (Omnibus-Type) | SIL OFL 1.1, via `@fontsource-variable/archivo` | The site's own display lines |
+
+## Consulted for measurements, not reused
+
+| Project | Licence | What we took |
+| --- | --- | --- |
+| [98.css](https://github.com/jdan/98.css) by Jordan Scales | MIT | Checked Windows 95's bevel order and sizes against it. No code, font or image from it ships. |
+| [System.css](https://github.com/sakofchit/system.css) by Sakun Acharige | MIT | Checked System 1's title-bar stripes, the double-bordered alert and the rounded buttons against it. No code, font or image from it ships. |
+
+Their bundled fonts and images were never copied: a permissive licence on the CSS doesn't cover them.
+
+## Software
+
+Shipped in the site's bundle:
+
+| Package | Licence |
+| --- | --- |
+| React, React DOM | MIT |
+| Zustand | MIT |
+| Base UI (`@base-ui/react`) | MIT |
+| Tailwind CSS, shadcn's `tailwind.css` and `cn` | MIT |
+| tw-animate-css | MIT |
+| class-variance-authority | Apache-2.0 |
+| lucide-react (icons on the site's own surfaces only, never inside an era) | ISC |
+
+Used only to build and test: Vite, Vitest, `@vitejs/plugin-react` and oxlint (MIT); TypeScript (Apache-2.0); culori (MIT, colour ramps); opentype.js and ttf2woff (MIT, the bitmap font build).
+
+## Real names, for the lawyer review
+
+Real names label the eras and their apps, because that's how a visitor recognises them. Each is the property of its owner. None is used as Yesterdesk's own name or mark, and no logo appears.
+
+| Name | Owner | Where it appears |
+| --- | --- | --- |
+| Apple | Apple Inc. | The maker of two eras, on the landing; the not-affiliated notice |
+| Macintosh | Apple Inc. | The welcome note ("the 1984 Macintosh") |
+| Mac System 1, System | Apple Inc. | An era's label |
+| Mac OS X, Aqua | Apple Inc. | An era's label; the route `/macosx` |
+| Finder | Apple Inc. | The file browser's name on the Macs |
+| MacPaint | Apple Inc. | The paint app's name in System 1 |
+| Note Pad | Apple Inc. | The text editor's name in System 1 |
+| Puzzle | Apple Inc. (the desk accessory) | The game's name on the Macs |
+| Control Panel | Apple Inc.; Microsoft (its own Control Panel) | System 1's settings |
+| TextEdit | Apple Inc. | The text editor's name in Mac OS X |
+| System Preferences | Apple Inc. | Mac OS X's settings |
+| Dock, Trash | Apple Inc. | Parts of the Mac OS X and System 1 desktops |
+| Microsoft | Microsoft Corporation | The maker of Windows 95, on the landing; the notice |
+| Windows, Windows 95 | Microsoft Corporation | An era's label; the route `/win95` |
+| Explorer | Microsoft Corporation | The file browser's name in Windows 95 |
+| Notepad | Microsoft Corporation | The text editor's name in Windows 95 |
+| Paint | Microsoft Corporation (Paint); also generic | The paint app's name in Windows 95, and in Mac OS X as a generic name |
+| Minesweeper | Microsoft Corporation | The game's name in Windows 95 |
+| Start, Recycle Bin, Display Properties | Microsoft Corporation | Parts of the Windows 95 desktop |
+| "It's now safe to turn off your computer." | Microsoft Corporation (period text) | Windows 95's shutdown screen |
+| NeXT | NeXT, now Apple Inc. | The not-affiliated notice |
+
+Yesterdesk's own names: Yesterdesk, and Yesterdisk (the shared disk). No product named Yesterdesk turned up in a web search on 3 December. A formal trademark search is part of the review.

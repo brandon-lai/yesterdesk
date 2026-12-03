@@ -16,7 +16,7 @@ Yesterdesk is an unofficial recreation. It isn't affiliated with or endorsed by 
 | Phase | What | State |
 | --- | --- | --- |
 | 1 | Engine and Windows 95 | Done. Gate passed in a real Chrome quit and relaunch (`tests/e2e/gate1.mjs`). |
-| 2 | Mac System 1 and Mac OS X Aqua | System 1 done. Aqua next. |
+| 2 | Mac System 1 and Mac OS X Aqua | Done. Aqua's own commit (08b4e63) touches only `src/packs/aqua/`; see [The Aqua gate](#the-aqua-gate). |
 | 3 | Shared files across eras | |
 | 4 | Timeline landing, boots, shutdowns, sounds | |
 | 5 | NeXTSTEP, Windows 3.1, Windows XP | |
@@ -29,6 +29,7 @@ Yesterdesk is an unofficial recreation. It isn't affiliated with or endorsed by 
 | --- | --- | --- | --- |
 | Mac System 1 (1984) | `/system1` | 512×342 | Finder, Note Pad, MacPaint, Puzzle, Control Panel, About |
 | Windows 95 (1995) | `/win95` | 640×480 | Explorer, Notepad, Paint, Minesweeper, Display Properties, About |
+| Mac OS X (2001) | `/macosx` | 1024×768 | Finder, TextEdit, Paint, Puzzle, System Preferences, About |
 
 Each era gets one desk per browser: `/win95` opens yours, `/win95?fresh` starts a clean one.
 
@@ -58,7 +59,7 @@ No product named Yesterdesk turned up in a web search. github.com/brandon-lai/ye
 - **The engine owns what a primitive can't do:** outline dragging, System 1's press-drag-release menus, zoom rectangles and the genie. Keyboard access stays.
 - **Tailwind 4 only on the site's own surfaces** (the landing, the bar above the screen, settings). Eras are plain CSS scoped under each pack's root class, so no era's styles leak into another.
 - **Window chrome and menus are DOM and CSS,** so text stays sharp and selectable. Paint, the games and effects use canvas.
-- **Fonts:** three bitmap fonts drawn for this project (`scripts/fonts/glyphs.mjs`, built into `src/fonts/*.woff`), plus Libre Franklin and Archivo (both OFL) for the site's own surfaces. No system font from any real OS ships.
+- **Fonts:** three bitmap fonts drawn for this project (`scripts/fonts/glyphs.mjs`, built into `src/fonts/*.woff`) for the pixel eras; Open Sans (OFL) for Mac OS X; Libre Franklin and Archivo (both OFL) for the site's own surfaces. No system font from any real OS ships.
 
 ### Screens and scaling
 
@@ -115,6 +116,26 @@ Where period accuracy and operability pulled apart, operability won in these pla
 - **Default buttons sit on the right on the Macs and NeXT,** with the heavy outline, and the Tab order follows what you see.
 - **Puzzle,** the 15-puzzle, is the game on the Macs. It was one of System 1's desk accessories.
 
+### Mac OS X (Aqua)
+
+- **One menu bar at the top, as on System 1, plus the bold application menu** after the system menu: Hide, Hide Others, Show All and Quit. The Finder's adds Empty Trash. The system menu is Yesterdesk's own (About, System Preferences, Recent Items, Shut Down), marked with the same rising sun: the Apple logo is a mark.
+- **Menus route through one rule set** (`routeMenus` in `src/engine/menu-model.ts`), shared by every global-bar era:
+  - A window with no menus of its own (Puzzle's preferences, a desk accessory) keeps the desktop's menus, as System 1's desk accessories did. An app can claim the bar instead (`ownsBar`): System Preferences shows only its application menu, as the real one did.
+  - Under a dialog, the bar shows the owning window's menus with every item dimmed, and no shortcut fires. In Aqua the system menu stays live, since it belonged to the system; System 1 dims its whole bar, as its modal dialogs did.
+- **Sheets:** Open and Save slide down from the title bar of their window, with the name first and the default button at the right. A close with unsaved changes puts Don't Save at the far left. The sheet's window keeps its active look. Two differences from the period: a sheet doesn't follow its window if you move it, and the window under it doesn't take clicks while it's up (the engine makes a dialog's parent inert).
+- **The Dock:** magnify follows the pointer: 48 px icons grow to 80 px on a raised cosine of their distance from it, reaching 135 px (about two and a half icons) each side, a launching app bounces, running apps get a triangle, and minimized windows join the right side as live thumbnails. The Trash lives only in the Dock, takes drops and shows when it holds something. Each tile has a context menu (Open, its windows, Hide and Quit for an app; Empty Trash for the Trash). The labels sit on a translucent pill so they read over any wallpaper.
+- **Ctrl+F3 focuses the Dock,** the period's own key for it (Full Keyboard Access). Arrows, Home and End move; Enter opens; Escape goes back to the window.
+- **The genie, owned by the pack:** the window is copied into 24 strips, and each strip is mapped with `matrix3d` onto a funnel that bends toward its Dock tile, then the window slides down it. With effects off (a weak device, or the toggle) Aqua minimizes with a plain scale instead.
+- **The default button pulses** (a 1.8 s breathing blue) while its window is in front, and stops under reduced motion along with magnify, the genie and the bounce.
+- **Hide is an instant minimize** that leaves no Dock thumbnail; Show All brings hidden windows back.
+- **No ⌘H, ⌘Q, ⌘1 or ⌘2, and no Go-menu shortcuts:** the browser keeps ⌘Q and ⌘H, and ⌘1/⌘2 switch browser tabs. Menus still show ⌘ as the period did, and Ctrl works for every shortcut shown.
+- **Folders open spatially,** one window per folder, as in System 1 and the 10.0 Finder's "open in new window" mode. The toolbar and the column view are cut.
+- **Zoom fills the work area above the Dock** rather than "best fit": a window's content has no natural size here.
+- **Paint and Puzzle:** Mac OS X had no bundled paint program, so the shared paint app appears under a generic name, "Paint", in Aqua's skin. Puzzle is shared with System 1, which the PRD allows where the period did the same: a sliding-tile game came back in Mac OS X 10.4's Dashboard. Chess, the game Mac OS X did bundle, is cut: a chess engine is a project of its own.
+- **Colours:** the menu highlight and selection blues are a step darker than the period's, so white text on them passes 4.5:1.
+- **Focus** is a 3 px blue ring, Aqua's own idiom. Panels such as the About box have no title bar.
+- **Open Sans replaces Lucida Grande,** whose licence doesn't allow redistribution.
+
 ### Touch
 
 - **The fixed screen scales down with letterboxing,** and taps map to clicks.
@@ -137,6 +158,18 @@ Where period accuracy and operability pulled apart, operability won in these pla
 
 Apps (`src/apps/*`) and packs only talk to the engine (`src/engine/engine.ts`), so a new era never touches another era's code.
 
+### The Aqua gate
+
+Phase 2 is done when "adding Aqua needed no changes to the window manager itself, only to the theme pack interface". Three commits carry it, and `git show --stat` shows each:
+
+| Commit | What | Files |
+| --- | --- | --- |
+| 0b059b7 | Widen the theme-pack interface before the pack: app options, the vocabulary a Finder needs | 5 files, +31 −14: `types.ts`, `app-options.ts`, `react.tsx`, `Desk.tsx` (one line), the shared file browser |
+| b0d8d24 | Fix menu routing found while rendering Aqua: a dialog's bar shows its window's menus dimmed; a menu-less app can own the bar | 7 files, +126 −19: `menu-model.ts` and its tests, `types.ts`, two call sites, System 1's top bar |
+| 08b4e63 | The Aqua pack | 13 files, +3841, all under `src/packs/aqua/` |
+
+The window manager (`wm.ts`) and the window store (`store.ts`) didn't change for Aqua. Packs are found by a glob, so adding the folder is all it takes for `/macosx` to exist.
+
 ## Cuts
 
 - **Paint:** free-form select, the magnifier, curve and polygon tools, Flip/Rotate, Stretch/Skew, Edit Colors, the text toolbar's font choice, Copy To and Paste From. Attributes is one "W x H" prompt instead of the period dialog's fields and units.
@@ -144,6 +177,7 @@ Apps (`src/apps/*`) and packs only talk to the engine (`src/engine/engine.ts`), 
 - **Start menu:** Find and Run (no programs to find or run).
 - **MacPaint:** 13 of the original 20 tools (no lasso, hand, filled rounded rectangle, freehand shapes or polygons), FatBits, and the Goodies, Font, FontSize and Style menus.
 - **System 1's Control Panel:** everything except the desktop pattern.
+- **Mac OS X:** the Finder toolbar and column view, the Go menu's shortcuts, sheets that follow their window, Chess, and System Preferences beyond the desktop picture.
 
 ## Development
 
@@ -153,4 +187,5 @@ npm run dev        # http://127.0.0.1:5173
 npm test           # unit tests (vitest)
 npm run build      # type-check and build into dist/
 node tests/e2e/gate1.mjs   # phase 1's gate against a running dev server (BASE=...)
+node tests/e2e/aqua.mjs    # Mac OS X behaviour: Dock, genie, sheets, menus, Hide, Trash
 ```
