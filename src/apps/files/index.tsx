@@ -25,7 +25,7 @@ interface Item {
   key: string
   label: string
   icon: string
-  kind: Entry["kind"] | "drive" | "control"
+  kind: Entry["kind"] | "drive" | "control" | "app"
   entry?: Entry
   /** What opening a virtual item does. */
   open?: () => void
@@ -105,6 +105,7 @@ export default function FilesApp() {
     if (kind === "picture") return t.picture ?? (win ? "Picture" : `${pack.apps.paint?.title ?? "paint"} document`)
     if (kind === "drive") return win ? "Local Disk" : "disk"
     if (kind === "control") return win ? "Control Panel" : "control panel"
+    if (kind === "app") return win ? "Application" : "application"
     return t.unknown ?? (extOf(name) ? `${extOf(name).toUpperCase()} File` : win ? "File" : "document")
   }
 
@@ -149,6 +150,10 @@ export default function FilesApp() {
     const list = (entries ?? []).filter((e) => !e.name.startsWith(".") && !(dir === "/" && e.path === TRASH))
     const names = list.map((e) => e.name)
     const out: Item[] = list.map((e) => ({ key: e.path, label: eng.label(e, names), icon: eng.iconOf(e), kind: e.kind, entry: e }))
+    for (const app of o.apps?.[dir] ?? []) {
+      const s = eng.pack.apps[app]
+      if (s) out.push({ key: `::app:${app}`, label: s.title, icon: s.icon, kind: "app", open: () => void eng.launch(app) })
+    }
     const byName = (a: Item, c: Item) => a.label.localeCompare(c.label, undefined, { sensitivity: "base", numeric: true })
     const cmp: Record<SortBy, (a: Item, c: Item) => number> = {
       name: byName,

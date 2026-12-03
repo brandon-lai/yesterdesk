@@ -2,6 +2,8 @@
 // interface. Apps read these from pack.apps[id].options; packs write them
 // with `satisfies`. Every field is optional, with a sensible default.
 
+import type { AppId } from "./types"
+
 export interface DialogOptions {
   /** Where alerts appear: centred on the screen, in its upper third (the Macs), or over their window. */
   place?: "screen" | "upper-third" | "parent"
@@ -51,6 +53,8 @@ export interface FilesOptions {
   types?: Partial<Record<"folder" | "text" | "picture" | "unknown", string>>
   /** Explorer's title: "Exploring - {dir}". */
   exploring?: string
+  /** Applications shown as icons in a folder (System 1's disk held MacPaint): folder path to app ids. */
+  apps?: Record<string, AppId[]>
 }
 
 export interface PaintOptions {
