@@ -233,6 +233,8 @@ export interface TopBarProps {
   /** The system menu: the slot at the far left. */
   systemMenu: MenuDef
   appName: string
+  /** A dialog is in front: `menus` arrive dimmed, and the pack dims its own slots to match. */
+  modal?: boolean
   renderMenubar: (menus: MenuDef[], opts?: { orientation?: "horizontal" | "vertical"; className?: string }) => ReactNode
   clock: string
   sound: boolean
@@ -301,6 +303,12 @@ export interface AppSkin {
   resizable?: boolean
   /** A property sheet: fixed size, Close only (no Minimize or Maximize), still on the taskbar. */
   sheet?: boolean
+  /**
+   * Under a screen-level bar, an app with no menus of its own still takes the
+   * bar, showing only its name (Aqua's System Preferences). Without it the
+   * desktop's menus stay up, as they did for System 1's desk accessories.
+   */
+  ownsBar?: boolean
   /** Era options for the app (paint tools, game look, open dialog style). */
   options?: Record<string, unknown>
 }
@@ -339,6 +347,7 @@ export interface ThemePack {
     disk: string
     trash: string
     folder: string
+    /** The name a new folder gets ('untitled folder' in Aqua), not the command's label. */
     newFolder: string
     newText: string
     untitledText: string

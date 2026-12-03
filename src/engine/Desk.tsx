@@ -380,11 +380,12 @@ function TopBarHost() {
   const systemMenu = useMemo(() => pack.systemMenu(api), [pack, api])
   const clock = useClock(pack.clock ?? defaultClock)
   const [sound, toggle] = useSoundToggle()
-  const route = routeMenus(pack.behaviour.menus, focusedId, menus, desktopMenus)
+  const focused = focusedId ? windows.find((w) => w.id === focusedId) : undefined
+  const route = routeMenus(pack.behaviour.menus, focused, menus, desktopMenus, { windows, ownsBar: (app) => !!pack.apps[app]?.ownsBar })
   const owner = route.barOwner ? windows.find((w) => w.id === route.barOwner) : undefined
   const appName = owner ? (pack.apps[owner.app]?.title ?? owner.title) : pack.vocab.desktopApp
   const renderMenubar: TopBarProps["renderMenubar"] = (m, o) => <MenuBar menus={m} orientation={o?.orientation} className={o?.className} label={`${appName} menus`} />
-  return <TopBar menus={route.bar ?? []} systemMenu={systemMenu} appName={appName} renderMenubar={renderMenubar} clock={clock} sound={sound} onToggleSound={toggle} />
+  return <TopBar menus={route.bar ?? []} systemMenu={systemMenu} appName={appName} modal={route.modal} renderMenubar={renderMenubar} clock={clock} sound={sound} onToggleSound={toggle} />
 }
 
 function ShelfHost() {

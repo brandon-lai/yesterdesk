@@ -2,6 +2,7 @@
 // close box and grow box, and the boot and shutdown screens. Drawn in DOM
 // and CSS (system1.css) in 1-bit; the smiling computer is our own drawing.
 import { useEffect, useRef, useState } from "react"
+import { dimMenus } from "../../engine/menu-model"
 import { Icon } from "../../engine/react"
 import type { BootProps, FrameProps, ShutdownProps, TopBarProps } from "../../engine/types"
 
@@ -11,12 +12,14 @@ const keepFocus = (e: { preventDefault: () => void }) => e.preventDefault()
 /**
  * The menu bar across the top of the screen: the system mark, then the
  * active app's menus. The speaker at the right is ours (System 1 had no
- * volume control in its bar); every era carries a mute control.
+ * volume control in its bar); every era carries a mute control. Under a
+ * modal dialog the whole bar goes dead, the system menu included.
  */
 export function TopBar(p: TopBarProps) {
+  const system = p.modal ? dimMenus([p.systemMenu]) : [p.systemMenu]
   return (
     <div className="yd-topbar s1-bar">
-      {p.renderMenubar([p.systemMenu, ...p.menus], { className: "s1-menus" })}
+      {p.renderMenubar([...system, ...p.menus], { className: "s1-menus" })}
       <button type="button" className="s1-speaker" aria-label={p.sound ? "Sound on. Mute" : "Sound off. Turn on"} aria-pressed={!p.sound} title={p.sound ? "Sound on" : "Muted"} onMouseDown={keepFocus} onClick={p.onToggleSound}>
         <Icon id={p.sound ? "speaker" : "speaker-off"} />
       </button>

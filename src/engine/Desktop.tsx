@@ -293,7 +293,7 @@ export function Desktop() {
         { id: "properties", label: "P&roperties", onSelect: () => eng.launch("display", {}, { reuse: () => true }) },
       ] satisfies MenuEntry[]
     return [
-      { id: "new-folder", label: pack.vocab.newFolder, onSelect: () => void create("folder", at) },
+      { id: "new-folder", label: "New Folder", onSelect: () => void create("folder", at) },
       { id: "new-text", label: `New ${pack.apps.text?.title ?? "Note"} Document`, onSelect: () => void create("text", at) },
       { id: "clean-up", label: "Clean Up", onSelect: cleanUp },
       { kind: "separator" },

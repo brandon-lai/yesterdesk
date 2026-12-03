@@ -1,6 +1,6 @@
 // Menus as data: where they render under each behaviour rule, how keyboard
 // shortcuts find their item, and how '&' mnemonics parse. Pure, and tested.
-import type { BehaviourRules, MenuDef, MenuEntry, MenuItemDef, Shortcut } from "./types"
+import type { AppId, BehaviourRules, MenuDef, MenuEntry, MenuItemDef, Shortcut } from "./types"
 
 export interface MenuRoute {
   /** Menus for the screen-level bar (global bar or NeXT column), or null. */
@@ -9,23 +9,59 @@ export interface MenuRoute {
   barOwner: string | null
   /** Menus rendered inside each window, by window id. */
   inWindow: Record<string, MenuDef[]>
+  /** A dialog is in front: the bar shows its owner's menus, every item dimmed. */
+  modal?: boolean
+}
+
+/** What routing reads of a window. */
+export interface RouteWin {
+  id: string
+  app: AppId
+  dialog?: boolean
+  parent?: string
 }
 
 /**
  * Route menus under a behaviour rule.
  * - in-window: every window carries its own menu bar; there's no screen bar.
  * - global-bar / vertical-column: one set of menus on the screen, following
- *   the active window, or the desktop's when no window is active.
+ *   the active window, or the desktop's when no window is active. A window
+ *   with no menus of its own leaves the desktop's up, as a desk accessory
+ *   did, unless its app owns the bar (Aqua's System Preferences), which then
+ *   shows the app's name alone. A dialog shows the menus of the window it
+ *   belongs to, every item dimmed: a modal dialog left the bar up but dead.
  */
 export function routeMenus(
   rule: BehaviourRules["menus"],
-  focusedId: string | null,
+  focused: RouteWin | null | undefined,
   byWindow: Record<string, MenuDef[]>,
   desktop: MenuDef[],
+  opts: { windows?: readonly RouteWin[]; ownsBar?: (app: AppId) => boolean } = {},
 ): MenuRoute {
   if (rule === "in-window") return { bar: null, barOwner: null, inWindow: byWindow }
-  const owner = focusedId && byWindow[focusedId] ? focusedId : null
-  return { bar: owner ? byWindow[owner] : desktop, barOwner: owner, inWindow: {} }
+  const of = (w: RouteWin | undefined): MenuRoute => {
+    if (w && byWindow[w.id]) return { bar: byWindow[w.id], barOwner: w.id, inWindow: {} }
+    if (w && opts.ownsBar?.(w.app)) return { bar: [], barOwner: w.id, inWindow: {} }
+    return { bar: desktop, barOwner: null, inWindow: {} }
+  }
+  if (!focused?.dialog) return of(focused ?? undefined)
+  // Up past nested dialogs (an alert over a save sheet) to the window they belong to.
+  let owner: RouteWin | undefined = focused
+  const seen = new Set<string>()
+  while (owner?.dialog && owner.parent && !seen.has(owner.id)) {
+    seen.add(owner.id)
+    const up: string = owner.parent
+    owner = opts.windows?.find((w) => w.id === up)
+  }
+  const r = of(owner && !owner.dialog ? owner : undefined)
+  return { ...r, bar: dimMenus(r.bar ?? []), modal: true }
+}
+
+/** The same menus with every item disabled, submenus included. */
+export function dimMenus(menus: MenuDef[]): MenuDef[] {
+  const dim = (items: MenuEntry[]): MenuEntry[] =>
+    items.map((it) => (it.kind === "separator" ? it : it.kind === "submenu" ? { ...it, items: dim(it.items) } : { ...it, disabled: true }))
+  return menus.map((m) => ({ ...m, items: dim(m.items) }))
 }
 
 /** 'E&xit' -> { text: 'Exit', key: 'x', index: 1 }; '&&' is a literal '&'. */

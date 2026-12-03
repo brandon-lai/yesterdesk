@@ -125,7 +125,7 @@ export function installKeys(eng: Engine): () => void {
     // a script can't paste, so a menu item could never do it as well.
     if (isTyping(t) && (e.ctrlKey || e.metaKey) && !e.altKey && /^[acvxyz]$/i.test(e.key)) return
     const ui = eng.ui.getState()
-    const route = routeMenus(b.menus, s.focusedId, ui.menus, ui.desktopMenus)
+    const route = routeMenus(b.menus, focused, ui.menus, ui.desktopMenus, { windows: s.windows, ownsBar: (app) => !!pack.apps[app]?.ownsBar })
     const menus = b.menus === "in-window" ? (focused ? (ui.menus[focused.id] ?? []) : []) : (route.bar ?? [])
     const item = findShortcut(menus, e, d)
     if (item && !item.disabled) {
