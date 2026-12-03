@@ -334,8 +334,14 @@ function ShutDown({ opts }: { opts: DialogOptions }) {
   const [choice, setChoice] = useState(sd.choices[0].id)
   const eng = useEngine()
   const d = eng.pack.behaviour.dialect
+  const ok = () => answer(sd.style === "confirm" ? sd.choices[0].id : choice)
   return (
-    <div className="yd-content yd-dialog yd-shutdown" data-style={sd.style} onKeyDown={(e) => dialogKeys(e, { onEscape: () => answer(null) })}>
+    <div
+      className="yd-content yd-dialog yd-shutdown"
+      data-style={sd.style}
+      // Enter takes the default button (Yes) from the radios, as Windows does.
+      onKeyDown={(e) => dialogKeys(e, { onEscape: () => answer(null), onEnter: sd.style === "buttons" ? undefined : ok })}
+    >
       <div className="yd-dlg" ref={ref}>
         <div className="yd-alert-body">
           {sd.icon ? <Icon id={sd.icon} className="yd-alert-icon" /> : null}
@@ -370,7 +376,7 @@ function ShutDown({ opts }: { opts: DialogOptions }) {
             <Button label={sd.cancel ?? "Cancel"} onClick={() => answer(null)} />
           ) : (
             <>
-              <Button label={sd.ok ?? "&Yes"} isDefault autoFocus={sd.style === "confirm"} onClick={() => answer(sd.style === "confirm" ? sd.choices[0].id : choice)} />
+              <Button label={sd.ok ?? "&Yes"} isDefault autoFocus={sd.style === "confirm"} onClick={ok} />
               <Button label={sd.cancel ?? "&No"} onClick={() => answer(null)} />
             </>
           )}
