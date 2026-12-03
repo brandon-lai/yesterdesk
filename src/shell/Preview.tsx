@@ -8,7 +8,7 @@ import type { PackManifest } from "@/engine/types"
 export default function Preview({ manifest }: { manifest: PackManifest }) {
   const [shown, setShown] = useState(false)
   return (
-    <div className="yd-preview" data-shown={shown || undefined} aria-hidden="true" inert>
+    <div className="yd-live" data-shown={shown || undefined} aria-hidden="true" inert>
       <Desk manifest={manifest} preview onReady={(h) => h && setShown(true)} onError={() => undefined} />
     </div>
   )

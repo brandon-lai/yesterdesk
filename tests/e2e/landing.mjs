@@ -33,7 +33,7 @@ const state = () =>
   p.eval(`(()=>({
     path: location.pathname,
     lit: [...document.querySelectorAll("[data-exhibit][data-lit]")].map(e=>e.dataset.exhibit),
-    previews: [...document.querySelectorAll(".yd-preview")].map(e=>({era:e.closest("[data-exhibit]")?.dataset.exhibit, shown:e.hasAttribute("data-shown")})),
+    previews: [...document.querySelectorAll(".yd-live")].map(e=>({era:e.closest("[data-exhibit]")?.dataset.exhibit, shown:e.hasAttribute("data-shown")})),
     focus: document.activeElement?.closest("[data-exhibit]")?.dataset.exhibit ?? document.activeElement?.tagName,
     vt: document.documentElement.dataset.vt ?? null,
     zooming: document.documentElement.classList.contains("yd-zooming"),
@@ -103,7 +103,7 @@ try {
   const out = await zoomFrames(
     "zoom-out",
     () => p.click(tl.cx, tl.cy),
-    `!!document.querySelector('[data-exhibit="win95"] .yd-preview[data-shown]')`,
+    `!!document.querySelector('[data-exhibit="win95"] .yd-live[data-shown]')`,
   )
   s = await state()
   check("Timeline returns to the wall with win95 focused and lit", s.path === "/" && s.focus === "win95" && s.lit.join() === "win95", { ...s, ...out })
@@ -127,7 +127,7 @@ try {
   await sleep(600)
   if (await p.eval(`!!document.querySelector(".yd-win[data-dialog]")`)) await p.key("Enter")
   await p.waitFor(`location.pathname === "/"`, { timeout: 15000 })
-  await p.waitFor(`!!document.querySelector('[data-exhibit="win95"] .yd-preview[data-shown]')`, { timeout: 10000 })
+  await p.waitFor(`!!document.querySelector('[data-exhibit="win95"] .yd-live[data-shown]')`, { timeout: 10000 })
   s = await state()
   check("shutting down returns to the wall, win95 focused and lit", s.focus === "win95" && s.lit.join() === "win95", s)
   await sleep(400)

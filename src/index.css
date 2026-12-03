@@ -312,16 +312,16 @@
   }
   /* The live preview fades in over the poster once its desk has painted. It
      only ever exists when scripts run, so hiding it until then hides nothing. */
-  .yd-preview {
+  .yd-live {
     position: absolute;
     inset: 0;
     transition: opacity 200ms var(--ease-out-ui);
   }
-  .yd-preview:not([data-shown]) {
+  .yd-live:not([data-shown]) {
     opacity: 0;
   }
   /* Shrinking back from an era lands on the desk itself, with no fade. */
-  .yd-zooming .yd-preview:has(.yd-phase[data-phase="desk"]) {
+  .yd-zooming .yd-live:has(.yd-phase[data-phase="desk"]) {
     opacity: 1;
     transition: none;
   }

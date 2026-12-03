@@ -98,7 +98,7 @@ export function zoomOut(era: string) {
       // for the exhibit's live preview, which .yd-zooming shows at once.
       await Promise.all([
         Promise.race([img?.decode().catch(() => undefined), new Promise((r) => setTimeout(r, 300))]),
-        until(() => !!t.querySelector('.yd-preview .yd-phase[data-phase="desk"] > *'), 700),
+        until(() => !!t.querySelector('.yd-live .yd-phase[data-phase="desk"] > *'), 700),
       ])
     },
     () => {
