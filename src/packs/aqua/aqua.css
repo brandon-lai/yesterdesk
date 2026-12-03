@@ -1,0 +1,1766 @@
+/* Mac OS X (Aqua) era chrome: pinstripes, gel buttons, translucent menus
+   and the Dock. Metrics follow the era (title bar 22px, menu bar 22px,
+   lights 14px, scroll bars 15px, the pulsing default button), drawn here in
+   CSS gradients and small inline SVGs of our own. No Apple artwork, font or
+   image is used; the face is Open Sans (OFL) in place of Lucida Grande. */
+
+@font-face {
+  font-family: "Yesterdesk Aqua Sans";
+  src: url("./fonts/open-sans-400.woff2") format("woff2");
+  font-weight: 400;
+  font-display: block;
+}
+@font-face {
+  font-family: "Yesterdesk Aqua Sans";
+  src: url("./fonts/open-sans-700.woff2") format("woff2");
+  font-weight: 700;
+  font-display: block;
+}
+
+.aq {
+  --aq-font: "Yesterdesk Aqua Sans", system-ui, sans-serif;
+  --aq-ink: #000000;
+  --aq-paper: #ffffff;
+  --aq-dim: #8c8c8c;
+  --aq-title-dim: #6a6a6a;
+  --aq-line: #a5a5a5;
+  --aq-edge: #8d8d8d;
+  /* The selection blue, one step darker than the era's so white on it measures 4.5:1. */
+  --aq-select: #3571d3;
+  --aq-select-hi: #3672d6;
+  --aq-select-lo: #1f55c0;
+  --aq-text-select: #b5d5ff;
+  --aq-row: #edf3fe;
+  --aq-ring: #3b7fdd;
+  --aq-tip: #ffffc7;
+  --aq-boot-gray: #cfcfcf;
+  --aq-pin: repeating-linear-gradient(#f7f7f7 0 2px, #ececec 2px 4px);
+  --aq-pin-light: repeating-linear-gradient(#ffffff 0 2px, #f3f3f3 2px 4px);
+  --aq-pin-veil: repeating-linear-gradient(rgb(0 0 0 / 0) 0 2px, rgb(0 0 0 / 0.035) 2px 4px);
+  --aq-gloss: linear-gradient(rgb(255 255 255 / 0.85), rgb(255 255 255 / 0.3) 50%, rgb(255 255 255 / 0) 51%);
+  --aq-gel-white: linear-gradient(#e6e6e6, #f3f3f3 60%, #ffffff);
+  --aq-gel-blue: linear-gradient(#5f9bf0, #8fbdf9 60%, #c1defe);
+  --aq-gel-blue-lit: linear-gradient(#7db0f5, #a9cdfb 60%, #d8ebff);
+  --aq-gel-blue-down: linear-gradient(#3f7de0, #6aa2ef 60%, #9cc8fb);
+  --aq-shadow: 0 14px 30px rgb(0 0 0 / 0.42), 0 2px 6px rgb(0 0 0 / 0.22), 0 0 0 1px rgb(0 0 0 / 0.22);
+  --aq-shadow-off: 0 6px 16px rgb(0 0 0 / 0.26), 0 0 0 1px rgb(0 0 0 / 0.16);
+  --aq-popup-shadow: 0 6px 18px rgb(0 0 0 / 0.34), 0 0 0 1px rgb(0 0 0 / 0.14);
+
+  /* Glyphs, drawn for Yesterdesk. */
+  --aq-g-check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10'%3E%3Cpath d='M1.5 5.5 4 8l4.5-6.5' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  --aq-g-check-w: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10'%3E%3Cpath d='M1.5 5.5 4 8l4.5-6.5' fill='none' stroke='white' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  --aq-g-sub: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='6' height='9'%3E%3Cpath d='M0 0l6 4.5L0 9z' fill='black'/%3E%3C/svg%3E");
+  --aq-g-sub-w: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='6' height='9'%3E%3Cpath d='M0 0l6 4.5L0 9z' fill='white'/%3E%3C/svg%3E");
+  --aq-g-up: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='7' height='6'%3E%3Cpath d='M3.5 0 7 6H0z' fill='black' fill-opacity='.72'/%3E%3C/svg%3E");
+  --aq-g-down: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='7' height='6'%3E%3Cpath d='M0 0h7L3.5 6z' fill='black' fill-opacity='.72'/%3E%3C/svg%3E");
+  --aq-g-left: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='6' height='7'%3E%3Cpath d='M0 3.5 6 0v7z' fill='black' fill-opacity='.72'/%3E%3C/svg%3E");
+  --aq-g-right: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='6' height='7'%3E%3Cpath d='M0 0l6 3.5L0 7z' fill='black' fill-opacity='.72'/%3E%3C/svg%3E");
+  --aq-g-updown: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='7' height='11'%3E%3Cpath d='M0 4 3.5 0 7 4zM0 7l3.5 4L7 7z' fill='white'/%3E%3C/svg%3E");
+  --aq-g-close: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8'%3E%3Cpath d='M1.6 1.6l4.8 4.8M6.4 1.6 1.6 6.4' stroke='%235c0f07' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");
+  --aq-g-min: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8'%3E%3Cpath d='M1.2 4h5.6' stroke='%23664406' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E");
+  --aq-g-zoom: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8'%3E%3Cpath d='M4 1.2v5.6M1.2 4h5.6' stroke='%23164d0e' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E");
+  --aq-g-dot: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8'%3E%3Ccircle cx='4' cy='4' r='2' fill='%235c0f07'/%3E%3C/svg%3E");
+  --aq-g-grow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='15' height='15'%3E%3Cg stroke-linecap='square'%3E%3Cpath d='M3.5 13.5l10-10M7.5 13.5l6-6M11.5 13.5l2-2' stroke='black' stroke-opacity='.38'/%3E%3Cpath d='M4.5 13.5l9-9M8.5 13.5l5-5M12.5 13.5l1-1' stroke='white' stroke-opacity='.95'/%3E%3C/g%3E%3C/svg%3E");
+
+  font-family: var(--aq-font);
+  font-size: 13px;
+  line-height: 17px;
+  color: var(--aq-ink);
+  color-scheme: light;
+  caret-color: var(--aq-ink);
+  accent-color: var(--aq-select);
+  -webkit-font-smoothing: antialiased;
+  /* The site's scrollbar-color would switch off the ::-webkit-scrollbar chrome below. */
+  scrollbar-color: auto;
+  scrollbar-width: auto;
+}
+.aq ::selection {
+  background: var(--aq-text-select);
+  color: var(--aq-ink);
+}
+:where(.aq) :where(button, input, textarea, select) {
+  font: inherit;
+  color: inherit;
+  margin: 0;
+}
+:where(.aq) :where(button) {
+  border: 0;
+  background: none;
+  padding: 0;
+  cursor: default;
+}
+:where(.aq) :where(p) {
+  margin: 0;
+}
+
+/* Focus, in the era's own terms: the blue ring Aqua drew round a focused
+   field or, with full keyboard access on, round any control. Opaque, so it
+   measures 3:1 on the pinstripes. */
+.aq :is(.yd-btn, .yd-fd-folder, .yd-fd-up, .yd-listbox, .yd-fd-list, .yd-paint-tool, .yd-paint-opt, .yd-paint-fgbg, .yd-files-col, .aq-speaker):focus-visible {
+  outline: 3px solid var(--aq-ring);
+  outline-offset: 0;
+}
+.aq .yd-input:focus {
+  outline: 3px solid var(--aq-ring);
+  outline-offset: 0;
+}
+
+/* ---------------------------- Scroll bars ---------------------------- */
+
+.aq ::-webkit-scrollbar {
+  width: 15px;
+  height: 15px;
+}
+.aq ::-webkit-scrollbar-corner {
+  background: var(--aq-paper);
+}
+.aq ::-webkit-scrollbar-track:vertical {
+  background: linear-gradient(to right, #c4c4c4, #e6e6e6 30%, #f8f8f8 65%, #ffffff);
+  box-shadow: inset 1px 0 #b4b4b4;
+}
+.aq ::-webkit-scrollbar-track:horizontal {
+  background: linear-gradient(#c4c4c4, #e6e6e6 30%, #f8f8f8 65%, #ffffff);
+  box-shadow: inset 0 1px #b4b4b4;
+}
+/* The thumb: a blue gel capsule, clear when the window is in the background. */
+.aq ::-webkit-scrollbar-thumb {
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background-clip: padding-box;
+}
+.aq ::-webkit-scrollbar-thumb:vertical {
+  min-height: 28px;
+  background-image: linear-gradient(to right, #2d64c6, #6c9fec 20%, #a9ccfa 46%, #7eaff3 56%, #3c76d4 86%, #2a5db8);
+  box-shadow: inset 0 0 0 1px rgb(16 52 124 / 0.6);
+}
+.aq ::-webkit-scrollbar-thumb:horizontal {
+  min-width: 28px;
+  background-image: linear-gradient(#2d64c6, #6c9fec 20%, #a9ccfa 46%, #7eaff3 56%, #3c76d4 86%, #2a5db8);
+  box-shadow: inset 0 0 0 1px rgb(16 52 124 / 0.6);
+}
+.aq .aq-frame:not([data-active]) ::-webkit-scrollbar-thumb:vertical {
+  background-image: linear-gradient(to right, #bdbdbd, #e7e7e7 30%, #fbfbfb 50%, #e2e2e2 75%, #c6c6c6);
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.28);
+}
+.aq .aq-frame:not([data-active]) ::-webkit-scrollbar-thumb:horizontal {
+  background-image: linear-gradient(#bdbdbd, #e7e7e7 30%, #fbfbfb 50%, #e2e2e2 75%, #c6c6c6);
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.28);
+}
+/* Both arrows together at the far end, the era's default. Picked by
+   position, which every platform honours. */
+.aq ::-webkit-scrollbar-button:start {
+  display: none;
+}
+.aq ::-webkit-scrollbar-button:end:decrement,
+.aq ::-webkit-scrollbar-button:end:increment {
+  display: block;
+  width: 15px;
+  height: 15px;
+  background-repeat: no-repeat;
+  background-position: center;
+}
+.aq ::-webkit-scrollbar-button:vertical:end:decrement {
+  background-image: var(--aq-g-up), linear-gradient(to right, #d3d3d3, #f4f4f4 45%, #ffffff);
+  box-shadow: inset 1px 0 #b4b4b4, inset 0 1px #c9c9c9;
+}
+.aq ::-webkit-scrollbar-button:vertical:end:increment {
+  background-image: var(--aq-g-down), linear-gradient(to right, #d3d3d3, #f4f4f4 45%, #ffffff);
+  box-shadow: inset 1px 0 #b4b4b4, inset 0 1px #c9c9c9;
+}
+.aq ::-webkit-scrollbar-button:horizontal:end:decrement {
+  background-image: var(--aq-g-left), linear-gradient(#d3d3d3, #f4f4f4 45%, #ffffff);
+  box-shadow: inset 0 1px #b4b4b4, inset 1px 0 #c9c9c9;
+}
+.aq ::-webkit-scrollbar-button:horizontal:end:increment {
+  background-image: var(--aq-g-right), linear-gradient(#d3d3d3, #f4f4f4 45%, #ffffff);
+  box-shadow: inset 0 1px #b4b4b4, inset 1px 0 #c9c9c9;
+}
+.aq ::-webkit-scrollbar-button:vertical:end:decrement:active {
+  background-image: var(--aq-g-up), linear-gradient(to right, #4f86dc, #8cb9f5 50%, #5d92e2);
+}
+.aq ::-webkit-scrollbar-button:vertical:end:increment:active {
+  background-image: var(--aq-g-down), linear-gradient(to right, #4f86dc, #8cb9f5 50%, #5d92e2);
+}
+.aq ::-webkit-scrollbar-button:horizontal:end:decrement:active {
+  background-image: var(--aq-g-left), linear-gradient(#4f86dc, #8cb9f5 50%, #5d92e2);
+}
+.aq ::-webkit-scrollbar-button:horizontal:end:increment:active {
+  background-image: var(--aq-g-right), linear-gradient(#4f86dc, #8cb9f5 50%, #5d92e2);
+}
+
+/* ---------------------------- The menu bar ---------------------------- */
+
+.aq-bar {
+  position: absolute;
+  left: 0;
+  top: 0;
+  right: 0;
+  height: 22px;
+  z-index: 10000;
+  display: flex;
+  align-items: stretch;
+  background: var(--aq-pin-light);
+  box-shadow:
+    inset 0 -1px rgb(0 0 0 / 0.28),
+    0 1px 3px rgb(0 0 0 / 0.18);
+  font-size: 14px;
+  line-height: 22px;
+}
+.aq-menus {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 22px;
+  padding-left: 4px;
+}
+.aq .aq-bar .ydm-trigger {
+  height: 22px;
+  padding: 0 10px;
+}
+/* The active application's own menu, in bold after the system menu. */
+.aq .aq-bar .ydm-trigger[data-menu="app"] {
+  font-weight: 700;
+}
+.aq .aq-bar .ydm-trigger[data-menu="system"] {
+  padding: 0 12px 0 10px;
+}
+.aq .aq-bar .ydm-trigger .ydm-icon {
+  display: block;
+}
+.aq .aq-bar .ydm-trigger:is([data-popup-open], :focus-visible) {
+  background: linear-gradient(var(--aq-select-hi), var(--aq-select-lo));
+  color: var(--aq-paper);
+}
+.aq .aq-bar .ydm-trigger:is([data-popup-open], :focus-visible) .ydm-icon {
+  filter: brightness(0) invert(1);
+}
+.aq-extras {
+  flex: none;
+  display: flex;
+  align-items: stretch;
+  padding-right: 8px;
+}
+.aq-speaker {
+  width: 30px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+}
+.aq-speaker img {
+  display: block;
+}
+.aq-speaker:active {
+  background: linear-gradient(var(--aq-select-hi), var(--aq-select-lo));
+}
+.aq-speaker:active img {
+  filter: brightness(0) invert(1);
+}
+.aq-clock {
+  padding: 0 6px 0 4px;
+  white-space: nowrap;
+}
+
+/* ------------------------------ Menus ------------------------------ */
+
+.aq .ydm-popup {
+  min-width: 150px;
+  padding: 4px 0 5px;
+  background: var(--aq-pin-veil), rgb(255 255 255 / 0.96);
+  color: var(--aq-ink);
+  border-radius: 0 0 5px 5px;
+  box-shadow: var(--aq-popup-shadow);
+  font-size: 14px;
+  line-height: 18px;
+}
+.aq .ydm-popup:is(.ydm-sub, .ydm-context) {
+  border-radius: 5px;
+}
+.aq .ydm-item {
+  position: relative;
+  height: 20px;
+  padding-right: 16px;
+}
+.aq .ydm-item[data-highlighted] {
+  background: linear-gradient(var(--aq-select-hi), var(--aq-select-lo));
+  color: var(--aq-paper);
+}
+.aq .ydm-item[data-disabled] {
+  color: var(--aq-dim);
+}
+.aq .ydm-item[data-disabled][data-highlighted] {
+  background: none;
+  color: var(--aq-dim);
+}
+.aq .ydm-check {
+  flex: none;
+  align-self: stretch;
+  width: 21px;
+  background: 7px center no-repeat;
+}
+.aq .ydm-item[data-checked] .ydm-check {
+  background-image: var(--aq-g-check);
+}
+.aq .ydm-item[data-checked][data-highlighted] .ydm-check {
+  background-image: var(--aq-g-check-w);
+}
+.aq .ydm-sc {
+  padding-left: 28px;
+  letter-spacing: 0.02em;
+}
+.aq .ydm-item:has(.ydm-arrow) {
+  padding-right: 22px;
+}
+.aq .ydm-arrow {
+  position: absolute;
+  right: 9px;
+  top: 50%;
+  width: 6px;
+  height: 9px;
+  margin-top: -4.5px;
+  background: var(--aq-g-sub) center no-repeat;
+}
+.aq .ydm-item[data-highlighted] .ydm-arrow {
+  background-image: var(--aq-g-sub-w);
+}
+.aq .ydm-sep {
+  height: 1px;
+  margin: 5px 0 6px;
+  background: rgb(0 0 0 / 0.14);
+}
+.aq .ydm-item > .ydm-icon {
+  margin-right: 6px;
+}
+
+/* ----------------------------- Desktop ----------------------------- */
+
+.aq .yd-desktop {
+  background-color: #3a6fb5;
+}
+.aq .yd-icon {
+  padding-top: 2px;
+}
+.aq .yd-icon-img {
+  padding: 3px;
+  border-radius: 6px;
+}
+/* A selected icon sits on a dark rounded square; its name on a blue pill. */
+.aq .yd-icon:is([data-selected], [data-drop-hover]) .yd-icon-img {
+  background: rgb(0 0 0 / 0.32);
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.25);
+}
+.aq .yd-icon-label {
+  margin-top: 2px;
+  padding: 0 6px;
+  border-radius: 9px;
+  color: var(--aq-paper);
+  font-size: 12px;
+  line-height: 15px;
+  text-shadow:
+    0 1px 2px rgb(0 0 0 / 0.95),
+    0 0 1px rgb(0 0 0 / 0.9);
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+.aq .yd-icon:is([data-selected], [data-drop-hover]) .yd-icon-label {
+  background: var(--aq-select);
+  text-shadow: none;
+  -webkit-line-clamp: 4;
+}
+.aq .yd-icon:focus-visible .yd-icon-label {
+  outline: 2px solid var(--aq-paper);
+  outline-offset: 1px;
+}
+.aq .yd-rename {
+  margin-top: 2px;
+  width: 84px;
+  min-height: 17px;
+  padding: 0 3px;
+  border: 1px solid var(--aq-edge);
+  background: var(--aq-paper);
+  color: var(--aq-ink);
+  font-size: 12px;
+  line-height: 15px;
+  outline: 3px solid var(--aq-ring);
+  outline-offset: 0;
+}
+.aq .yd-marquee {
+  box-sizing: border-box;
+  background: rgb(180 180 180 / 0.28);
+  border: 1px solid rgb(90 90 90 / 0.7);
+}
+.aq .yd-ghost {
+  opacity: 0.55;
+}
+.aq .yd-outline {
+  box-sizing: border-box;
+  border: 1px solid rgb(0 0 0 / 0.6);
+  border-radius: 6px 6px 0 0;
+}
+
+/* ----------------------------- Windows ----------------------------- */
+
+.aq-frame {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--aq-pin);
+  border-radius: 6px 6px 0 0;
+  box-shadow: var(--aq-shadow-off);
+}
+.aq-frame[data-active] {
+  box-shadow: var(--aq-shadow);
+}
+.aq-title {
+  position: relative;
+  flex: none;
+  height: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  /* Clear of the three lights on both sides, so the name stays centred. */
+  padding: 0 70px;
+  border-radius: 6px 6px 0 0;
+  background: linear-gradient(rgb(255 255 255 / 0.7), rgb(255 255 255 / 0) 45%), var(--aq-pin);
+  box-shadow: inset 0 -1px rgb(0 0 0 / 0.2);
+  color: var(--aq-title-dim);
+  white-space: nowrap;
+}
+.aq-frame[data-active] > .aq-title {
+  color: var(--aq-ink);
+}
+.aq-title-text {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 22px;
+}
+.aq-proxy {
+  flex: none;
+  display: block;
+}
+.aq-frame:not([data-active]) .aq-proxy {
+  opacity: 0.55;
+}
+.aq-lights {
+  position: absolute;
+  left: 8px;
+  top: 4px;
+  display: flex;
+  gap: 7px;
+}
+/* The gels: a lit sphere under a gloss, red to close, yellow to minimize,
+   green to zoom. In the background they turn clear. */
+.aq-light {
+  --hi: #ffc2b6;
+  --mid: #f2523f;
+  --lo: #a51b0c;
+  --rim: #7c150a;
+  --glyph: var(--aq-g-close);
+  position: relative;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background:
+    radial-gradient(ellipse 5px 3.2px at 50% 27%, rgb(255 255 255 / 0.95), rgb(255 255 255 / 0)),
+    radial-gradient(circle at 50% 88%, var(--hi), var(--mid) 58%, var(--lo));
+  box-shadow:
+    inset 0 0 0 1px var(--rim),
+    0 1px 1px rgb(0 0 0 / 0.22);
+}
+.aq-light[data-k="min"] {
+  --hi: #fff0b0;
+  --mid: #f3b322;
+  --lo: #a06a06;
+  --rim: #85590a;
+  --glyph: var(--aq-g-min);
+}
+.aq-light[data-k="zoom"] {
+  --hi: #d4f8bf;
+  --mid: #5bc444;
+  --lo: #23761a;
+  --rim: #1f6114;
+  --glyph: var(--aq-g-zoom);
+}
+.aq-frame:not([data-active]) .aq-lights:not(:hover) .aq-light,
+.aq-light:disabled {
+  --hi: #ffffff;
+  --mid: #dcdcdc;
+  --lo: #a9a9a9;
+  --rim: #8f8f8f;
+}
+.aq-light::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--glyph) center no-repeat;
+  opacity: 0;
+}
+.aq-lights:hover .aq-light:not(:disabled)::after {
+  opacity: 1;
+}
+/* A document with unsaved changes: a dot in its close button. */
+.aq .yd-win[data-dirty] .aq-light[data-k="close"]::after {
+  background-image: var(--aq-g-dot);
+  opacity: 1;
+}
+.aq .yd-win[data-dirty] .aq-lights:hover .aq-light[data-k="close"]::after {
+  background-image: var(--aq-g-close);
+}
+.aq-light:active:not(:disabled) {
+  filter: brightness(0.72);
+}
+.aq-client {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.aq-grow {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  z-index: 2;
+  width: 15px;
+  height: 15px;
+  background: var(--aq-g-grow) center no-repeat;
+  cursor: nwse-resize;
+  touch-action: none;
+}
+@media (pointer: coarse) {
+  .aq-grow::before {
+    content: "";
+    position: absolute;
+    inset: -8px;
+  }
+}
+/* A sheet hangs from its window's title bar: no title of its own, a shadow below. */
+.aq-sheet {
+  border-radius: 0 0 4px 4px;
+  background: var(--aq-pin-veil), rgb(246 246 246 / 0.97);
+  box-shadow:
+    inset 0 7px 6px -6px rgb(0 0 0 / 0.38),
+    0 8px 18px rgb(0 0 0 / 0.4),
+    0 0 0 1px rgb(0 0 0 / 0.2);
+}
+.aq-sheet[data-active] {
+  box-shadow:
+    inset 0 7px 6px -6px rgb(0 0 0 / 0.38),
+    0 8px 18px rgb(0 0 0 / 0.4),
+    0 0 0 1px rgb(0 0 0 / 0.2);
+}
+/* A panel with no window behind it: pinstripes and a shadow; its top edge moves it. */
+.aq-panel {
+  border-radius: 6px;
+}
+.aq-panel-grip {
+  flex: none;
+  height: 10px;
+}
+
+/* ------------------------- Shared controls ------------------------- */
+
+/* Push buttons: white gel capsules. Pressed, they fill with blue. */
+.aq .yd-btn {
+  position: relative;
+  isolation: isolate;
+  min-width: 72px;
+  height: 21px;
+  padding: 0 14px;
+  border-radius: 11px;
+  background: var(--aq-gloss), var(--aq-gel-white);
+  box-shadow:
+    inset 0 0 0 1px var(--aq-edge),
+    0 1px 2px rgb(0 0 0 / 0.18);
+  white-space: nowrap;
+}
+.aq .yd-btn-label {
+  position: relative;
+  z-index: 1;
+}
+/* The default button is blue and, while its window is in front, pulses. */
+.aq .yd-btn[data-default] {
+  background: var(--aq-gloss), var(--aq-gel-blue);
+  box-shadow:
+    inset 0 0 0 1px #2756a6,
+    0 1px 2px rgb(0 0 0 / 0.22);
+}
+.aq .yd-btn[data-default]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--aq-gloss), var(--aq-gel-blue-lit);
+  box-shadow: inset 0 0 0 1px #2c5eb2;
+  opacity: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .aq .yd-win[data-active] .yd-btn[data-default]:not(:disabled)::before {
+    animation: aq-pulse 0.9s ease-in-out infinite alternate;
+  }
+}
+@keyframes aq-pulse {
+  to {
+    opacity: 1;
+  }
+}
+.aq .yd-btn:active:not(:disabled) {
+  background: var(--aq-gloss), var(--aq-gel-blue-down);
+  box-shadow:
+    inset 0 0 0 1px #1f4c98,
+    0 1px 2px rgb(0 0 0 / 0.22);
+}
+.aq .yd-btn:active:not(:disabled)::before {
+  opacity: 0;
+  animation: none;
+}
+.aq .yd-btn:disabled {
+  color: var(--aq-dim);
+  background: var(--aq-gloss), linear-gradient(#efefef, #f7f7f7 60%, #ffffff);
+  box-shadow: inset 0 0 0 1px #c2c2c2;
+}
+.aq .yd-input {
+  min-width: 0;
+  height: 22px;
+  padding: 2px 4px;
+  border: 1px solid #9a9a9a;
+  border-top-color: #6f6f6f;
+  background: var(--aq-paper);
+  box-shadow: inset 0 1px 1px rgb(0 0 0 / 0.14);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.aq .yd-sunken {
+  background: var(--aq-paper);
+  border: 1px solid #9a9a9a;
+  border-top-color: #777777;
+}
+.aq .yd-radios {
+  display: grid;
+  gap: 6px;
+  margin-top: 10px;
+}
+.aq .yd-radio {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: max-content;
+}
+.aq .yd-radio input {
+  appearance: none;
+  -webkit-appearance: none;
+  flex: none;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: var(--aq-gloss), var(--aq-gel-white);
+  box-shadow:
+    inset 0 0 0 1px var(--aq-edge),
+    0 1px 1px rgb(0 0 0 / 0.15);
+  outline: none;
+}
+.aq .yd-radio input:checked {
+  background:
+    radial-gradient(circle, #102b5c 0 2.6px, rgb(16 43 92 / 0) 3.2px),
+    var(--aq-gloss),
+    var(--aq-gel-blue);
+  box-shadow:
+    inset 0 0 0 1px #2756a6,
+    0 1px 1px rgb(0 0 0 / 0.15);
+}
+.aq .yd-radio input:focus-visible {
+  outline: 3px solid var(--aq-ring);
+  outline-offset: 0;
+}
+.aq .yd-radio input:disabled {
+  opacity: 0.5;
+}
+.aq .yd-group:disabled .yd-radio-label {
+  color: var(--aq-dim);
+}
+.aq .yd-group {
+  margin: 0;
+  padding: 8px 12px 12px;
+  border: 1px solid rgb(0 0 0 / 0.14);
+  border-radius: 5px;
+  background: rgb(0 0 0 / 0.045);
+}
+.aq .yd-group legend {
+  padding: 0 4px;
+  font-size: 12px;
+}
+
+/* ----------------------------- Dialogs ----------------------------- */
+
+.aq .yd-dlg {
+  display: flex;
+  flex-direction: column;
+  width: max-content;
+  min-width: 260px;
+  max-width: 420px;
+  padding: 16px 20px 20px;
+  gap: 18px;
+}
+.aq .yd-alert .yd-dlg,
+.aq .yd-shutdown .yd-dlg {
+  width: 420px;
+  max-width: none;
+}
+.aq .yd-alert-body {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+}
+.aq .yd-alert-icon {
+  flex: none;
+  display: block;
+}
+.aq .yd-alert-text {
+  padding-top: 2px;
+  overflow-wrap: anywhere;
+}
+/* The message in bold; what it means, smaller, under it. */
+.aq .yd-alert-text > p:first-child {
+  font-weight: 700;
+}
+.aq .yd-alert-text p + p {
+  margin-top: 8px;
+}
+.aq .yd-alert-detail {
+  font-size: 11px;
+  line-height: 14px;
+}
+.aq .yd-alert-input {
+  width: 100%;
+  margin-top: 10px;
+}
+/* The buttons sit at the right, the default one last. */
+.aq .yd-btnrow {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+}
+/* Don't Save stands apart, at the left of a three-button sheet. */
+.aq .yd-alert .yd-btnrow > :nth-child(2):nth-last-child(2) {
+  order: -1;
+  margin-right: auto;
+}
+/* Shut Down and Open or Save come first in the markup; the Mac puts them last. */
+.aq :is(.yd-shutdown, .yd-filedlg) .yd-btnrow {
+  flex-direction: row-reverse;
+  justify-content: flex-start;
+}
+
+/* Open and Save: a folder pop-up over the list, the name field, then the buttons. */
+.aq .yd-filedlg {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 18px 18px;
+}
+.aq .yd-fd-look {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.aq .yd-fd-label {
+  white-space: nowrap;
+}
+.aq .yd-fd-label:empty {
+  display: none;
+}
+/* A pop-up button: white gel with a blue cap holding its arrows. */
+.aq .yd-fd-folder {
+  position: relative;
+  flex: 0 1 230px;
+  min-width: 0;
+  height: 21px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0 28px 0 8px;
+  border-radius: 5px;
+  background: var(--aq-gloss), var(--aq-gel-white);
+  box-shadow:
+    inset 0 0 0 1px var(--aq-edge),
+    0 1px 2px rgb(0 0 0 / 0.18);
+  text-align: left;
+}
+.aq .yd-fd-folder::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  width: 19px;
+  border-radius: 0 5px 5px 0;
+  background: var(--aq-g-updown) center no-repeat, var(--aq-gloss), linear-gradient(#4a86e4, #7fb1f5 60%, #a6cdfb);
+  box-shadow: inset 0 0 0 1px #2756a6;
+}
+.aq .yd-fd-folder img {
+  display: block;
+  flex: none;
+}
+.aq .yd-fd-folder span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.aq .yd-fd-folder[data-popup-open] {
+  background: var(--aq-gloss), var(--aq-gel-blue-down);
+}
+.aq .yd-fd-up.yd-btn {
+  min-width: 0;
+  width: 30px;
+  height: 21px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 5px;
+}
+.aq .yd-fd-up img {
+  display: block;
+}
+.aq .yd-fd-up:disabled img {
+  opacity: 0.4;
+}
+.aq .yd-fd-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.aq .yd-win .yd-fd-list.yd-scroll {
+  overflow-x: hidden;
+  overflow-y: scroll;
+}
+.aq .yd-fd-item {
+  flex: none;
+  height: 18px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0 6px;
+  font-size: 12px;
+}
+.aq .yd-fd-item:nth-child(even) {
+  background: var(--aq-row);
+}
+.aq .yd-fd-item img {
+  display: block;
+  flex: none;
+}
+.aq .yd-fd-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.aq .yd-fd-item[data-selected] {
+  background: var(--aq-select);
+  color: var(--aq-paper);
+}
+.aq .yd-fd-namerow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.aq .yd-fd-namerow .yd-input {
+  flex: 1 1 auto;
+}
+/* Saving asks for the name first, as the era's save sheet did. */
+.aq .yd-filedlg[data-kind="save"] .yd-fd-namerow {
+  order: -1;
+}
+.aq .yd-fd-buttons {
+  margin-top: 4px;
+}
+
+/* ----------------------------- TextEdit ----------------------------- */
+
+.aq .yd-text {
+  flex: 1 1 auto;
+  /* The grow box's row under the text, as the era's document windows kept it. */
+  padding-bottom: 15px;
+  background: var(--aq-paper);
+  box-shadow: inset 0 -16px 0 -15px rgb(0 0 0 / 0.12);
+}
+.aq .yd-text-area {
+  flex: 1 1 auto;
+  width: 100%;
+  min-height: 0;
+  margin: 0;
+  padding: 4px 8px;
+  border: 0;
+  outline: none;
+  background: var(--aq-paper);
+  font-size: 13px;
+  line-height: 18px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  overflow-x: hidden;
+  overflow-y: scroll;
+}
+
+/* ----------------------------- The Finder ----------------------------- */
+
+.aq .yd-files {
+  flex: 1 1 auto;
+  gap: 0;
+}
+/* The status strip: how many items, and how much room is left. */
+.aq .yd-files-info {
+  flex: none;
+  height: 19px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 0 10px;
+  border-bottom: 1px solid var(--aq-line);
+  font-size: 11px;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.aq .yd-files-info span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.aq .yd-files-pane {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--aq-paper);
+}
+.aq .yd-files-items {
+  flex: 1 1 auto;
+  min-height: 0;
+  outline: none;
+  align-content: start;
+}
+.aq .yd-win .yd-files-items.yd-scroll {
+  overflow: scroll;
+}
+.aq .yd-files-items[data-view="icons"] {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, 92px);
+  grid-auto-rows: 86px;
+  padding: 10px 6px;
+}
+.aq .yd-files-items[data-view="list"] {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, max-content));
+  grid-auto-rows: 20px;
+  gap: 0 12px;
+  padding: 6px 8px;
+}
+.aq .yd-files-items[data-view="details"] {
+  display: flex;
+  flex-direction: column;
+}
+.aq .yd-fitem {
+  position: relative;
+  outline: none;
+}
+.aq .yd-files-items[data-view="icons"] .yd-fitem {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 2px;
+}
+.aq .yd-fitem-img {
+  position: relative;
+  display: block;
+  flex: none;
+}
+.aq .yd-fitem-img img {
+  display: block;
+}
+.aq .yd-files-items[data-view="icons"] .yd-fitem-img {
+  padding: 3px;
+  border-radius: 6px;
+}
+.aq .yd-files-items[data-view="icons"] .yd-fitem:is([data-selected], [data-drop-hover]) .yd-fitem-img {
+  background: rgb(0 0 0 / 0.16);
+}
+.aq .yd-fitem-label {
+  padding: 0 5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 12px;
+  line-height: 15px;
+}
+.aq .yd-files-items[data-view="icons"] .yd-fitem-label {
+  margin-top: 2px;
+  max-width: 88px;
+  border-radius: 8px;
+  text-align: center;
+}
+.aq .yd-files-items[data-view="icons"] .yd-fitem:is([data-selected], [data-drop-hover]) .yd-fitem-label {
+  background: var(--aq-select);
+  color: var(--aq-paper);
+}
+.aq .yd-files-items[data-view="icons"] .yd-fitem[data-selected] .yd-fitem-label {
+  overflow: visible;
+  max-width: none;
+}
+.aq .yd-files-items:is([data-view="list"], [data-view="details"]) .yd-fitem {
+  flex: none;
+  height: 19px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding-left: 6px;
+}
+.aq .yd-files-items[data-view="details"] .yd-fitem:nth-child(even) {
+  background: var(--aq-row);
+}
+.aq .yd-files-items:is([data-view="list"], [data-view="details"]) .yd-fitem:is([data-selected], [data-drop-hover]) {
+  background: var(--aq-select);
+  color: var(--aq-paper);
+}
+.aq .yd-fitem:focus-visible .yd-fitem-label {
+  outline: 2px solid var(--aq-ring);
+  outline-offset: 0;
+}
+.aq .yd-files-items:is([data-view="list"], [data-view="details"]) .yd-fitem:focus-visible {
+  outline: 2px solid var(--aq-ring);
+  outline-offset: -2px;
+}
+.aq .yd-files-items:is([data-view="list"], [data-view="details"]) .yd-fitem:focus-visible .yd-fitem-label {
+  outline: none;
+}
+/* As List: gel column heads, the sorted one in blue. */
+.aq .yd-files-head {
+  display: flex;
+  flex: none;
+  height: 17px;
+  padding-left: 26px;
+  background: var(--aq-gloss), var(--aq-gel-white);
+  box-shadow: inset 0 -1px var(--aq-line);
+  font-size: 11px;
+}
+.aq .yd-files-col {
+  height: 17px;
+  padding: 0 6px;
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  box-shadow: inset -1px 0 rgb(0 0 0 / 0.16);
+}
+.aq .yd-files-col[aria-pressed="true"] {
+  background: var(--aq-gloss), var(--aq-gel-blue);
+  box-shadow: inset -1px 0 rgb(0 0 0 / 0.22), inset 0 -1px #2756a6;
+}
+.aq .yd-files-col.yd-fcol-name {
+  flex: 0 0 170px;
+}
+.aq :is(.yd-files-col, .yd-fitem > span).yd-fcol-size {
+  flex: 0 0 64px;
+  text-align: right;
+}
+.aq :is(.yd-files-col, .yd-fitem > span).yd-fcol-type {
+  flex: 0 0 130px;
+}
+.aq :is(.yd-files-col, .yd-fitem > span).yd-fcol-date {
+  flex: 0 0 140px;
+}
+.aq .yd-files-items[data-view="details"] .yd-fitem {
+  gap: 0;
+}
+.aq .yd-files-items[data-view="details"] .yd-fitem-img {
+  margin-right: 4px;
+}
+.aq .yd-files-items[data-view="details"] .yd-fitem > .yd-fitem-label {
+  flex: 0 1 146px;
+  min-width: 0;
+  margin-right: 4px;
+}
+.aq .yd-files-items[data-view="details"] .yd-fitem > span:not(.yd-fitem-img, .yd-fitem-label) {
+  padding: 0 6px;
+  font-size: 11px;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+/* ------------------------- System Preferences ------------------------- */
+
+.aq .yd-display .yd-dlg {
+  min-width: 0;
+  max-width: none;
+  padding: 16px 20px 20px;
+  gap: 14px;
+}
+.aq .yd-tabpanel {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+}
+/* The current picture in a sunken well. */
+.aq .yd-preview {
+  flex: none;
+  padding: 4px;
+  border-radius: 4px;
+  background: linear-gradient(#bdbdbd, #e2e2e2);
+  box-shadow:
+    inset 0 1px 2px rgb(0 0 0 / 0.35),
+    0 1px rgb(255 255 255 / 0.8);
+}
+.aq .yd-preview-screen {
+  display: block;
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.35);
+}
+.aq .yd-display-row {
+  display: flex;
+  gap: 16px;
+}
+.aq .yd-display-col {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.aq .yd-display-side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  padding-top: 22px;
+}
+.aq .yd-listbox {
+  width: 168px;
+  height: 116px;
+  overflow-y: scroll;
+  outline: none;
+}
+.aq .yd-listbox-item {
+  height: 18px;
+  padding: 0 6px;
+  font-size: 12px;
+  line-height: 18px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.aq .yd-listbox-item:nth-child(even) {
+  background: var(--aq-row);
+}
+.aq .yd-listbox-item[data-selected] {
+  background: var(--aq-select);
+  color: var(--aq-paper);
+}
+
+/* ------------------------------ Paint ------------------------------ */
+
+.aq .yd-paint {
+  background: var(--aq-pin);
+}
+.aq .yd-paint-main {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+}
+.aq .yd-paint-toolbox {
+  flex: none;
+  width: 64px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 4px 0;
+}
+.aq .yd-paint-tools {
+  display: grid;
+  grid-template-columns: repeat(2, 26px);
+  gap: 2px;
+}
+.aq .yd-paint-tool {
+  width: 26px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+  border-radius: 4px;
+  background: var(--aq-gloss), var(--aq-gel-white);
+  box-shadow: inset 0 0 0 1px #a8a8a8;
+}
+.aq .yd-paint-tool img {
+  display: block;
+}
+.aq .yd-paint-tool[aria-checked="true"] {
+  background: var(--aq-gloss), var(--aq-gel-blue);
+  box-shadow: inset 0 0 0 1px #2756a6;
+}
+/* What the chosen tool can vary, in a sunken box under the tools. */
+.aq .yd-paint-opts {
+  width: 54px;
+  min-height: 66px;
+  padding: 4px 3px;
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  gap: 2px;
+  border-radius: 4px;
+  background: var(--aq-paper);
+  box-shadow: inset 0 0 0 1px #a8a8a8;
+}
+.aq .yd-paint-opts:empty {
+  visibility: hidden;
+}
+.aq .yd-paint-opts[data-cols="3"] {
+  grid-template-columns: repeat(3, 13px);
+  gap: 3px 2px;
+  justify-content: center;
+}
+.aq .yd-paint-opt {
+  display: grid;
+  place-items: center;
+  min-width: 13px;
+  min-height: 13px;
+  padding: 1px;
+  border-radius: 3px;
+  color: var(--aq-ink);
+}
+.aq .yd-paint-opts[data-cols="1"] .yd-paint-opt {
+  width: 100%;
+}
+.aq .yd-paint-opt[aria-checked="true"] {
+  background: var(--aq-select);
+  color: var(--aq-paper);
+}
+.aq .yd-paint-glyph-fill {
+  fill: #9a9a9a;
+}
+.aq .yd-paint-opt[aria-checked="true"] .yd-paint-glyph-fill {
+  fill: #d6e4fa;
+}
+.aq .yd-paint-glyph-paper {
+  fill: var(--aq-paper);
+}
+.aq .yd-paint-opt[aria-checked="true"] .yd-paint-glyph-paper {
+  fill: #d6e4fa;
+}
+/* The picture on a gray desk, with handles to resize it. */
+.aq .yd-paint-work {
+  flex: 1 1 auto;
+  min-width: 0;
+  background: #9e9e9e;
+  box-shadow: inset 0 1px 3px rgb(0 0 0 / 0.4);
+  padding: 8px;
+}
+.aq .yd-win .yd-paint-work.yd-scroll {
+  overflow: scroll;
+}
+.aq .yd-paint-work:focus-visible .yd-paint-page {
+  outline: 3px solid var(--aq-ring);
+  outline-offset: 2px;
+}
+.aq .yd-paint-page {
+  position: relative;
+  margin: 0 6px 6px 0;
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.35);
+}
+.aq .yd-paint-surface {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  touch-action: none;
+  cursor: crosshair;
+}
+.aq .yd-paint-canvas {
+  display: block;
+  image-rendering: pixelated;
+}
+.aq .yd-paint[data-tool="pencil"] .yd-paint-surface {
+  cursor: var(--aq-cur-pencil);
+}
+.aq .yd-paint[data-tool="fill"] .yd-paint-surface {
+  cursor: var(--aq-cur-fill);
+}
+.aq .yd-paint[data-tool="picker"] .yd-paint-surface {
+  cursor: var(--aq-cur-picker);
+}
+.aq .yd-paint[data-tool="spray"] .yd-paint-surface {
+  cursor: var(--aq-cur-spray);
+}
+.aq .yd-paint[data-tool="eraser"] .yd-paint-surface {
+  cursor: none;
+}
+.aq .yd-paint-sel {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: none;
+  pointer-events: none;
+  outline: 1px dashed var(--aq-ink);
+  outline-offset: 0;
+}
+.aq .yd-paint-cursor {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: none;
+  pointer-events: none;
+  outline: 1px solid var(--aq-ink);
+  background: var(--aq-paper);
+}
+.aq .yd-paint-text {
+  position: absolute;
+  padding: 0;
+  border: 0;
+  outline: 1px dashed var(--aq-select);
+  overflow: hidden;
+  font: inherit;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.aq .yd-paint-ghost {
+  position: absolute;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+  outline: 1px dashed var(--aq-ink);
+}
+.aq .yd-paint-handle {
+  position: absolute;
+  width: 5px;
+  height: 5px;
+  border-radius: 1px;
+  background: var(--aq-select);
+  box-shadow: 0 0 0 1px var(--aq-paper);
+  touch-action: none;
+}
+/* A larger target than the square it draws, so a finger can find it. */
+.aq .yd-paint-handle::before {
+  content: "";
+  position: absolute;
+  inset: -6px;
+}
+.aq .yd-paint-handle[data-edge="r"] {
+  left: calc(100% + 1px);
+  top: calc(50% - 2px);
+  cursor: ew-resize;
+}
+.aq .yd-paint-handle[data-edge="b"] {
+  left: calc(50% - 2px);
+  top: calc(100% + 1px);
+  cursor: ns-resize;
+}
+.aq .yd-paint-handle[data-edge="rb"] {
+  left: calc(100% + 1px);
+  top: calc(100% + 1px);
+  cursor: nwse-resize;
+}
+/* The colours: foreground over background, then two rows of swatches. */
+.aq .yd-paint-colors {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border-top: 1px solid var(--aq-line);
+}
+.aq .yd-paint-fgbg {
+  position: relative;
+  width: 34px;
+  height: 34px;
+  flex: none;
+  border-radius: 4px;
+  background: var(--aq-paper);
+  box-shadow: inset 0 0 0 1px #a8a8a8;
+}
+.aq .yd-paint-fgchip,
+.aq .yd-paint-bgchip {
+  position: absolute;
+  width: 15px;
+  height: 15px;
+  border-radius: 2px;
+  box-shadow:
+    0 0 0 1px rgb(0 0 0 / 0.55),
+    0 0 0 2px var(--aq-paper);
+}
+.aq .yd-paint-fgchip {
+  left: 6px;
+  top: 6px;
+  z-index: 1;
+}
+.aq .yd-paint-bgchip {
+  left: 14px;
+  top: 14px;
+}
+.aq .yd-paint-swatches {
+  display: grid;
+  grid-template-rows: repeat(2, 16px);
+  grid-auto-flow: column;
+  grid-auto-columns: 16px;
+  gap: 2px;
+}
+.aq .yd-paint-swatch {
+  width: 16px;
+  height: 16px;
+  border-radius: 3px;
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.4);
+}
+.aq .yd-paint-swatch:focus-visible {
+  outline: 3px solid var(--aq-ring);
+  outline-offset: 0;
+  z-index: 1;
+}
+.aq .yd-paint-status {
+  flex: none;
+  display: flex;
+  gap: 12px;
+  height: 18px;
+  padding: 0 18px 0 8px;
+  border-top: 1px solid var(--aq-line);
+  font-size: 11px;
+  line-height: 17px;
+}
+.aq .yd-paint-status > span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.aq .yd-paint-help {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.aq .yd-paint-pos,
+.aq .yd-paint-size {
+  flex: 0 0 76px;
+}
+
+/* ------------------------------ Puzzle ------------------------------ */
+
+.aq .yd-puzzle {
+  align-items: center;
+  justify-content: center;
+  background: var(--aq-pin);
+}
+.aq .yd-puzzle-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 6px;
+}
+.aq .yd-puzzle-board {
+  --pz-face: #2a64c8;
+  --pz-ink: #ffffff;
+  --pz-line: #163f86;
+  --pz-hole: #dfe3e8;
+  --pz-light: #8fb8f2;
+  --pz-dark: #123a7c;
+  --pz-gloss: rgb(255 255 255 / 0.5);
+  --pz-radius: 6;
+  --pz-gap: 2;
+  display: block;
+  border-radius: 4px;
+  font-family: var(--aq-font);
+  font-weight: 700;
+  font-size: 18px;
+  outline: none;
+}
+.aq .yd-puzzle-board:focus-visible {
+  outline: 3px solid var(--aq-ring);
+  outline-offset: 2px;
+}
+.aq .yd-puzzle-status {
+  margin-top: 4px;
+  font-size: 11px;
+}
+
+/* ------------------------------ Help tags ------------------------------ */
+
+.aq .yd-tip {
+  padding: 2px 6px;
+  background: var(--aq-tip);
+  color: var(--aq-ink);
+  border: 1px solid rgb(0 0 0 / 0.25);
+  box-shadow: 0 2px 5px rgb(0 0 0 / 0.22);
+  font-size: 11px;
+  line-height: 14px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* ------------------------------ About ------------------------------ */
+
+.aq .yd-about .yd-dlg {
+  width: 340px;
+  max-width: none;
+  gap: 14px;
+}
+.aq .yd-about-text {
+  text-align: center;
+  white-space: normal;
+  font-size: 11px;
+  line-height: 15px;
+}
+.aq .yd-about-text p + p {
+  margin-top: 8px;
+}
+.aq .yd-about-name {
+  font-weight: 700;
+  font-size: 15px;
+  line-height: 20px;
+}
+.aq .yd-rule {
+  height: 1px;
+  margin: 10px 0;
+  border: 0;
+  background: rgb(0 0 0 / 0.14);
+}
+
+/* ------------------------------ The Dock ------------------------------ */
+
+.aq-dock {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 110px;
+  z-index: 10001;
+  pointer-events: none;
+}
+.aq-dock-row {
+  position: absolute;
+  inset: 0;
+}
+/* The shelf: translucent white with faint stripes, rounded at the top. */
+.aq-dock-plate {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 60px;
+  border-radius: 9px 9px 0 0;
+  background: var(--aq-pin-veil), rgb(255 255 255 / 0.42);
+  box-shadow:
+    inset 0 1px rgb(255 255 255 / 0.75),
+    inset 0 0 0 1px rgb(255 255 255 / 0.4),
+    0 0 0 1px rgb(0 0 0 / 0.2);
+  pointer-events: auto;
+}
+.aq-dock-item {
+  position: absolute;
+  left: 0;
+  bottom: 7px;
+  width: 80px;
+  height: 80px;
+  transform-origin: 50% 100%;
+  pointer-events: auto;
+  outline: none;
+}
+.aq-dock-art {
+  position: relative;
+  display: block;
+  width: 80px;
+  height: 80px;
+}
+.aq-dock-art img {
+  display: block;
+}
+.aq-dock-item:active .aq-dock-art,
+.aq-dock-item[data-drop-hover] .aq-dock-art {
+  filter: brightness(0.6);
+}
+.aq-dock-item:focus-visible .aq-dock-art {
+  border-radius: 14px;
+  outline: 5px solid var(--aq-ring);
+  outline-offset: 2px;
+}
+.aq-thumb {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.aq-dock-badge {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+}
+.aq-dock-sep {
+  position: absolute;
+  left: -1px;
+  bottom: 9px;
+  width: 1px;
+  height: 42px;
+  background: rgb(0 0 0 / 0.38);
+  box-shadow: 1px 0 rgb(255 255 255 / 0.55);
+}
+/* An open application: a small black triangle under its icon. */
+.aq-dock-run {
+  position: absolute;
+  left: -3.5px;
+  bottom: 1px;
+  width: 7px;
+  height: 5px;
+  background: #111111;
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+.aq-dock-label {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  translate: -50% 0;
+  padding: 0 8px;
+  border-radius: 9px;
+  background: rgb(255 255 255 / 0.62);
+  color: var(--aq-ink);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 18px;
+  white-space: nowrap;
+  text-shadow:
+    0 0 2px var(--aq-paper),
+    0 0 1px var(--aq-paper);
+  pointer-events: none;
+}
+.aq-dock-ghost {
+  position: absolute;
+  bottom: 7px;
+  visibility: hidden;
+  pointer-events: none;
+}
+/* Magnifying eases in for a moment, then follows the pointer exactly. */
+.aq-dock :is(.aq-dock-plate, .aq-dock-item, .aq-dock-sep, .aq-dock-run, .aq-dock-label) {
+  transition:
+    transform 200ms ease-out,
+    width 200ms ease-out;
+}
+.aq-dock[data-mag="enter"] :is(.aq-dock-plate, .aq-dock-item, .aq-dock-sep, .aq-dock-run, .aq-dock-label) {
+  transition-duration: 120ms;
+}
+.aq-dock[data-mag="track"] :is(.aq-dock-plate, .aq-dock-item, .aq-dock-sep, .aq-dock-run, .aq-dock-label) {
+  transition: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .aq-dock :is(.aq-dock-plate, .aq-dock-item, .aq-dock-sep, .aq-dock-run, .aq-dock-label) {
+    transition: none;
+  }
+}
+
+/* ------------------------- Boot and shut down ------------------------- */
+
+.aq-boot,
+.aq-shutdown {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: var(--aq-boot-gray);
+  cursor: default;
+  font-family: var(--aq-font);
+}
+.aq-boot[data-stage="welcome"] {
+  background: radial-gradient(ellipse 80% 70% at 50% 42%, #78aaea, #3f72bd 55%, #23477f);
+}
+.aq-boot-face {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 28px;
+}
+.aq-boot-face img {
+  display: block;
+}
+/* The welcome panel: pinstripes, our name, and a striped bar that keeps moving. */
+.aq-welcome {
+  width: 440px;
+  padding: 26px 34px 30px;
+  border-radius: 8px;
+  background: var(--aq-pin);
+  box-shadow:
+    0 18px 40px rgb(0 0 0 / 0.45),
+    0 0 0 1px rgb(0 0 0 / 0.2);
+  text-align: center;
+}
+.aq-welcome-title {
+  font-size: 26px;
+  line-height: 34px;
+  letter-spacing: -0.01em;
+}
+.aq-welcome-status {
+  margin-top: 18px;
+  font-size: 13px;
+}
+.aq-progress {
+  display: block;
+  height: 12px;
+  margin-top: 8px;
+  border-radius: 6px;
+  background:
+    var(--aq-gloss),
+    repeating-linear-gradient(-45deg, #4f8ae6 0 6px, #9fc4f8 6px 12px) 0 0 / 34px 12px;
+  box-shadow: inset 0 0 0 1px #2756a6;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .aq-boot:not([data-reduced]) .aq-progress {
+    animation: aq-stripes 0.7s linear infinite;
+  }
+}
+@keyframes aq-stripes {
+  to {
+    background-position:
+      0 0,
+      34px 0;
+  }
+}
+/* The spinner: twelve bars, the brightest stepping round. */
+.aq-spinner {
+  position: relative;
+  display: block;
+  width: 26px;
+  height: 26px;
+}
+.aq-spinner i {
+  position: absolute;
+  left: 11.5px;
+  top: 0;
+  width: 3px;
+  height: 8px;
+  border-radius: 1.5px;
+  background: #3d3d3d;
+  transform-origin: 1.5px 13px;
+  transform: rotate(calc(var(--i) * 30deg));
+  opacity: calc(0.18 + var(--i) * 0.0745);
+}
+@media (prefers-reduced-motion: no-preference) {
+  :is(.aq-boot, .aq-shutdown):not([data-reduced]) .aq-spinner {
+    animation: aq-spin 1s steps(12) infinite;
+  }
+}
+@keyframes aq-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+/* Shutting down: the desktop goes under gray behind the spinner, then dark. */
+.aq-shutdown {
+  background: none;
+}
+.aq-shutdown::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--aq-boot-gray);
+  animation: aq-fade 600ms ease-out both;
+  transition: background-color 500ms ease-out;
+}
+.aq-shutdown .aq-spinner {
+  position: relative;
+}
+.aq-shutdown[data-stage="off"]::before {
+  background-color: #000000;
+}
+@keyframes aq-fade {
+  from {
+    opacity: 0;
+  }
+}
