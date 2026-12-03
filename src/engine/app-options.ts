@@ -60,11 +60,8 @@ export interface PaintOptions {
   palette?: string[]
   /** MacPaint's 8x8 fill patterns (1-bit rows, top to bottom), instead of colours. */
   patterns?: number[][]
+  /** The tool box, in order. */
   tools?: PaintTool[]
-  /** Where the tool box sits. */
-  toolbox?: "left" | "top"
-  /** The depth saving writes at: 1-bit, the 16 VGA colours, or full colour. */
-  depth?: "1bit" | "vga16" | "full"
   /** Windows' option box under the tools: outline, outline and fill, or fill, for the shape tools. */
   fillStyles?: boolean
   /** How many steps Undo goes back (Windows 95 Paint kept three, MacPaint one). */

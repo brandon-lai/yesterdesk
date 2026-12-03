@@ -43,23 +43,28 @@ describe("autosave debounce", () => {
     expect(saved).toEqual(["x"])
   })
 
-  it("saves land in order even when an earlier save is slow", async () => {
-    const saved: number[] = []
-    let slow = true
+  it("starts each save at once, even while an earlier one is slow, and flush waits for both", async () => {
+    // A page that is going away gets no later task: a save queued behind a
+    // slow one would never start. IndexedDB keeps them in order.
+    const started: number[] = []
+    const landed: number[] = []
     const a = createAutosave(async (v: number) => {
-      if (slow) {
-        slow = false
-        await new Promise((r) => setTimeout(r, 1000))
-      }
-      saved.push(v)
+      started.push(v)
+      if (v === 1) await new Promise((r) => setTimeout(r, 1000))
+      landed.push(v)
     })
     a.schedule(1)
     const first = a.flush()
     a.schedule(2)
-    const second = a.flush()
-    await vi.advanceTimersByTimeAsync(1000)
+    let done = false
+    const second = a.flush().then(() => void (done = true))
+    expect(started).toEqual([1, 2])
+    await vi.advanceTimersByTimeAsync(500)
+    expect(landed).toEqual([2])
+    expect(done).toBe(false)
+    await vi.advanceTimersByTimeAsync(500)
     await Promise.all([first, second])
-    expect(saved).toEqual([1, 2])
+    expect(done).toBe(true)
   })
 
   it("a failed save reports and doesn't block the next one", async () => {

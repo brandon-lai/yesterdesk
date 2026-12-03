@@ -1329,3 +1329,297 @@
   outline: none;
   touch-action: none;
 }
+
+/* ------------------------------ Paint ------------------------------ */
+
+.w95 .yd-paint {
+  background: var(--w95-face);
+  padding-top: 1px;
+}
+.w95 .yd-paint-main {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+}
+.w95 .yd-paint-toolbox {
+  flex: none;
+  width: 56px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 3px 0 2px;
+}
+.w95 .yd-paint-tools {
+  display: grid;
+  grid-template-columns: repeat(2, 25px);
+}
+.w95 .yd-paint-tool {
+  width: 25px;
+  height: 25px;
+  display: grid;
+  place-items: center;
+  background: var(--w95-face);
+  box-shadow: var(--w95-button);
+}
+.w95 .yd-paint-tool > span {
+  font-weight: bold;
+}
+.w95 .yd-paint-tool[aria-checked="true"] {
+  background: var(--w95-dither) 0 0 / 2px 2px;
+  box-shadow: var(--w95-pressed);
+}
+.w95 .yd-paint-tool[aria-checked="true"] > * {
+  translate: 1px 1px;
+}
+.w95 .yd-paint-tool:focus-visible {
+  outline: 1px dotted var(--w95-dark);
+  outline-offset: -5px;
+}
+/* The option box under the tools: what the chosen tool can vary. */
+.w95 .yd-paint-opts {
+  width: 41px;
+  min-height: 66px;
+  padding: 3px 2px;
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  gap: 1px;
+  box-shadow: var(--w95-thin-in);
+}
+.w95 .yd-paint-opts[data-cols="3"] {
+  grid-template-columns: repeat(3, 11px);
+  gap: 3px 1px;
+  justify-content: center;
+}
+.w95 .yd-paint-opt {
+  display: grid;
+  place-items: center;
+  min-width: 11px;
+  min-height: 11px;
+  padding: 1px;
+  color: var(--w95-dark);
+}
+.w95 .yd-paint-opts[data-cols="1"] .yd-paint-opt {
+  width: 100%;
+}
+.w95 .yd-paint-opt[aria-checked="true"] {
+  background: var(--w95-navy);
+  color: var(--w95-hi);
+}
+.w95 .yd-paint-opt:focus-visible {
+  outline: 1px dotted var(--w95-dark);
+}
+.w95 .yd-paint-opt[aria-checked="true"]:focus-visible {
+  outline-color: var(--w95-hi);
+  outline-offset: -1px;
+}
+.w95 .yd-paint-glyph-fill {
+  fill: var(--w95-shadow);
+}
+.w95 .yd-paint-opt[aria-checked="true"] .yd-paint-glyph-fill {
+  fill: var(--w95-face);
+}
+.w95 .yd-paint-glyph-paper {
+  fill: var(--w95-hi);
+}
+.w95 .yd-paint-opt[aria-checked="true"] .yd-paint-glyph-paper {
+  fill: var(--w95-face);
+}
+
+/* The work area: the picture on gray, with handles to resize it. */
+.w95 .yd-paint-work {
+  flex: 1 1 auto;
+  min-width: 0;
+  background: var(--w95-shadow);
+  box-shadow: var(--w95-field);
+  padding: 5px;
+}
+.w95 .yd-paint-work:focus-visible {
+  outline: 1px dotted var(--w95-dark);
+  outline-offset: -3px;
+}
+.w95 .yd-paint-page {
+  position: relative;
+  margin: 0 6px 6px 0;
+}
+.w95 .yd-paint-surface {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  touch-action: none;
+  cursor: crosshair;
+}
+.w95 .yd-paint-canvas {
+  display: block;
+  image-rendering: pixelated;
+}
+.w95 .yd-paint[data-tool="pencil"] .yd-paint-surface {
+  cursor: var(--w95-cur-pencil);
+}
+.w95 .yd-paint[data-tool="fill"] .yd-paint-surface {
+  cursor: var(--w95-cur-fill);
+}
+.w95 .yd-paint[data-tool="picker"] .yd-paint-surface {
+  cursor: var(--w95-cur-picker);
+}
+.w95 .yd-paint[data-tool="spray"] .yd-paint-surface {
+  cursor: var(--w95-cur-spray);
+}
+.w95 .yd-paint[data-tool="eraser"] .yd-paint-surface {
+  cursor: none;
+}
+.w95 .yd-paint-sel {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: none;
+  pointer-events: none;
+  outline: 1px dashed var(--w95-navy);
+  outline-offset: 0;
+}
+.w95 .yd-paint-cursor {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: none;
+  pointer-events: none;
+  outline: 1px solid var(--w95-dark);
+  background: var(--w95-hi);
+}
+.w95 .yd-paint-text {
+  position: absolute;
+  padding: 0;
+  border: 0;
+  outline: 1px dashed var(--w95-navy);
+  overflow: hidden;
+  font: inherit;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.w95 .yd-paint-ghost {
+  position: absolute;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+  outline: 1px dotted var(--w95-dark);
+}
+.w95 .yd-paint-handle {
+  position: absolute;
+  width: 3px;
+  height: 3px;
+  background: var(--w95-navy);
+  touch-action: none;
+}
+/* A larger target than the 3px square it draws, so a finger can find it. */
+.w95 .yd-paint-handle::before {
+  content: "";
+  position: absolute;
+  inset: -6px;
+}
+.w95 .yd-paint-handle[data-edge="r"] {
+  left: 100%;
+  top: calc(50% - 1px);
+  cursor: ew-resize;
+}
+.w95 .yd-paint-handle[data-edge="b"] {
+  left: calc(50% - 1px);
+  top: 100%;
+  cursor: ns-resize;
+}
+.w95 .yd-paint-handle[data-edge="rb"] {
+  left: 100%;
+  top: 100%;
+  cursor: nwse-resize;
+}
+
+/* The colour box: foreground over background, then the palette. */
+.w95 .yd-paint-colors {
+  flex: none;
+  display: flex;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 4px 2px 2px 3px;
+}
+.w95 .yd-paint-fgbg {
+  position: relative;
+  width: 30px;
+  height: 31px;
+  flex: none;
+  background: var(--w95-dither) 0 0 / 2px 2px;
+  box-shadow: var(--w95-field);
+}
+.w95 .yd-paint-fgbg:focus-visible {
+  outline: 1px dotted var(--w95-dark);
+  outline-offset: 1px;
+}
+.w95 .yd-paint-fgchip,
+.w95 .yd-paint-bgchip {
+  position: absolute;
+  width: 13px;
+  height: 13px;
+  box-shadow:
+    -1px -1px 0 0 var(--w95-shadow),
+    1px 1px 0 0 var(--w95-hi);
+}
+.w95 .yd-paint-fgchip {
+  left: 6px;
+  top: 6px;
+}
+.w95 .yd-paint-bgchip {
+  left: 13px;
+  top: 14px;
+}
+.w95 .yd-paint-swatches {
+  display: grid;
+  grid-template-rows: repeat(2, 16px);
+  grid-auto-flow: column;
+  grid-auto-columns: 16px;
+}
+.w95 .yd-paint-swatch {
+  width: 16px;
+  height: 16px;
+  box-shadow:
+    inset 1px 1px var(--w95-shadow),
+    inset -1px -1px var(--w95-hi),
+    inset 2px 2px var(--w95-dark),
+    inset -2px -2px var(--w95-light);
+}
+.w95 .yd-paint-swatch:focus-visible {
+  outline: 1px dotted var(--w95-dark);
+  outline-offset: -1px;
+  z-index: 1;
+}
+.w95 .yd-paint-status {
+  flex: none;
+  display: flex;
+  gap: 2px;
+  padding-top: 2px;
+}
+.w95 .yd-paint-status > span {
+  height: 18px;
+  padding: 2px 3px;
+  box-shadow: var(--w95-thin-in);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.w95 .yd-paint-help {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.w95 .yd-paint-pos,
+.w95 .yd-paint-size {
+  flex: 0 0 76px;
+}
+
+/* -------------------------------- Tooltips -------------------------------- */
+
+.w95 .yd-tip {
+  padding: 1px 3px 2px;
+  background: var(--w95-tip);
+  color: var(--w95-dark);
+  border: 1px solid var(--w95-dark);
+  white-space: nowrap;
+  pointer-events: none;
+}

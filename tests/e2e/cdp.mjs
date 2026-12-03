@@ -225,8 +225,8 @@ export class Page {
       if (delay) await sleep(delay)
     }
   }
-  async shot(path, { full = false } = {}) {
-    const r = await this.cdp("Page.captureScreenshot", { format: "png", captureBeyondViewport: full })
+  async shot(path, { full = false, clip } = {}) {
+    const r = await this.cdp("Page.captureScreenshot", { format: "png", captureBeyondViewport: full, ...(clip ? { clip: { scale: 1, ...clip } } : {}) })
     writeFileSync(path, Buffer.from(r.data, "base64"))
     return path
   }

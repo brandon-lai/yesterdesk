@@ -585,6 +585,7 @@ export default function Paint() {
           label: "Width and height",
           maxLength: 16,
         },
+        buttons: ["OK", "Cancel"],
         parent: id,
       })
       if (r == null) return
@@ -1294,7 +1295,6 @@ export default function Paint() {
                     aria-checked={t === tool}
                     aria-label={toolName(t)}
                     tabIndex={t === tool ? 0 : -1}
-                    data-autofocus={t === tool || undefined}
                     className="yd-paint-tool"
                     onClick={() => chooseTool(t)}
                     onKeyDown={(e) => rove(e, i, tools.length, { h: 1, v: 2 }, (j) => chooseTool(tools[j]))}
@@ -1303,7 +1303,7 @@ export default function Paint() {
                     onFocus={() => setHelp(TOOL_INFO[t].help)}
                     onBlur={() => setHelp(null)}
                   >
-                    {eng.icon(`paint-${t}`) ? <Icon id={`paint-${t}`} size="sm" /> : <span aria-hidden="true">{toolName(t).slice(0, 1)}</span>}
+                    {eng.icon(`paint-${t}`) ? <Icon id={`paint-${t}`} /> : <span aria-hidden="true">{toolName(t).slice(0, 1)}</span>}
                   </button>
                 </Tip>
               ))}
@@ -1311,7 +1311,9 @@ export default function Paint() {
             {options}
           </div>
         )}
-        <div className="yd-paint-work yd-scroll" ref={workRef}>
+        {/* The picture takes the first focus, as it did in 1995: a tool's tooltip
+            shouldn't pop up the moment the window opens. */}
+        <div className="yd-paint-work yd-scroll" ref={workRef} tabIndex={0} role="group" aria-label="Picture" data-autofocus="">
           {dims && (
             <div className="yd-paint-page" style={{ width: dims.w, height: dims.h }}>
               <div

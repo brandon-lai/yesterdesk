@@ -33,8 +33,17 @@ export interface DeskItem {
  */
 export function useWallpaperCss(eng: Engine, ref: { id: string; path?: string; mode?: string }, view?: { w: number; h: number }): string {
   const [css, setCss] = useState("")
+  // A picture saved over the wallpaper's file shows at once.
+  const [rev, setRev] = useState(0)
   const vw = view?.w
   const vh = view?.h
+  useEffect(() => {
+    if (ref.id !== "file" || !ref.path) return
+    const dir = ref.path.slice(0, ref.path.lastIndexOf("/")) || "/"
+    return eng.vol.onChange((dirs) => {
+      if (dirs.includes(dir)) setRev((r) => r + 1)
+    })
+  }, [eng, ref.id, ref.path])
   useEffect(() => {
     let live = true
     let url: string | null = null
@@ -65,7 +74,7 @@ export function useWallpaperCss(eng: Engine, ref: { id: string; path?: string; m
       live = false
       if (url) URL.revokeObjectURL(url)
     }
-  }, [eng, ref.id, ref.path, ref.mode, vw, vh])
+  }, [eng, ref.id, ref.path, ref.mode, vw, vh, rev])
   return css
 }
 

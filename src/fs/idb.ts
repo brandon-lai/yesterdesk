@@ -58,6 +58,19 @@ function done(t: IDBTransaction): Promise<void> {
   })
 }
 
+/**
+ * Commit now rather than after the requests' callbacks come back. A write
+ * made while the page is hiding gets no later task, and a transaction that
+ * waits for one is aborted with the page.
+ */
+function commit(t: IDBTransaction): void {
+  try {
+    t.commit?.()
+  } catch {
+    // Already finishing (or an old browser without commit): auto-commit does it.
+  }
+}
+
 function req<T>(r: IDBRequest<T>): Promise<T> {
   return new Promise((resolve, reject) => {
     r.onsuccess = () => resolve(r.result)
@@ -74,6 +87,7 @@ export async function put(store: StoreName, value: unknown, key?: IDBValidKey): 
   const db = await openDb()
   const t = db.transaction(store, "readwrite")
   t.objectStore(store).put(value, key)
+  commit(t)
   await done(t)
 }
 
@@ -81,6 +95,7 @@ export async function del(store: StoreName, key: IDBValidKey): Promise<void> {
   const db = await openDb()
   const t = db.transaction(store, "readwrite")
   t.objectStore(store).delete(key)
+  commit(t)
   await done(t)
 }
 
@@ -103,5 +118,6 @@ export async function atomic(stores: StoreName[], fn: (t: IDBTransaction) => voi
   const db = await openDb()
   const t = db.transaction(stores, "readwrite")
   fn(t)
+  commit(t)
   await done(t)
 }

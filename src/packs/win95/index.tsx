@@ -84,6 +84,9 @@ const ARROW = rows(`
 #...`)
 const CHECKER = ["#.", ".#"]
 
+/** Paint's cursors are its tool pictures, with the hotspot where each one works. */
+const TOOL_CURSORS: Record<string, [number, number]> = { pencil: [2, 13], fill: [12, 12], picker: [1, 12], spray: [3, 3] }
+
 const glyphCss = `.w95{
 --w95-dither:${tileUrl(CHECKER, "#ffffff", "#c0c0c0")};
 --w95-dither-navy:${tileUrl(CHECKER, "#000080")};
@@ -100,6 +103,7 @@ const glyphCss = `.w95{
 --w95-plus:${treeBox(false)};
 --w95-minus:${treeBox(true)};
 ${(["up", "down", "left", "right"] as const).map((d) => `--w95-sb-${d}:${arrowGlyph(d, false)};--w95-sb-${d}-on:${arrowGlyph(d, true)};`).join("\n")}
+${Object.entries(TOOL_CURSORS).map(([t, [x, y]]) => `--w95-cur-${t}:${svgUrl(icons[`paint-${t}`].svg)} ${x} ${y}, crosshair;`).join("\n")}
 }`
 if (typeof document !== "undefined" && !document.getElementById("w95-glyphs")) {
   const style = document.createElement("style")
@@ -182,9 +186,13 @@ const pack: ThemePack = {
       options: {
         newSize: { w: 320, h: 200 },
         palette: VGA16,
-        tools: ["select", "eraser", "fill", "pencil", "brush", "spray", "text", "line", "rect", "frect", "ellipse", "fellipse"],
-        toolbox: "left",
-        depth: "vga16",
+        tools: ["select", "eraser", "fill", "picker", "pencil", "brush", "spray", "text", "line", "rect", "ellipse", "rrect"],
+        fillStyles: true,
+        undo: 3,
+        setAsWallpaper: true,
+        titleFormat: "{doc} - Paint",
+        toolNames: { select: "Select", eraser: "Eraser/Color Eraser", fill: "Fill With Color", picker: "Pick Color", pencil: "Pencil", brush: "Brush", spray: "Airbrush", text: "Text", line: "Line", rect: "Rectangle", ellipse: "Ellipse", rrect: "Rounded Rectangle" },
+        savePrompt: { message: "Save changes to {doc}?", buttons: ["Yes", "No", "Cancel"], icon: "warning" },
       } satisfies PaintOptions,
     },
     minesweeper: {
