@@ -38,7 +38,15 @@ const state = () =>
     vt: document.documentElement.dataset.vt ?? null,
     zooming: document.documentElement.classList.contains("yd-zooming"),
   }))()`)
-const screenOf = (era) => p.el(`[data-exhibit="${era}"] [data-ex-screen]`)
+// The track scrolls sideways, so at narrow widths an exhibit can sit off
+// screen; bring it in the way a visitor would before pointing at it.
+const screenOf = async (era) => {
+  const r = await p.el(`[data-exhibit="${era}"] [data-ex-screen]`)
+  if (r && r.x >= 0 && r.x + r.w <= W) return r
+  await p.eval(`document.querySelector('[data-exhibit="${era}"]').scrollIntoView({ inline: "nearest", block: "nearest" })`)
+  await sleep(700)
+  return p.el(`[data-exhibit="${era}"] [data-ex-screen]`)
+}
 const zoomFrames = async (name, act, until) => {
   const stop = await p.record(`${OUT}/${name}`, { maxWidth: W, maxHeight: H })
   const t0 = Date.now()
