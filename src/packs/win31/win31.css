@@ -1,0 +1,1691 @@
+/* Windows 3.1 era chrome, in the "Windows Default" colours at 16 colours:
+   a silver desktop, navy active captions over white inactive ones, flat
+   black-ruled menus and fields, and the thick sizing border with its corner
+   notches. Every glyph is drawn in code (index.tsx injects them as --w31-*
+   images); no font or image from Windows ships here. */
+
+.w31 {
+  --w31-face: #c0c0c0;
+  --w31-light: #dfdfdf;
+  --w31-hi: #ffffff;
+  --w31-shadow: #808080;
+  --w31-dark: #000000;
+  --w31-navy: #000080;
+  --w31-desk: #c0c0c0;
+  --w31-work: #ffffff;
+  --w31-gray-text: #808080;
+  --w31-tip: #ffffe1;
+  /* Two-pixel bevels, white above and left, grey below and right, inside a black rule. */
+  --w31-raised: inset -1px -1px var(--w31-shadow), inset 1px 1px var(--w31-hi), inset -2px -2px var(--w31-shadow), inset 2px 2px var(--w31-hi);
+  --w31-button: inset -1px -1px var(--w31-shadow), inset 1px 1px var(--w31-hi), inset -2px -2px var(--w31-shadow), inset 2px 2px var(--w31-hi);
+  --w31-pressed: inset 1px 1px var(--w31-shadow);
+  --w31-field: inset 0 0 0 1px var(--w31-dark);
+  --w31-thin-in: inset 1px 1px var(--w31-shadow), inset -1px -1px var(--w31-hi);
+  --w31-thin-out: inset -1px -1px var(--w31-shadow), inset 1px 1px var(--w31-hi);
+  --yd-grip: 5px;
+
+  font-family: "Yesterdesk Pixel", ui-monospace, monospace;
+  font-weight: 700;
+  font-size: 11px;
+  line-height: 13px;
+  color: var(--w31-dark);
+  color-scheme: light;
+  caret-color: var(--w31-dark);
+  accent-color: var(--w31-navy);
+  scrollbar-color: auto;
+  scrollbar-width: auto;
+  -webkit-font-smoothing: none;
+}
+.w31 ::selection {
+  background: var(--w31-navy);
+  color: var(--w31-hi);
+}
+/* Resets carry no specificity, so any component rule below wins over them. */
+:where(.w31) :where(button, input, textarea, select) {
+  font: inherit;
+  color: inherit;
+  margin: 0;
+}
+:where(.w31) :where(button) {
+  border: 0;
+  background: none;
+  padding: 0;
+  cursor: default;
+}
+:where(.w31) :where(p) {
+  margin: 0;
+}
+
+/* ---------------------------- Scrollbars ---------------------------- */
+/* A flat silver trough ruled in black, square arrow boxes and a square thumb. */
+
+.w31 ::-webkit-scrollbar {
+  width: 17px;
+  height: 17px;
+}
+.w31 ::-webkit-scrollbar-corner {
+  background: var(--w31-face);
+}
+.w31 ::-webkit-scrollbar-track {
+  background: var(--w31-face);
+}
+.w31 ::-webkit-scrollbar-track:vertical {
+  box-shadow: inset 1px 0 var(--w31-dark);
+}
+.w31 ::-webkit-scrollbar-track:horizontal {
+  box-shadow: inset 0 1px var(--w31-dark);
+}
+.w31 ::-webkit-scrollbar-thumb {
+  background: var(--w31-face);
+  box-shadow:
+    inset 0 0 0 1px var(--w31-dark),
+    inset 2px 2px var(--w31-hi),
+    inset -2px -2px var(--w31-shadow);
+}
+.w31 ::-webkit-scrollbar-button:start:decrement,
+.w31 ::-webkit-scrollbar-button:end:increment {
+  display: block;
+  width: 17px;
+  height: 17px;
+  background-color: var(--w31-face);
+}
+.w31 ::-webkit-scrollbar-button:start:increment,
+.w31 ::-webkit-scrollbar-button:end:decrement {
+  display: none;
+}
+.w31 ::-webkit-scrollbar-button:vertical:start:decrement {
+  background-image: var(--w31-sb-up);
+}
+.w31 ::-webkit-scrollbar-button:vertical:end:increment {
+  background-image: var(--w31-sb-down);
+}
+.w31 ::-webkit-scrollbar-button:horizontal:start:decrement {
+  background-image: var(--w31-sb-left);
+}
+.w31 ::-webkit-scrollbar-button:horizontal:end:increment {
+  background-image: var(--w31-sb-right);
+}
+.w31 ::-webkit-scrollbar-button:vertical:start:decrement:active {
+  background-image: var(--w31-sb-up-on);
+}
+.w31 ::-webkit-scrollbar-button:vertical:end:increment:active {
+  background-image: var(--w31-sb-down-on);
+}
+.w31 ::-webkit-scrollbar-button:horizontal:start:decrement:active {
+  background-image: var(--w31-sb-left-on);
+}
+.w31 ::-webkit-scrollbar-button:horizontal:end:increment:active {
+  background-image: var(--w31-sb-right-on);
+}
+
+/* ----------------------------- Desktop ----------------------------- */
+
+.w31 .yd-desktop {
+  background-color: var(--w31-desk);
+}
+.w31 .yd-icon-img,
+.w31 .yd-fitem-img {
+  position: relative;
+}
+/* Program Manager and File Manager select a name, not its picture. */
+.w31 .yd-rename {
+  margin-top: 3px;
+  width: 73px;
+  min-height: 15px;
+  padding: 0 1px;
+  border: 1px solid var(--w31-dark);
+  background: var(--w31-hi);
+  color: var(--w31-dark);
+  outline: none;
+}
+
+/* Outline dragging and the selection rectangle invert what's under them, as the era's XOR outlines did. */
+.w31 .yd-outline {
+  padding: 4px;
+  box-sizing: border-box;
+  background: var(--w31-dither-white) 0 0 / 2px 2px;
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  mix-blend-mode: difference;
+}
+.w31 .yd-marquee {
+  box-sizing: border-box;
+  border: 1px dotted var(--w31-hi);
+  mix-blend-mode: difference;
+}
+.w31 .yd-ghost {
+  opacity: 0.55;
+}
+.w31 .yd-fly {
+  background: var(--w31-navy);
+  color: var(--w31-hi);
+  padding: 2px 4px;
+  box-shadow: 0 0 0 1px var(--w31-face);
+}
+
+/* ----------------------------- Windows ----------------------------- */
+/* A black rule, three pixels of border, a black rule; the border is notched a
+   caption's height from each corner, where dragging resizes both ways. */
+
+.w31-frame {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 5px;
+  background: var(--w31-face);
+  box-shadow:
+    inset 0 0 0 1px var(--w31-dark),
+    inset 0 0 0 4px var(--w31-face),
+    inset 0 0 0 5px var(--w31-dark);
+}
+.w31-frame[data-sizable]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(var(--w31-dark) 0 0) 23px 0 / 1px 5px no-repeat,
+    linear-gradient(var(--w31-dark) 0 0) calc(100% - 23px) 0 / 1px 5px no-repeat,
+    linear-gradient(var(--w31-dark) 0 0) 23px 100% / 1px 5px no-repeat,
+    linear-gradient(var(--w31-dark) 0 0) calc(100% - 23px) 100% / 1px 5px no-repeat,
+    linear-gradient(var(--w31-dark) 0 0) 0 23px / 5px 1px no-repeat,
+    linear-gradient(var(--w31-dark) 0 0) 0 calc(100% - 23px) / 5px 1px no-repeat,
+    linear-gradient(var(--w31-dark) 0 0) 100% 23px / 5px 1px no-repeat,
+    linear-gradient(var(--w31-dark) 0 0) 100% calc(100% - 23px) / 5px 1px no-repeat;
+}
+/* Fixed-size windows have a single black rule. */
+.w31-frame:not([data-sizable]) {
+  padding: 1px;
+  box-shadow: inset 0 0 0 1px var(--w31-dark);
+}
+/* Dialogs wear a thick frame in the caption's colour. */
+.w31 .yd-win[data-dialog] .w31-frame {
+  padding: 5px;
+  background: var(--w31-hi);
+  box-shadow:
+    inset 0 0 0 1px var(--w31-dark),
+    inset 0 0 0 4px var(--w31-hi),
+    inset 0 0 0 5px var(--w31-dark);
+}
+.w31 .yd-win[data-dialog][data-active] .w31-frame {
+  box-shadow:
+    inset 0 0 0 1px var(--w31-dark),
+    inset 0 0 0 4px var(--w31-navy),
+    inset 0 0 0 5px var(--w31-dark);
+}
+/* Maximized windows put their borders past the screen's edges, as the era did. */
+.w31 .yd-win[data-maximized] .w31-frame {
+  inset: -5px;
+}
+.w31 .yd-win[data-shaded] .w31-frame {
+  position: relative;
+}
+.w31-title {
+  flex: none;
+  height: 19px;
+  display: flex;
+  align-items: stretch;
+  border-bottom: 1px solid var(--w31-dark);
+  background: var(--w31-hi);
+  color: var(--w31-dark);
+  white-space: nowrap;
+}
+.w31-frame[data-active] > .w31-title {
+  background: var(--w31-navy);
+  color: var(--w31-hi);
+}
+.w31-sys {
+  flex: none;
+  width: 19px;
+  height: 18px;
+  display: block;
+  background: var(--w31-face) var(--w31-sysbox) center no-repeat;
+  border-right: 1px solid var(--w31-dark);
+}
+.w31 .yd-win[data-dialog] .w31-sys {
+  background-image: var(--w31-sysbox-doc);
+}
+.w31-sys[data-popup-open],
+.w31-sys:active {
+  background-color: var(--w31-shadow);
+}
+.w31-title-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-align: center;
+  padding: 3px 4px 0;
+}
+.w31-caps {
+  flex: none;
+  display: flex;
+}
+.w31-cap {
+  width: 19px;
+  height: 18px;
+  display: grid;
+  place-items: center;
+  background: var(--w31-face);
+  border-left: 1px solid var(--w31-dark);
+  box-shadow: var(--w31-button);
+}
+.w31-cap img {
+  display: block;
+}
+.w31-cap:active:not(:disabled) {
+  box-shadow: var(--w31-pressed);
+}
+.w31-cap:active:not(:disabled) img {
+  translate: 1px 1px;
+}
+.w31-client {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--w31-hi);
+}
+.w31 .yd-win[data-shaded] .w31-client {
+  display: none;
+}
+
+/* ------------------------------ Menus ------------------------------ */
+/* White bars and boxes ruled in black; the chosen item turns navy. */
+
+.w31 .yd-win .ydm-bar {
+  flex: none;
+  height: 19px;
+  border-bottom: 1px solid var(--w31-dark);
+  background: var(--w31-hi);
+  padding-left: 1px;
+}
+.w31 .ydm-trigger {
+  padding: 3px 7px 0;
+  height: 18px;
+}
+.w31 .ydm-trigger:is([data-popup-open], :focus-visible) {
+  background: var(--w31-navy);
+  color: var(--w31-hi);
+}
+.w31 .ydm-mn {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 1px;
+  text-decoration-skip-ink: none;
+}
+.w31 .ydm-popup {
+  min-width: 110px;
+  padding: 1px;
+  background: var(--w31-hi);
+  box-shadow: inset 0 0 0 1px var(--w31-dark);
+  color: var(--w31-dark);
+}
+.w31 .ydm-item {
+  position: relative;
+  height: 17px;
+  padding-right: 18px;
+}
+.w31 .ydm-item[data-highlighted] {
+  background: var(--w31-navy);
+  color: var(--w31-hi);
+}
+.w31 .ydm-item[data-disabled] {
+  color: var(--w31-gray-text);
+}
+.w31 .ydm-check {
+  flex: none;
+  align-self: stretch;
+  width: 16px;
+  background: center no-repeat;
+}
+.w31 .ydm-item[data-checked] .ydm-check {
+  background-image: var(--w31-check);
+}
+.w31 .ydm-item[data-checked][data-radio] .ydm-check {
+  background-image: var(--w31-bullet);
+}
+.w31 .ydm-item[data-checked][data-highlighted] .ydm-check {
+  background-image: var(--w31-check-w);
+}
+.w31 .ydm-item[data-checked][data-radio][data-highlighted] .ydm-check {
+  background-image: var(--w31-bullet-w);
+}
+.w31 .ydm-sc {
+  padding-left: 22px;
+}
+.w31 .ydm-arrow {
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  width: 4px;
+  height: 7px;
+  margin-top: -4px;
+  background: var(--w31-arrow) center no-repeat;
+}
+.w31 .ydm-item[data-highlighted] .ydm-arrow {
+  background-image: var(--w31-arrow-w);
+}
+.w31 .ydm-sep {
+  height: 0;
+  margin: 3px 0 4px;
+  border-top: 1px solid var(--w31-dark);
+}
+.w31 .ydm-item:has(> .ydm-icon) {
+  height: 20px;
+  padding-left: 2px;
+}
+.w31 .ydm-item:has(> .ydm-icon) .ydm-check {
+  display: none;
+}
+.w31 .ydm-item > .ydm-icon {
+  margin-right: 6px;
+}
+
+/* ----------------------- Minimized windows ----------------------- */
+/* With no taskbar, a minimized window waits as an icon at the bottom of the
+   desktop, its name underneath. */
+
+/* The shelf spans the screen so the Task List can open in its middle; only
+   the icons along the bottom take the pointer. */
+.w31-icons {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  display: flex;
+  flex-wrap: wrap-reverse;
+  align-content: flex-start;
+  padding: 0 0 4px 4px;
+  pointer-events: none;
+}
+.w31-mini {
+  pointer-events: auto;
+  width: 76px;
+  height: 62px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 4px;
+  text-align: center;
+  outline: none;
+}
+.w31-mini img {
+  display: block;
+  flex: none;
+}
+.w31-mini span {
+  margin-top: 3px;
+  padding: 0 2px;
+  max-width: 76px;
+  font-family: "Yesterdesk Pixel", ui-monospace, monospace;
+  font-weight: 400;
+  line-height: 12px;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.w31-mini:is(:focus-visible, [data-selected]) span {
+  background: var(--w31-navy);
+  color: var(--w31-hi);
+}
+
+/* ------------------------- Shared controls ------------------------- */
+/* Push buttons: a black rule with its corners nipped off, round a two-pixel bevel. */
+
+.w31 .yd-btn {
+  min-width: 70px;
+  height: 24px;
+  padding: 0 10px;
+  border: 1px solid var(--w31-dark);
+  border-radius: 2px;
+  background: var(--w31-face);
+  box-shadow: var(--w31-button);
+}
+.w31 .yd-btn[data-default] {
+  border-width: 2px;
+}
+.w31 .yd-btn:active:not(:disabled) {
+  box-shadow: var(--w31-pressed);
+}
+.w31 .yd-btn:active:not(:disabled) .yd-btn-label {
+  display: inline-block;
+  translate: 1px 1px;
+}
+.w31 .yd-btn:focus {
+  outline: none;
+}
+.w31 .yd-btn:focus .yd-btn-label {
+  outline: 1px dotted var(--w31-dark);
+  outline-offset: 1px;
+}
+.w31 .yd-btn:disabled {
+  color: var(--w31-gray-text);
+}
+.w31 .yd-input {
+  min-width: 0;
+  height: 21px;
+  padding: 3px 4px;
+  border: 0;
+  background: var(--w31-hi);
+  box-shadow: var(--w31-field);
+  outline: none;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.w31 .yd-sunken {
+  background: var(--w31-hi);
+  box-shadow: var(--w31-field);
+}
+.w31 .yd-radios {
+  display: grid;
+  gap: 6px;
+  margin-top: 10px;
+}
+.w31 .yd-radio {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: max-content;
+}
+.w31 .yd-radio input {
+  appearance: none;
+  -webkit-appearance: none;
+  flex: none;
+  width: 12px;
+  height: 12px;
+  background: var(--w31-radio) center no-repeat;
+  outline: none;
+}
+.w31 .yd-radio input:checked {
+  background-image: var(--w31-radio-on);
+}
+.w31 .yd-radio:has(input:focus) .yd-radio-label {
+  outline: 1px dotted var(--w31-dark);
+  outline-offset: 1px;
+}
+
+/* ----------------------------- Dialogs ----------------------------- */
+
+.w31 .yd-dialog {
+  background: var(--w31-hi);
+}
+.w31 .yd-dlg {
+  display: flex;
+  flex-direction: column;
+  width: max-content;
+  min-width: 200px;
+  max-width: 420px;
+  padding: 14px 14px 12px;
+  gap: 16px;
+}
+.w31 .yd-alert-body {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 0 4px 0 0;
+}
+.w31 .yd-alert-icon {
+  flex: none;
+  display: block;
+}
+.w31 .yd-alert-text {
+  padding-top: 9px;
+  overflow-wrap: anywhere;
+}
+.w31 .yd-alert-text p + p {
+  margin-top: 8px;
+}
+.w31 .yd-btnrow {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+}
+.w31 .yd-shutdown .yd-dlg {
+  min-width: 300px;
+}
+.w31 .yd-shutdown .yd-alert-text {
+  padding-top: 4px;
+}
+
+/* Open and Save As. */
+.w31 .yd-filedlg {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-rows: auto 1fr auto auto;
+  gap: 6px 10px;
+  padding: 8px 9px 10px;
+}
+.w31 .yd-fd-look {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.w31 .yd-fd-label {
+  flex: none;
+  width: 74px;
+}
+.w31 .yd-fd-folder {
+  position: relative;
+  flex: 0 1 196px;
+  min-width: 0;
+  height: 21px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 20px 0 4px;
+  background: var(--w31-hi);
+  box-shadow: var(--w31-field);
+  text-align: left;
+}
+.w31 .yd-fd-folder span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.w31 .yd-fd-folder::after {
+  content: "";
+  position: absolute;
+  right: 2px;
+  top: 2px;
+  width: 16px;
+  height: 17px;
+  background: var(--w31-sb-down) center no-repeat, var(--w31-face);
+}
+.w31 .yd-fd-folder[data-popup-open]::after {
+  background-image: var(--w31-sb-down-on);
+}
+.w31 .yd-fd-folder:focus-visible span {
+  background: var(--w31-navy);
+  color: var(--w31-hi);
+  outline: 1px dotted #ffff80;
+}
+.w31 .yd-fd-up.yd-btn {
+  min-width: 0;
+  width: 24px;
+  height: 22px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+}
+.w31 .yd-fd-up img {
+  display: block;
+}
+.w31 .yd-fd-up:disabled img {
+  opacity: 0.5;
+}
+.w31 .yd-fd-list {
+  grid-column: 1 / -1;
+  min-height: 0;
+  padding: 3px;
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-rows: repeat(auto-fill, 18px);
+  grid-auto-columns: max-content;
+  gap: 0 12px;
+  align-content: start;
+  overflow-y: hidden;
+  outline: none;
+}
+.w31 .yd-fd-item {
+  height: 18px;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  padding-left: 2px;
+  max-width: 180px;
+}
+.w31 .yd-fd-item img {
+  display: block;
+  flex: none;
+}
+.w31 .yd-fd-name {
+  padding: 0 2px 1px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.w31 .yd-fd-item[data-selected] .yd-fd-name {
+  background: var(--w31-navy);
+  color: var(--w31-hi);
+}
+.w31 .yd-fd-list:focus-visible .yd-fd-item[data-selected] .yd-fd-name {
+  outline: 1px dotted #ffff80;
+  outline-offset: -1px;
+}
+.w31 .yd-fd-namerow,
+.w31 .yd-fd-typerow {
+  grid-column: 1;
+  display: grid;
+  grid-template-columns: 80px 1fr;
+  align-items: center;
+}
+.w31 .yd-fd-buttons {
+  grid-column: 2;
+  grid-row: 3 / span 2;
+  flex-direction: column;
+  justify-content: flex-start;
+}
+.w31 .yd-fd-type {
+  display: block;
+  color: var(--w31-dark);
+}
+
+/* ------------------------------ Notepad ------------------------------ */
+
+.w31 .yd-text {
+  flex: 1 1 auto;
+}
+.w31 .yd-text-area {
+  flex: 1 1 auto;
+  width: 100%;
+  min-height: 0;
+  margin: 0;
+  padding: 2px 3px;
+  border: 0;
+  outline: none;
+  background: var(--w31-hi);
+  box-shadow: var(--w31-field);
+  border-left: 2px solid transparent;
+  font-family: "Yesterdesk Pixel", ui-monospace, monospace;
+  font-weight: 700;
+  font-size: 11px;
+  line-height: 13px;
+  white-space: pre;
+  tab-size: 8;
+}
+.w31 .yd-text[data-wrap] .yd-text-area {
+  white-space: pre-wrap;
+}
+
+/* --------------------------- Folders --------------------------- */
+
+.w31 .yd-files {
+  flex: 1 1 auto;
+  gap: 0;
+}
+.w31 .yd-files-pane {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--w31-hi);
+  box-shadow: var(--w31-field);
+  padding: 2px;
+}
+.w31 .yd-files-items {
+  flex: 1 1 auto;
+  min-height: 0;
+  outline: none;
+  align-content: start;
+}
+.w31 .yd-files-items[data-view="icons"] {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, 75px);
+  grid-auto-rows: 70px;
+  padding: 4px 2px;
+}
+.w31 .yd-files-items[data-view="list"] {
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-rows: repeat(auto-fill, 18px);
+  grid-auto-columns: max-content;
+  gap: 0 16px;
+  padding: 2px;
+  overflow-y: hidden;
+}
+.w31 .yd-files-items[data-view="details"] {
+  display: flex;
+  flex-direction: column;
+}
+.w31 .yd-fitem {
+  position: relative;
+  outline: none;
+}
+.w31 .yd-files-items[data-view="icons"] .yd-fitem {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 2px;
+}
+.w31 .yd-fitem-img {
+  position: relative;
+  display: block;
+  flex: none;
+}
+.w31 .yd-fitem-img img {
+  display: block;
+}
+.w31 .yd-fitem-label {
+  padding: 0 2px 1px;
+  overflow-wrap: anywhere;
+}
+.w31 .yd-files-items[data-view="icons"] .yd-fitem-label {
+  margin-top: 3px;
+  max-width: 73px;
+  text-align: center;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+.w31 .yd-files-items[data-view="icons"] .yd-fitem[data-selected] .yd-fitem-label {
+  -webkit-line-clamp: unset;
+}
+.w31 .yd-files-items:is([data-view="list"], [data-view="details"]) .yd-fitem {
+  height: 18px;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  padding-left: 2px;
+}
+.w31 .yd-files-items:is([data-view="list"], [data-view="details"]) .yd-fitem-label {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.w31 .yd-fitem[data-selected] .yd-fitem-label,
+.w31 .yd-fitem[data-drop-hover] .yd-fitem-label {
+  background: var(--w31-navy);
+  color: var(--w31-hi);
+}
+.w31 .yd-fitem:focus .yd-fitem-label {
+  outline: 1px dotted var(--w31-dark);
+  outline-offset: -1px;
+}
+.w31 .yd-fitem[data-selected]:focus .yd-fitem-label {
+  outline-color: #ffff80;
+}
+.w31 .yd-files-head {
+  display: flex;
+  flex: none;
+  height: 18px;
+}
+.w31 .yd-files-col {
+  height: 18px;
+  padding: 0 6px;
+  text-align: left;
+  background: var(--w31-face);
+  box-shadow: var(--w31-button);
+  white-space: nowrap;
+  overflow: hidden;
+}
+.w31 .yd-files-col:active {
+  box-shadow: var(--w31-thin-in);
+}
+.w31 :is(.yd-files-col, .yd-fitem > span).yd-fcol-name,
+.w31 .yd-files-col.yd-fcol-name {
+  flex: 0 0 160px;
+}
+.w31 :is(.yd-files-col, .yd-fitem > span).yd-fcol-size {
+  flex: 0 0 64px;
+  text-align: right;
+}
+.w31 :is(.yd-files-col, .yd-fitem > span).yd-fcol-type {
+  flex: 0 0 104px;
+}
+.w31 :is(.yd-files-col, .yd-fitem > span).yd-fcol-date {
+  flex: 0 0 112px;
+}
+.w31 .yd-files-items[data-view="details"] .yd-fitem > :is(.yd-fitem-label) {
+  flex: 0 1 141px;
+  min-width: 0;
+  margin-right: auto;
+}
+.w31 .yd-files-items[data-view="details"] .yd-fitem {
+  gap: 0;
+}
+.w31 .yd-files-items[data-view="details"] .yd-fitem-img {
+  margin-right: 3px;
+}
+.w31 .yd-files-items[data-view="details"] .yd-fitem > span:not(.yd-fitem-img, .yd-fitem-label) {
+  padding: 0 6px;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.w31 .yd-statusbar {
+  flex: none;
+  display: flex;
+  gap: 2px;
+  padding-top: 2px;
+}
+.w31 .yd-status-cell {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 18px;
+  padding: 2px 3px;
+  box-shadow: var(--w31-thin-in);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.w31 .yd-status-cell + .yd-status-cell {
+  flex: 0 0 38%;
+}
+
+/* Explorer: All Folders beside the folder's contents. */
+.w31 .yd-explorer {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.w31 .yd-explorer-head {
+  flex: none;
+  display: grid;
+  grid-template-columns: 38% 1fr;
+  gap: 3px;
+  margin-bottom: 2px;
+}
+.w31 .yd-explorer-head > span {
+  height: 18px;
+  padding: 2px 4px;
+  box-shadow: var(--w31-thin-in);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.w31 .yd-explorer-panes {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 38% 1fr;
+  gap: 3px;
+}
+.w31 .yd-explorer-panes > .yd-files-items {
+  background: var(--w31-hi);
+  box-shadow: var(--w31-field);
+  padding: 4px;
+}
+.w31 .yd-tree {
+  min-height: 0;
+  padding: 3px 2px;
+  outline: none;
+}
+.w31 .yd-tree-item {
+  outline: none;
+}
+.w31 .yd-tree-row {
+  height: 18px;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  padding-left: calc(var(--level, 0) * 18px + 2px);
+  white-space: nowrap;
+}
+.w31 .yd-tree-row img {
+  display: block;
+  flex: none;
+}
+.w31 .yd-tree-box {
+  flex: none;
+  width: 9px;
+  height: 9px;
+}
+.w31 .yd-tree-box[data-state="closed"] {
+  background: var(--w31-plus);
+}
+.w31 .yd-tree-box[data-state="open"] {
+  background: var(--w31-minus);
+}
+.w31 .yd-tree-label {
+  padding: 0 2px 1px;
+}
+.w31 .yd-tree-row[data-current] .yd-tree-label {
+  background: var(--w31-navy);
+  color: var(--w31-hi);
+}
+.w31 .yd-tree-item:focus > .yd-tree-row .yd-tree-label {
+  outline: 1px dotted #ffff80;
+  outline-offset: -1px;
+}
+
+/* ------------------------- Boot and shutdown ------------------------- */
+/* The era started from a DOS prompt and fell back to it: grey text on black.
+   The splash between is our own mark and wordmark, laid out the way the
+   era's was: centred on white, with a line of small print. */
+
+.w31-boot,
+.w31-shutdown {
+  position: absolute;
+  inset: 0;
+  background: #000;
+  cursor: default;
+}
+.w31-dos {
+  position: absolute;
+  left: 8px;
+  top: 8px;
+  margin: 0;
+  font-family: "Yesterdesk Pixel Mono", ui-monospace, monospace;
+  font-size: 16px;
+  line-height: 18px;
+  color: #aaaaaa;
+  white-space: pre;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .w31-dos-caret {
+    animation: w31-blink 0.53s steps(1) infinite;
+  }
+}
+@keyframes w31-blink {
+  50% {
+    opacity: 0;
+  }
+}
+.w31-splash {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: var(--w31-hi);
+  color: var(--w31-dark);
+}
+.w31-splash-mark {
+  display: block;
+  width: 92px;
+  height: 76px;
+  margin-bottom: 18px;
+}
+.w31-splash-word {
+  font-family: "Libre Franklin Variable", sans-serif;
+  font-size: 44px;
+  line-height: 1;
+  font-weight: 800;
+  letter-spacing: -1px;
+  -webkit-font-smoothing: antialiased;
+}
+.w31-splash-version {
+  margin-top: 6px;
+  font-family: "Libre Franklin Variable", sans-serif;
+  font-size: 20px;
+  font-weight: 600;
+  -webkit-font-smoothing: antialiased;
+}
+.w31-splash-small {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 28px;
+  text-align: center;
+  font-family: "Yesterdesk Pixel", ui-monospace, monospace;
+  color: var(--w31-dark);
+}
+
+/* ------------------------- Program Manager ------------------------- */
+/* Group windows inside Program Manager's white workspace: the same frame,
+   caption and arrows as a window, with the document's shorter control bar. */
+
+.w31 .yd-programs {
+  background: var(--w31-work);
+}
+.w31 .yd-pgroup {
+  --yd-grip: 4px;
+  padding: 4px;
+  background: var(--w31-face);
+  box-shadow:
+    inset 0 0 0 1px var(--w31-dark),
+    inset 0 0 0 3px var(--w31-face),
+    inset 0 0 0 4px var(--w31-dark);
+}
+.w31 .yd-pgroup[data-max] {
+  padding: 0;
+  box-shadow: none;
+}
+.w31 .yd-pgroup-title {
+  height: 19px;
+  border-bottom: 1px solid var(--w31-dark);
+  background: var(--w31-hi);
+  color: var(--w31-dark);
+}
+.w31 .yd-pgroup[data-lit] .yd-pgroup-title {
+  background: var(--w31-navy);
+  color: var(--w31-hi);
+}
+.w31 .yd-pgroup-sys {
+  flex: none;
+  width: 19px;
+  background: var(--w31-face) var(--w31-sysbox-doc) center no-repeat;
+  border-right: 1px solid var(--w31-dark);
+}
+.w31 .yd-pgroup-sys[data-popup-open],
+.w31 .yd-pgroup-sys:active {
+  background-color: var(--w31-shadow);
+}
+.w31 .yd-pgroup-text {
+  padding: 3px 4px 0;
+}
+.w31 .yd-pgroup-cap {
+  flex: none;
+  width: 19px;
+  border-left: 1px solid var(--w31-dark);
+  background: var(--w31-face) center no-repeat;
+  box-shadow: var(--w31-button);
+}
+.w31 .yd-pgroup-cap[data-cap="min"] {
+  background-image: var(--w31-cap-min);
+}
+.w31 .yd-pgroup-cap[data-cap="max"] {
+  background-image: var(--w31-cap-max);
+}
+.w31 .yd-pgroup-cap[data-cap="restore"] {
+  background-image: var(--w31-cap-restore);
+}
+.w31 .yd-pgroup-cap:active {
+  box-shadow: var(--w31-pressed);
+  background-position: calc(50% + 1px) calc(50% + 1px);
+}
+.w31 .yd-pgroup-items {
+  --pm-cell: 76px;
+  --pm-row: 62px;
+  padding: 2px 0;
+  background: var(--w31-hi);
+}
+.w31 .yd-picon,
+.w31 .yd-pgroup-icon {
+  padding-top: 5px;
+  gap: 3px;
+  font-family: "Yesterdesk Pixel", ui-monospace, monospace;
+  font-weight: 400;
+  line-height: 12px;
+  outline: none;
+}
+.w31 .yd-picon img,
+.w31 .yd-pgroup-icon img {
+  display: block;
+  flex: none;
+}
+.w31 .yd-picon-label,
+.w31 .yd-pgroup-icon span {
+  max-width: 74px;
+  padding: 0 2px;
+  overflow-wrap: anywhere;
+}
+.w31 .yd-pgroup[data-active] .yd-picon[data-selected] .yd-picon-label,
+.w31 .yd-pgroup-icon[data-selected] span {
+  background: var(--w31-navy);
+  color: var(--w31-hi);
+}
+.w31 .yd-pgroup-items:focus-visible .yd-picon[data-selected] .yd-picon-label,
+.w31 .yd-pgroup-icon:focus-visible span {
+  outline: 1px dotted #ffff80;
+  outline-offset: -1px;
+}
+.w31 .yd-pgroup-icons {
+  padding: 0 0 2px 2px;
+}
+.w31 .yd-pgroup-icon {
+  width: 76px;
+  height: 60px;
+}
+
+/* ------------------------- File Manager ------------------------- */
+/* A drive bar over the tree and the directory, names in the plain face. */
+
+.w31 .yd-drivebar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 25px;
+  padding: 0 6px;
+  margin-bottom: 2px;
+  border-bottom: 1px solid var(--w31-dark);
+  background: var(--w31-hi);
+}
+.w31 .yd-drive {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  height: 20px;
+  padding: 0 4px 0 2px;
+  outline: none;
+}
+.w31 .yd-drive img {
+  display: block;
+}
+.w31 .yd-drive[data-current] {
+  box-shadow: inset 0 0 0 1px var(--w31-dark);
+}
+.w31 .yd-drive:focus-visible span {
+  outline: 1px dotted var(--w31-dark);
+}
+.w31 .yd-drivebar-label {
+  margin-left: 18px;
+}
+.w31 .yd-files:has(.yd-drivebar) :is(.yd-files-items, .yd-tree, .yd-status-cell, .yd-drivebar-label) {
+  font-weight: 400;
+}
+
+/* The Task List opens from the middle of the screen. */
+.w31-tasklist {
+  position: absolute;
+  left: calc(50% - 110px);
+  top: 30%;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* ------------------------- Property sheets ------------------------- */
+
+.w31 .yd-tabs {
+  display: flex;
+  padding-left: 2px;
+  margin-bottom: -2px;
+  position: relative;
+  z-index: 1;
+}
+.w31 .yd-tab {
+  padding: 3px 8px 3px;
+  background: var(--w31-face);
+  box-shadow:
+    inset 1px 1px var(--w31-hi),
+    inset 2px 2px var(--w31-light),
+    inset -1px 0 var(--w31-dark),
+    inset -2px 0 var(--w31-shadow);
+  border-radius: 3px 3px 0 0;
+}
+.w31 .yd-tab[aria-selected="true"] {
+  margin: -2px -2px 0;
+  padding: 4px 10px 5px;
+}
+.w31 .yd-tabpanel {
+  padding: 4px 4px 0;
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+}
+/* Group boxes: one black line, broken by the caption. */
+.w31 .yd-group {
+  margin: 0;
+  padding: 6px 8px 6px;
+  border: 1px solid var(--w31-dark);
+  display: grid;
+  gap: 6px;
+}
+.w31 .yd-group legend {
+  padding: 0 2px;
+  margin-left: 4px;
+}
+.w31 .yd-group:disabled .yd-radio-label {
+  color: var(--w31-gray-text);
+}
+
+/* ------------------------------ Display ------------------------------ */
+
+.w31 .yd-display-dlg {
+  gap: 7px;
+  padding: 7px 6px 6px;
+}
+.w31 .yd-preview {
+  padding: 0;
+}
+.w31 .yd-preview-screen {
+  display: block;
+  box-shadow: 0 0 0 1px var(--w31-dark);
+  image-rendering: pixelated;
+}
+.w31 .yd-display-row {
+  display: flex;
+  gap: 10px;
+  align-items: stretch;
+  justify-self: stretch;
+}
+.w31 .yd-display-col {
+  display: grid;
+  gap: 3px;
+  flex: 1;
+}
+.w31 .yd-display-side {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  padding-top: 16px;
+}
+.w31 .yd-listbox {
+  height: 98px;
+  min-width: 150px;
+  padding: 2px;
+  overflow-y: auto;
+  outline: none;
+}
+.w31 .yd-listbox-item {
+  height: 14px;
+  padding: 0 2px;
+  white-space: nowrap;
+}
+.w31 .yd-listbox-item[data-selected] {
+  background: var(--w31-navy);
+  color: var(--w31-hi);
+}
+.w31 .yd-listbox:focus-visible .yd-listbox-item[data-selected] {
+  outline: 1px dotted #ffff80;
+  outline-offset: -1px;
+}
+.w31 .yd-display-buttons {
+  justify-content: flex-end;
+}
+.w31 .yd-alert-input {
+  display: block;
+  width: 100%;
+  margin-top: 8px;
+}
+
+/* ---------------------------- Minesweeper ---------------------------- */
+
+.w31 .yd-mines {
+  background: var(--w31-face);
+}
+.w31 .yd-mines-inner {
+  width: max-content;
+  display: grid;
+  gap: 6px;
+  padding: 6px 6px 6px 6px;
+  box-shadow: inset 3px 3px var(--w31-hi);
+}
+.w31 .yd-mines-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 6px 4px 5px;
+  box-shadow:
+    inset 2px 2px var(--w31-shadow),
+    inset -2px -2px var(--w31-hi);
+}
+.w31 .yd-mines canvas {
+  display: block;
+  image-rendering: pixelated;
+}
+.w31 .yd-led {
+  box-shadow:
+    -1px -1px 0 var(--w31-shadow),
+    1px 1px 0 var(--w31-hi);
+}
+.w31 .yd-mines-face {
+  width: 26px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+  background: var(--w31-face);
+  box-shadow:
+    0 0 0 1px var(--w31-shadow),
+    inset -2px -2px var(--w31-shadow),
+    inset 2px 2px var(--w31-hi);
+}
+.w31 .yd-mines-face[data-pressed] {
+  box-shadow:
+    0 0 0 1px var(--w31-shadow),
+    inset 1px 1px var(--w31-shadow);
+}
+.w31 .yd-mines-face[data-pressed] canvas {
+  translate: 1px 1px;
+}
+.w31 .yd-mines-face:focus-visible {
+  outline: 1px dotted var(--w31-dark);
+  outline-offset: -4px;
+}
+.w31 .yd-mines-board {
+  padding: 3px;
+  box-shadow:
+    inset 3px 3px var(--w31-shadow),
+    inset -3px -3px var(--w31-hi);
+}
+.w31 .yd-mines-board canvas {
+  outline: none;
+  touch-action: none;
+}
+
+/* ------------------------------ Paint ------------------------------ */
+
+.w31 .yd-paint {
+  background: var(--w31-face);
+  padding-top: 1px;
+}
+.w31 .yd-paint-main {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+}
+.w31 .yd-paint-toolbox {
+  flex: none;
+  width: 56px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 3px 0 2px;
+}
+.w31 .yd-paint-tools {
+  display: grid;
+  grid-template-columns: repeat(2, 25px);
+}
+.w31 .yd-paint-tool {
+  width: 25px;
+  height: 25px;
+  display: grid;
+  place-items: center;
+  background: var(--w31-face);
+  box-shadow: var(--w31-button);
+}
+.w31 .yd-paint-tool > span {
+  font-weight: bold;
+}
+.w31 .yd-paint-tool[aria-checked="true"] {
+  background: var(--w31-dither) 0 0 / 2px 2px;
+  box-shadow: var(--w31-pressed);
+}
+.w31 .yd-paint-tool[aria-checked="true"] > * {
+  translate: 1px 1px;
+}
+.w31 .yd-paint-tool:focus-visible {
+  outline: 1px dotted var(--w31-dark);
+  outline-offset: -5px;
+}
+/* The option box under the tools: what the chosen tool can vary. */
+.w31 .yd-paint-opts {
+  width: 41px;
+  min-height: 66px;
+  padding: 3px 2px;
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  gap: 1px;
+  box-shadow: var(--w31-thin-in);
+}
+.w31 .yd-paint-opts[data-cols="3"] {
+  grid-template-columns: repeat(3, 11px);
+  gap: 3px 1px;
+  justify-content: center;
+}
+.w31 .yd-paint-opt {
+  display: grid;
+  place-items: center;
+  min-width: 11px;
+  min-height: 11px;
+  padding: 1px;
+  color: var(--w31-dark);
+}
+.w31 .yd-paint-opts[data-cols="1"] .yd-paint-opt {
+  width: 100%;
+}
+.w31 .yd-paint-opt[aria-checked="true"] {
+  background: var(--w31-navy);
+  color: var(--w31-hi);
+}
+.w31 .yd-paint-opt:focus-visible {
+  outline: 1px dotted var(--w31-dark);
+}
+.w31 .yd-paint-opt[aria-checked="true"]:focus-visible {
+  outline-color: var(--w31-hi);
+  outline-offset: -1px;
+}
+.w31 .yd-paint-glyph-fill {
+  fill: var(--w31-shadow);
+}
+.w31 .yd-paint-opt[aria-checked="true"] .yd-paint-glyph-fill {
+  fill: var(--w31-face);
+}
+.w31 .yd-paint-glyph-paper {
+  fill: var(--w31-hi);
+}
+.w31 .yd-paint-opt[aria-checked="true"] .yd-paint-glyph-paper {
+  fill: var(--w31-face);
+}
+
+/* The work area: the picture on gray, with handles to resize it. */
+.w31 .yd-paint-work {
+  flex: 1 1 auto;
+  min-width: 0;
+  background: var(--w31-shadow);
+  box-shadow: var(--w31-field);
+  padding: 5px;
+}
+/* The marquee goes round the page: on the scroller itself it would cross the scroll bars. */
+.w31 .yd-paint-work:focus-visible .yd-paint-page {
+  outline: 1px dotted var(--w31-dark);
+  outline-offset: 2px;
+}
+.w31 .yd-paint-page {
+  position: relative;
+  margin: 0 6px 6px 0;
+}
+.w31 .yd-paint-surface {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  touch-action: none;
+  cursor: crosshair;
+}
+.w31 .yd-paint-canvas {
+  display: block;
+  image-rendering: pixelated;
+}
+.w31 .yd-paint[data-tool="pencil"] .yd-paint-surface {
+  cursor: var(--w31-cur-pencil);
+}
+.w31 .yd-paint[data-tool="fill"] .yd-paint-surface {
+  cursor: var(--w31-cur-fill);
+}
+.w31 .yd-paint[data-tool="picker"] .yd-paint-surface {
+  cursor: var(--w31-cur-picker);
+}
+.w31 .yd-paint[data-tool="spray"] .yd-paint-surface {
+  cursor: var(--w31-cur-spray);
+}
+.w31 .yd-paint[data-tool="eraser"] .yd-paint-surface {
+  cursor: none;
+}
+.w31 .yd-paint-sel {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: none;
+  pointer-events: none;
+  outline: 1px dashed var(--w31-navy);
+  outline-offset: 0;
+}
+.w31 .yd-paint-cursor {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: none;
+  pointer-events: none;
+  outline: 1px solid var(--w31-dark);
+  background: var(--w31-hi);
+}
+.w31 .yd-paint-text {
+  position: absolute;
+  padding: 0;
+  border: 0;
+  outline: 1px dashed var(--w31-navy);
+  overflow: hidden;
+  font: inherit;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.w31 .yd-paint-ghost {
+  position: absolute;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+  outline: 1px dotted var(--w31-dark);
+}
+.w31 .yd-paint-handle {
+  position: absolute;
+  width: 3px;
+  height: 3px;
+  background: var(--w31-navy);
+  touch-action: none;
+}
+/* A larger target than the 3px square it draws, so a finger can find it. */
+.w31 .yd-paint-handle::before {
+  content: "";
+  position: absolute;
+  inset: -6px;
+}
+.w31 .yd-paint-handle[data-edge="r"] {
+  left: 100%;
+  top: calc(50% - 1px);
+  cursor: ew-resize;
+}
+.w31 .yd-paint-handle[data-edge="b"] {
+  left: calc(50% - 1px);
+  top: 100%;
+  cursor: ns-resize;
+}
+.w31 .yd-paint-handle[data-edge="rb"] {
+  left: 100%;
+  top: 100%;
+  cursor: nwse-resize;
+}
+
+/* The colour box: foreground over background, then the palette. */
+.w31 .yd-paint-colors {
+  flex: none;
+  display: flex;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 4px 2px 2px 3px;
+}
+.w31 .yd-paint-fgbg {
+  position: relative;
+  width: 30px;
+  height: 31px;
+  flex: none;
+  background: var(--w31-dither) 0 0 / 2px 2px;
+  box-shadow: var(--w31-field);
+}
+.w31 .yd-paint-fgbg:focus-visible {
+  outline: 1px dotted var(--w31-dark);
+  outline-offset: 1px;
+}
+.w31 .yd-paint-fgchip,
+.w31 .yd-paint-bgchip {
+  position: absolute;
+  width: 13px;
+  height: 13px;
+  box-shadow:
+    -1px -1px 0 0 var(--w31-shadow),
+    1px 1px 0 0 var(--w31-hi);
+}
+.w31 .yd-paint-fgchip {
+  left: 6px;
+  top: 6px;
+}
+.w31 .yd-paint-bgchip {
+  left: 13px;
+  top: 14px;
+}
+.w31 .yd-paint-swatches {
+  display: grid;
+  grid-template-rows: repeat(2, 16px);
+  grid-auto-flow: column;
+  grid-auto-columns: 16px;
+}
+.w31 .yd-paint-swatch {
+  width: 16px;
+  height: 16px;
+  box-shadow:
+    inset 1px 1px var(--w31-shadow),
+    inset -1px -1px var(--w31-hi),
+    inset 2px 2px var(--w31-dark),
+    inset -2px -2px var(--w31-light);
+}
+.w31 .yd-paint-swatch:focus-visible {
+  outline: 1px dotted var(--w31-dark);
+  outline-offset: -1px;
+  z-index: 1;
+}
+.w31 .yd-paint-status {
+  flex: none;
+  display: flex;
+  gap: 2px;
+  padding-top: 2px;
+}
+.w31 .yd-paint-status > span {
+  height: 18px;
+  padding: 2px 3px;
+  box-shadow: var(--w31-thin-in);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.w31 .yd-paint-help {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.w31 .yd-paint-pos,
+.w31 .yd-paint-size {
+  flex: 0 0 76px;
+}
+
+/* -------------------------------- Tooltips -------------------------------- */
+
+.w31 .yd-tip {
+  padding: 1px 3px 2px;
+  background: var(--w31-tip);
+  color: var(--w31-dark);
+  border: 1px solid var(--w31-dark);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* ------------------------------ About ------------------------------ */
+
+/* A band of the boot screen's sky under our own name, then the notice. */
+.w31 .yd-about .yd-dlg {
+  width: 356px;
+  max-width: none;
+  gap: 12px;
+}
+.w31 .yd-about-banner {
+  display: flex;
+  align-items: center;
+  margin: -12px -12px 0;
+  padding-left: 18px;
+  background: var(--w31-navy);
+}
+.w31 .yd-about-mark {
+  font-family: "Libre Franklin Variable", sans-serif;
+  font-size: 26px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.3px;
+  color: var(--w31-hi);
+  text-shadow: 2px 2px 0 var(--w31-dark);
+  -webkit-font-smoothing: antialiased;
+}
+.w31 .yd-about-text {
+  padding: 0 4px;
+  white-space: normal;
+}
+.w31 .yd-about-text p + p {
+  margin-top: 8px;
+}
+.w31 .yd-about-caption {
+  font-weight: 700;
+}
+.w31 .yd-rule {
+  height: 2px;
+  margin: 12px 0;
+  border: 0;
+  box-shadow:
+    inset 0 1px var(--w31-shadow),
+    inset 0 -1px var(--w31-hi);
+}
+.w31 .yd-about .yd-btnrow {
+  justify-content: flex-end;
+}

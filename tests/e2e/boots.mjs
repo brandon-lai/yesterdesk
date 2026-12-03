@@ -4,7 +4,7 @@
 // timeline; the next visit plays the quick boot, which a click skips; and
 // the mute button is remembered across a reload (a muted desk boots without
 // waiting at the power button).
-// Usage: [OUT=dir] [REDUCED=1] [BASE=url] node tests/e2e/boots.mjs
+// Usage: [OUT=dir] [REDUCED=1] [BASE=url] [ERAS=win31,...] node tests/e2e/boots.mjs
 import { mkdirSync, writeFileSync } from "node:fs"
 import { launch, sleep } from "./cdp.mjs"
 
@@ -13,11 +13,14 @@ const OUT = process.env.OUT || "/tmp/yd-boots"
 const REDUCED = process.env.REDUCED === "1"
 mkdirSync(OUT, { recursive: true })
 
+// hold: how long into its shutdown each era's capture waits, so the still
+// shows the shutdown's final screen.
 const ERAS = [
-  { id: "system1", route: "/system1" },
-  { id: "win95", route: "/win95" },
-  { id: "macosx", route: "/macosx" },
-]
+  { id: "system1", route: "/system1", hold: 1900 },
+  { id: "win95", route: "/win95", hold: 2900 },
+  { id: "macosx", route: "/macosx", hold: 1700 },
+  { id: "win31", route: "/win31", hold: 1500 },
+].filter((e) => !process.env.ERAS || process.env.ERAS.split(",").includes(e.id))
 
 const checks = []
 const check = (name, ok, detail = "") => {
@@ -88,7 +91,7 @@ try {
     await p.waitFor(`document.querySelector(".yd-era-main .yd-phase")?.dataset.phase === "shutdown"`, { timeout: 5000 })
     const log2 = await soundLog()
     check(`${era.id}: the shutdown sound plays`, log2.includes("shutdown:played"), log2.slice(-2).join(", "))
-    await sleep(era.id === "win95" ? 2900 : era.id === "system1" ? 1900 : 1700)
+    await sleep(era.hold)
     await p.shot(`${OUT}/${era.id}-shutdown.png`)
     await p.waitFor(`location.pathname === "/"`, { timeout: 12000 })
     const shutMs = Date.now() - ts
