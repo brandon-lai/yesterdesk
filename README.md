@@ -18,7 +18,7 @@ Yesterdesk is an unofficial recreation. It isn't affiliated with or endorsed by 
 | 1 | Engine and Windows 95 | Done. Gate passed in a real Chrome quit and relaunch (`tests/e2e/gate1.mjs`). |
 | 2 | Mac System 1 and Mac OS X Aqua | Done. Aqua's own commit (08b4e63) touches only `src/packs/aqua/`; see [The Aqua gate](#the-aqua-gate). |
 | 3 | Shared files across eras | Done. `tests/e2e/gate3.mjs`, 12 checks with real input: a note written in System 1's Note Pad opens in Windows 95 Notepad and in Mac OS X TextEdit, each in its own face; a MacPaint drawing opens in Windows 95 Paint pixel for pixel, gains red there, and comes back to MacPaint as black and white, with a question before a save drops the red. |
-| 4 | Timeline landing, boots, shutdowns, sounds | |
+| 4 | Timeline landing, boots, shutdowns, sounds | Done. `tests/e2e/landing.mjs`, 11 checks against the production build at 1440, 768 and 390 wide, and again with reduced motion and with no View Transitions. Hovering an exhibit lights it and fetches its era's code. A click zooms into the era, which boots with sound. Timeline and Shut Down zoom back to the exhibit, which now shows your desk live. `tests/e2e/boots.mjs` runs 42 checks, with and without reduced motion: each era's full boot plays once, later boots are quick and skippable, each shutdown returns to the wall, the startup sound plays once, and mute is remembered. |
 | 5 | NeXTSTEP, Windows 3.1, Windows XP | |
 | 6 | Export and import as .zip; published snapshots (behind a flag) | |
 | 7 | Tier 2 and Tier 3 | |
@@ -153,12 +153,40 @@ Every era reads and writes one volume, because the PRD's signature is a note wri
   - Mac OS X and XP show the picture as it is.
 - **Saving where colours would be lost asks first:** "Shared sketch has colours MacPaint can't show. Saving it here keeps only the colours you see." No keeps the file's colours. A 1-bit painting needs no question in Windows 95 Paint, since black and white are among its 16, so it opens there pixel for pixel and comes back the same.
 
-### Sound, and visiting an era directly
+### The timeline landing
 
-- **Sound starts only after a gesture.** Clicking an era on the timeline counts.
-- **A direct visit to `/win95` with sound on shows a power screen** ("Turn on Windows 95"). Its button is the gesture, so the startup sound can play. With sound off, the desk boots straight away.
-- **The first boot of a desk plays in full,** with no skip. Every later boot is a quick version you can click or press a key to skip.
-- **Every era has a mute control** (the speaker in the tray or menu bar, and the bar above the screen), remembered per desk.
+- **One wall, one track.** The eras hang in date order on a track that scrolls sideways with snap points. Each exhibit is a screen above its year on a brass rail, with a paper placard. The steps are equal, not proportional to the years: the gaps between eras are uneven, and proportional spacing would strand 1984 at one end. At 390 wide it shows one exhibit per view, and the arrows step one exhibit at a time.
+- **Posters, not screenshots.** A sleeping exhibit shows a poster, our own render of that era's fresh desk with the clock at 10:24, made from this site by `scripts/posters.mjs`. System 1 and Windows 95 are PNGs under 4 KB, inlined; Mac OS X is a 42 KB WebP.
+- **Which exhibit is lit:** the one under the pointer, else the one with keyboard focus, else, on touch, the one centred in the track. A sleeping exhibit is dimmed. A lit one gets a pool of track light on the wall behind it.
+- **The live preview is your own desk.**
+  - When you have a desk in that era, lighting its exhibit swaps the poster for a small live render of your desk. It's read-only and silent, and it never saves.
+  - It mounts 120 ms after the exhibit lights, so sweeping the pointer across the wall doesn't mount every era. Only one is mounted at a time, after the PRD's "only the active desktop is mounted".
+  - The era you just left wakes at once.
+  - With no desk yet, the poster stays and the placard says a desk will be made the first time you open it.
+- **Lighting an exhibit starts fetching its era:** the era page, the engine, and the pack's code and styles. Once a desk is ready, its apps load in idle time, so the first app you open doesn't wait on the network. The network log from the production build is the evidence.
+- **Clicking zooms in.** The exhibit's screen grows into the era's screen as the wall dims to the room (a View Transition, 520 ms), and the era boots. The click counts as the gesture, so the boot plays with sound.
+- **Leaving zooms out.** Timeline, or finishing a shutdown, shrinks the screen back onto its exhibit. The exhibit keeps focus, so a keyboard user lands where they left.
+- **Reduced motion** turns both zooms into a 200 ms cross-fade. **Without View Transitions** the page simply changes. A click during the zoom (under a second) is absorbed by the transition's overlay, which is how View Transitions work.
+- **Nothing needs hover.** On a phone, tapping an exhibit opens its era.
+
+### Boots, shutdowns and sound
+
+- **A desk's first boot plays in full, once.** Every later boot is a quick version that a click or any key skips. A fresh desk plays the full boot again. "Skip the startup screens" in the Desk menu goes straight to the desk and still plays the startup sound.
+- **Each era's sequence evokes its period** without a company's logo, wordmark or sound:
+
+  | Era | Full boot | Quick boot | Shut Down |
+  | --- | --- | --- | --- |
+  | System 1 | A blank screen for 0.7 s, our smiling computer until 2.3 s, then "Welcome to Yesterdesk." until 4.1 s. The chime plays at power-on. | The smiling computer, 1.2 s | No confirmation, since System 1 had no Shut Down. After 1.4 s, "You may now switch off your computer safely." for 3.6 s |
+  | Windows 95 | A start-up line of text for 0.9 s, then our cloud splash until 4.3 s. The startup sound plays as the desktop appears. | The splash, 1.3 s | A confirmation, where Enter means Yes. "Please wait while your computer shuts down." for 2.4 s, then "It's now safe to turn off your computer." for 3.6 s |
+  | Mac OS X | Grey for 0.6 s, our face with a spinner until 2 s, then the welcome panel until 4 s. The chord plays at power-on. | The welcome panel, 1.2 s | A confirmation. A spinner for 1.4 s, then the screen goes dark. |
+
+  Every shutdown screen can be skipped. Shutting down saves the desk and returns to its exhibit on the timeline.
+- **Sounds are composed in code** with Web Audio, in each era's character: System 1's are square waves through a small speaker's band; Windows 95's are a slow pad and short synth notes; Mac OS X's are glassy tones, air and paper. None reproduces a real system sound's melody. Each one is rendered once, on first use, with an `OfflineAudioContext`.
+- **Sound starts only after a gesture.** Clicking an era on the timeline counts, so that era boots with its sound.
+- **A direct visit to an era's address with sound on waits at a power screen** ("Turn on Windows 95"). Its button takes focus, and Enter or a click is the gesture the startup sound needs. With sound off, the desk boots straight away.
+- **Every era has a mute control,** remembered per desk: the speaker in the tray or menu bar, and Sound in the Desk menu above the screen.
+- **The same sound asked twice within 80 ms plays once,** so a double render, or two windows closing together, never doubles it.
+- **A dialog that's about to appear is loaded ahead,** so Windows 95's Shut Down dialog shows with its window, and Enter works as soon as it's there.
 
 ### Keyboard and operability
 
@@ -215,7 +243,7 @@ Where period accuracy and operability pulled apart, operability won in these pla
 
 ### Reduced motion, effects and weak devices
 
-- **Reduced motion keeps an opacity cross-fade** for the timeline zoom and window opening; zoom rectangles, the genie and the Dock's magnify are off. Boots still play (they're sequences, not movement), and a key or click skips them.
+- **Reduced motion keeps an opacity cross-fade** for the timeline zoom (200 ms) and window opening; zoom rectangles, the genie, the Dock's magnify, and Aqua's spinning boot spinner and moving progress bar are off. Boots and shutdowns still play at their usual length, since they're sequences rather than movement, and a key or click skips them.
 - **Optional effects** (CRT glow, the genie, glass blur) sit behind a toggle, on by default only on a capable device.
 - **A device counts as weak** when it reports 4 GB of memory or less, 4 cores or fewer, Save-Data, or WebGL that's software or missing (SwiftShader, llvmpipe). The browser's own report decides, so it needs no benchmark at load.
 

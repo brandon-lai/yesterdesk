@@ -24,6 +24,8 @@ These ship under the repository's own terms, with the code.
 | Sounds | `src/packs/*/sounds.ts`, `src/engine/sound.ts` | Web Audio recipes (oscillators, envelopes, filtered noise) composed in each era's character. None reproduces a real system sound's melody. |
 | Boot and shutdown screens | each pack's `components.tsx` | Drawn in CSS and SVG: a smiling computer of our own, clouds, a grey screen with a spinner. No company logo or wordmark. |
 | Favicon and apple-touch-icon | `public/favicon.svg`, rendered by `scripts/make-icons.mjs` | Drawn for Yesterdesk. |
+| Timeline posters | `src/packs/*/poster.png` and `poster.webp`, made by `scripts/posters.mjs` | Renders of this site's own fresh desks, with the clock fixed at 10:24. |
+| Social image | `public/og.png`, from `scripts/og.html` by `scripts/make-icons.mjs` | The wall, the wordmark and three of our own posters, composed for Yesterdesk. |
 
 ## Open fonts
 

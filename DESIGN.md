@@ -242,11 +242,13 @@ for the vector eras (see CREDITS.md).
 
 ## Elevation & Depth
 
-Depth on the wall is light, not shadow: the hovered exhibit gets a soft pool
-of track light on the wall behind it (a radial lightening of the wall
-colour). Paper surfaces float with a ring and a low shadow over a transparent
-1px border, never a visible border plus a shadow. Screens on the wall have a
-2px radius and a 1px inner hairline in room colour, like a bezel's edge.
+Depth on the wall is light, not shadow. A sleeping exhibit's screen is dimmed
+(`brightness(.62) saturate(.85)`); the lit one has no filter, and a soft pool
+of track light (a radial lightening of the wall, `--track-light-pool`) wakes
+on the wall behind it over 200ms. Paper surfaces float with a ring and a low
+shadow over a transparent 1px border, never a visible border plus a shadow.
+Screens on the wall have a 2px radius and a 1px inner hairline in room
+colour, like a bezel's edge.
 
 ## Shapes
 
@@ -276,6 +278,13 @@ menus, 2px on screens. Nothing is pill-shaped.
   deliberately longer than the 300ms UI ceiling because it is a change of
   place, not a control responding; it runs once per visit and the boot
   follows it. Under reduced motion it becomes a 200ms cross-fade.
+- **The zoom runs both ways.** Into an era, the exhibit's screen grows into
+  the era's screen while the wall dims to the room. Out of it (Timeline, or
+  the end of a shutdown), the era's screen shrinks back onto its exhibit,
+  which wakes lit and keeps focus. It is a View Transition between the two
+  screens; while it runs the page is frozen (`.yd-zooming`), so nothing
+  under it reflows or takes a click. Without View Transitions the page
+  simply changes.
 - Exhibits wake on hover with a 200ms fade of the track light; nothing else
   moves on the landing.
 
