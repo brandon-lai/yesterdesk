@@ -247,6 +247,7 @@ export function createEngine(init: EngineInit): Engine {
         eng.launch("files", { dir: e.path }, { title: eng.label(e), reuse: (w) => w.props.dir === e.path && !w.props.mode })
         return
       }
+      desk.getState().addRecent(e.path)
       eng.launch(app, { path: e.path }, { title: eng.label(e), reuse: (w) => w.props.path === e.path })
     },
 

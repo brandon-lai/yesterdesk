@@ -37,6 +37,7 @@ export interface DeskActions {
   setSetting<K extends keyof DeskSettings>(k: K, v: DeskSettings[K]): void
   setScore(key: string, value: unknown): void
   bumpBoots(): void
+  addRecent(path: string): void
   /** Retarget windows and icons after a file or folder moves. */
   pathMoved(from: string, to: string): void
 }
@@ -138,6 +139,7 @@ export function createDeskStore(initial: DeskState, pack: ThemePack): DeskStore 
       setSetting: (k, v) => set((s) => ({ settings: { ...s.settings, [k]: v } })),
       setScore: (key, value) => set((s) => ({ scores: { ...s.scores, [key]: value } })),
       bumpBoots: () => set((s) => ({ boots: s.boots + 1 })),
+      addRecent: (path) => set((s) => ({ recent: [path, ...(s.recent ?? []).filter((p) => p !== path)].slice(0, 10) })),
       pathMoved(from, to) {
         const re = (p: unknown) => (typeof p === "string" && (p === from || p.startsWith(`${from}/`)) ? to + p.slice(from.length) : p)
         set((s) => ({
@@ -148,6 +150,7 @@ export function createDeskStore(initial: DeskState, pack: ThemePack): DeskStore 
           }),
           icons: Object.fromEntries(Object.entries(s.icons).map(([k, v]) => [re(k) as string, v])),
           wallpaper: s.wallpaper.path ? { ...s.wallpaper, path: re(s.wallpaper.path) as string } : s.wallpaper,
+          recent: s.recent?.map((p) => re(p) as string),
         }))
       },
     }
@@ -175,6 +178,7 @@ export function snapshot(s: DeskState): DeskState {
     settings: s.settings,
     scores: s.scores,
     boots: s.boots,
+    recent: s.recent ?? [],
   }
 }
 

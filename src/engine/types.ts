@@ -162,6 +162,8 @@ export interface DeskState {
   settings: DeskSettings
   scores: Record<string, unknown>
   boots: number
+  /** Documents opened lately, newest first (Start > Documents, the Apple menu). */
+  recent?: string[]
 }
 
 /* ------------------------- Files ---------------------------------- */
@@ -357,6 +359,8 @@ export interface ThemePack {
   systemMenu: (api: SystemMenuApi) => MenuDef
   /** The desktop's own menus in a global menu bar (the Finder's), when no window is active. */
   desktopMenus?: (eng: import("./engine").Engine) => MenuDef[]
+  /** How the clock in the taskbar or menu bar reads: '3:27 PM'. */
+  clock?: (d: Date) => string
   /** Optional overrides of the engine's minimize and restore animations. */
   animations?: {
     minimize?: (el: HTMLElement, to: Rect | null, opts: AnimOpts) => Promise<void>

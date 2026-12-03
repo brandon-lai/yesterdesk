@@ -42,6 +42,9 @@ export function Screen({
   const stage = useRef<HTMLDivElement>(null)
   const [el, setEl] = useState<HTMLDivElement | null>(null)
   const [fit, setFit] = useState<Fit | null>(null)
+  // Children mount only after the engine knows the screen element, so the
+  // first render of a menu already portals into the scaled screen.
+  const [ready, setReady] = useState(false)
   const cb = useRef(onScreen)
   cb.current = onScreen
 
@@ -66,7 +69,9 @@ export function Screen({
   }, [width, height, fill])
 
   useLayoutEffect(() => {
-    if (fit) cb.current(el, fit.k)
+    if (!fit) return
+    cb.current(el, fit.k)
+    if (el) setReady(true)
   }, [el, fit])
 
   return (
@@ -85,7 +90,7 @@ export function Screen({
           visibility: fit ? undefined : "hidden",
         }}
       >
-        {el && fit ? children : null}
+        {el && fit && ready ? children : null}
       </div>
     </div>
   )

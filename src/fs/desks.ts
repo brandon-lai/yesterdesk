@@ -79,6 +79,7 @@ export function referencedPaths(d: DeskState): string[] {
   }
   for (const k of Object.keys(d.icons)) if (k.startsWith("/")) out.add(k)
   if (d.wallpaper.path) out.add(d.wallpaper.path)
+  for (const p of d.recent ?? []) out.add(p)
   return [...out]
 }
 
@@ -107,5 +108,6 @@ export function sanitize(d: DeskState, exists: (path: string) => boolean, defaul
     focusedId: d.focusedId && ids.has(d.focusedId) ? d.focusedId : null,
     icons,
     wallpaper,
+    recent: (d.recent ?? []).filter((p) => exists(p)),
   }
 }

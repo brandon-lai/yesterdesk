@@ -196,7 +196,9 @@ export function ContextLayer({ children }: { children: ReactNode }) {
         const ev = details.event as MouseEvent | TouchEvent
         const target = ev.target instanceof Element ? ev.target : null
         const host = target?.closest<HTMLElement>("[data-ctx]")
-        const fn = host ? eng.ctx.get(host.dataset.ctx!) : undefined
+        // 'win:<id>' falls back to the handler for 'win', and so on.
+        const key = host?.dataset.ctx ?? ""
+        const fn = host ? (eng.ctx.get(key) ?? eng.ctx.get(key.split(":")[0])) : undefined
         const pt = "clientX" in ev ? { x: ev.clientX, y: ev.clientY } : { x: ev.touches[0]?.clientX ?? 0, y: ev.touches[0]?.clientY ?? 0 }
         const next = fn && host ? fn(eng.toLocal(pt.x, pt.y), target as HTMLElement) : null
         if (!next || !next.length) {
