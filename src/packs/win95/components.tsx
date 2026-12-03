@@ -19,6 +19,12 @@ function SystemIcon({ icon, onClose }: { icon: string; onClose: () => void }) {
   const ref = useRef<HTMLButtonElement>(null)
   const last = useRef(0)
   const ms = eng.pack.behaviour.doubleClickMs
+  const open = () => {
+    const el = ref.current
+    if (!el?.isConnected || document.querySelector(".ydm-context")) return
+    const r = el.getBoundingClientRect()
+    el.dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true, clientX: r.left, clientY: r.bottom, button: 2 }))
+  }
   const inside = (x: number, y: number) => {
     const r = ref.current?.getBoundingClientRect()
     return !!r && x >= r.left && x <= r.right && y >= r.top && y <= r.bottom
@@ -54,8 +60,13 @@ function SystemIcon({ icon, onClose }: { icon: string; onClose: () => void }) {
           window.addEventListener("pointerdown", watch, true)
           setTimeout(() => window.removeEventListener("pointerdown", watch, true), ms)
         }, 0)
-        const r = e.currentTarget.getBoundingClientRect()
-        e.currentTarget.dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true, clientX: r.left, clientY: r.bottom, button: 2 }))
+        // Opening inside this press would let its own mousedown dismiss the
+        // menu, so a mouse opens it once the press's events are through;
+        // touch and pen (whose mousedown comes after the tap) open on click.
+        if (e.pointerType === "mouse") setTimeout(open, 0)
+      }}
+      onClick={(e) => {
+        if ((e.nativeEvent as PointerEvent).pointerType !== "mouse") open()
       }}
     >
       <Icon id={icon} size="sm" />

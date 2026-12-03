@@ -86,6 +86,8 @@ export interface MenuItemDef {
   disabled?: boolean
   checked?: boolean
   radio?: boolean
+  /** The command a double-click would run; Windows shows it bold. */
+  default?: boolean
   onSelect: () => void
 }
 export interface MenuSeparator {

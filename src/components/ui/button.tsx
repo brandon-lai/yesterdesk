@@ -20,6 +20,8 @@ const buttonVariants = cva(
           "bg-transparent text-on-wall-muted hover:text-on-wall aria-expanded:text-on-wall",
         paper:
           "bg-paper-sunk text-ink shadow-[inset_0_0_0_1px_var(--stone-300)] hover:bg-[var(--stone-200)]",
+        wall: "bg-wall text-on-wall hover:bg-[var(--oxblood-700)]",
+        "quiet-paper": "bg-transparent text-ink-muted hover:bg-paper-sunk hover:text-ink",
         destructive:
           "bg-transparent text-danger-on-paper shadow-[inset_0_0_0_1px_var(--danger-on-paper)] hover:bg-[var(--stone-100)]",
         link: "h-auto px-0 text-primary underline decoration-1 underline-offset-4 hover:text-primary-hover",

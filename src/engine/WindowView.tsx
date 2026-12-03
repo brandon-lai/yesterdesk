@@ -9,7 +9,7 @@ import { appComponent } from "./registry"
 import { workArea } from "./store"
 import * as wm from "./wm"
 import { zoomRects } from "./anim"
-import { focusTarget, noteFocus } from "./focus"
+import { focusTarget, keepFocusThroughPress, noteFocus } from "./focus"
 import type { Engine } from "./engine"
 import type { Rect, ResizeEdge } from "./types"
 
@@ -48,6 +48,13 @@ class AppBoundary extends Component<{ children: ReactNode; title: string }, { er
       )
     return this.props.children
   }
+}
+
+/** Runs once when its Suspense boundary's content has committed. */
+function Mounted({ run }: { run: () => void }) {
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(run, [])
+  return null
 }
 
 export function WindowLayer() {
@@ -99,6 +106,19 @@ const WindowView = memo(function WindowView({ id }: { id: string }) {
     if (document.activeElement?.closest(".ydm-popup")) return
     focusTarget(el).focus({ preventScroll: true })
   }, [active])
+  // A window that opens active keeps focus through the press that opened it.
+  useEffect(() => {
+    if (eng.desk.getState().focusedId === id) keepFocusThroughPress()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+  // The app's code loads lazily, so its controls appear after the window
+  // took focus. Move focus in once they exist, unless it went elsewhere.
+  const contentReady = () => {
+    const el = ref.current
+    const a = document.activeElement
+    if (!el || eng.desk.getState().focusedId !== id || (a !== el && a !== document.body && a !== null)) return
+    focusTarget(el).focus({ preventScroll: true })
+  }
 
   if (!win) return null
   const area = workArea(pack)
@@ -257,6 +277,11 @@ const WindowView = memo(function WindowView({ id }: { id: string }) {
         if (blocked) eng.sound.play("alert")
         if (!active || blocked) eng.desk.getState().focus(id)
       }}
+      // Chrome (title bar, frame, grips) never takes focus from the window's
+      // control, so typing still reaches Notepad after you drag its title.
+      onMouseDown={(e) => {
+        if (!(e.target as Element).closest(".yd-content, .ydm-bar")) e.preventDefault()
+      }}
     >
       <div className="yd-win-body" inert={blocked || undefined}>
         <WinContext.Provider value={id}>
@@ -279,6 +304,7 @@ const WindowView = memo(function WindowView({ id }: { id: string }) {
             <AppBoundary title={skin?.title ?? title}>
               <Suspense fallback={<div className="yd-loading" />}>
                 <App />
+                <Mounted run={contentReady} />
               </Suspense>
             </AppBoundary>
           </Frame>

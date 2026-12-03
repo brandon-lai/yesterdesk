@@ -14,9 +14,18 @@ Write something, close the tab, and come back: it will be where you left it. Eve
 To keep a copy somewhere else, choose Desk > Export desk in the bar above the screen.
 `
 
-export async function seedVolume(vol: Volume): Promise<void> {
-  if (await idb.get("meta", "seeded")) return
-  // The file first, then the flag: an interrupted first visit seeds again.
-  if (!(await vol.exists(WELCOME_PATH))) await vol.writeText(WELCOME_PATH, WELCOME)
-  await idb.put("meta", Date.now(), "seeded")
+let seeding: Promise<void> | null = null
+
+/** Seeds once per page, however many desks mount at the same moment. */
+export function seedVolume(vol: Volume): Promise<void> {
+  seeding ??= (async () => {
+    if (await idb.get("meta", "seeded")) return
+    // The file first, then the flag: an interrupted first visit seeds again.
+    if (!(await vol.exists(WELCOME_PATH))) await vol.writeText(WELCOME_PATH, WELCOME)
+    await idb.put("meta", Date.now(), "seeded")
+  })()
+  seeding.catch(() => {
+    seeding = null
+  })
+  return seeding
 }

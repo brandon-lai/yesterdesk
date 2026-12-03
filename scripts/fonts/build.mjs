@@ -9,7 +9,7 @@ import ttf2woff from "ttf2woff"
 import { writeFileSync } from "node:fs"
 import { fileURLToPath } from "node:url"
 import { dirname, join } from "node:path"
-import { regular, monoOverrides, SPACE_ADVANCE } from "./glyphs.mjs"
+import { regular, boldOverrides, monoOverrides, SPACE_ADVANCE } from "./glyphs.mjs"
 
 const OUT = join(dirname(fileURLToPath(import.meta.url)), "../../src/fonts")
 const U = 100 // font units per pixel
@@ -150,9 +150,9 @@ function buildFont({ family, style, weight, glyphs, mono }) {
 
 const base = Object.fromEntries(Object.entries(regular).map(([k, v]) => [k, parse(v)]))
 const bold = Object.fromEntries(Object.entries(base).map(([k, v]) => [k, embolden(v)]))
-// Where the smear would fuse separate marks, the bold cut gets its own drawing.
-bold["\u2026"] = parse([1, "##.##.##"])
-const monoGlyphs = { ...base, ...Object.fromEntries(Object.entries(monoOverrides).map(([k, v]) => [k, parse(v)])) }
+for (const [k, v] of Object.entries(boldOverrides)) bold[k] = parse(v)
+const monoGlyphs = Object.fromEntries(Object.entries(base).map(([k, g]) => [k, k in boldOverrides ? parse(boldOverrides[k]) : g.w <= 6 ? embolden(g) : g]))
+for (const [k, v] of Object.entries(monoOverrides)) monoGlyphs[k] = parse(v)
 for (const [k, g] of Object.entries(monoGlyphs)) if (g.w > 7) throw new Error(`mono glyph too wide: ${k} (${g.w})`)
 
 const faces = [

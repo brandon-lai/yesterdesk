@@ -64,11 +64,24 @@ declare global {
       savedAt: number
       readyAt: number
       persist: PersistState | null
+      /** Test hook: a point on the era's screen, in page coordinates. */
+      toClient(x: number, y: number): { x: number; y: number }
     }
   }
 }
 
 const defaultClock = (d: Date) => d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })
+
+// Desks still mounted, and the last saves of desks being unmounted. Swapping
+// a desk out (?fresh, Restore previous desk) waits for both, so a closing
+// desk's final save can never land on top of the one replacing it.
+let liveSessions = 0
+const lastSaves = new Set<Promise<void>>()
+
+export async function desksSettled(): Promise<void> {
+  for (let i = 0; liveSessions > 0 && i < 120; i++) await new Promise((r) => requestAnimationFrame(r))
+  await Promise.all([...lastSaves])
+}
 
 export function Desk({
   manifest,
@@ -165,6 +178,7 @@ function Session({
       eng.ui.getState().setPhase("desk")
       return
     }
+    liveSessions++
     const auto = createAutosave<DeskState>((s) => saveDesk(s), {
       onSaved: (at) => {
         if (window.__yd) window.__yd.savedAt = at
@@ -180,7 +194,17 @@ function Session({
     const pagehide = () => void auto.flush()
     document.addEventListener("visibilitychange", hidden)
     window.addEventListener("pagehide", pagehide)
-    window.__yd = { eng, autosave: auto, savedAt: 0, readyAt: 0, persist: null }
+    window.__yd = {
+      eng,
+      autosave: auto,
+      savedAt: 0,
+      readyAt: 0,
+      persist: null,
+      toClient: (x, y) => {
+        const r = eng.screen.el!.getBoundingClientRect()
+        return { x: r.left + x * eng.screen.scale, y: r.top + y * eng.screen.scale }
+      },
+    }
 
     // Settings that live in the desk: mute and effects.
     const unsubSettings = eng.desk.subscribe((s, prev) => {
@@ -224,7 +248,12 @@ function Session({
       window.removeEventListener("pointerdown", ask, true)
       window.removeEventListener("keydown", ask, true)
       mq.removeEventListener("change", onMq)
-      void auto.flush().finally(() => auto.dispose())
+      const last: Promise<void> = auto.flush().finally(() => {
+        auto.dispose()
+        lastSaves.delete(last)
+      })
+      lastSaves.add(last)
+      liveSessions--
       if (window.__yd?.eng === eng) window.__yd = undefined
       onReadyRef.current?.(null)
     }
@@ -507,7 +536,7 @@ function useWindowMenu() {
       { id: "minimize", label: "Mi&nimize", disabled: !canMin, onSelect: () => void eng.minimizeWindow(w.id) },
       { id: "maximize", label: "Ma&ximize", disabled: !canMax || !!w.maximized, onSelect: () => eng.desk.getState().toggleMaximize(w.id) },
       { kind: "separator" },
-      { id: "close", label: "&Close", shortcut: { key: "F4", alt: true }, onSelect: () => void eng.closeWindow(w.id) },
+      { id: "close", label: "&Close", shortcut: { key: "F4", alt: true }, default: true, onSelect: () => void eng.closeWindow(w.id) },
     ] satisfies MenuEntry[]
   })
 }

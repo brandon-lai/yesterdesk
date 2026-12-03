@@ -37,18 +37,19 @@
   background: var(--w95-navy);
   color: var(--w95-hi);
 }
-.w95 :is(button, input, textarea, select) {
+/* Resets carry no specificity, so any component rule below wins over them. */
+:where(.w95) :where(button, input, textarea, select) {
   font: inherit;
   color: inherit;
   margin: 0;
 }
-.w95 button {
+:where(.w95) :where(button) {
   border: 0;
   background: none;
   padding: 0;
   cursor: default;
 }
-.w95 p {
+:where(.w95) :where(p) {
   margin: 0;
 }
 
@@ -304,6 +305,9 @@
   position: relative;
   height: 17px;
   padding-right: 18px;
+}
+.w95 .ydm-item[data-default] {
+  font-weight: 700;
 }
 .w95 .ydm-item[data-highlighted] {
   background: var(--w95-navy);

@@ -290,7 +290,7 @@ export function Desktop() {
     const many = ui.getState().selected.length > 1
     const isTrash = it.special?.drop === "trash"
     const win = b.dialect === "win"
-    const out: MenuEntry[] = [{ id: "open", label: win ? "&Open" : "Open", onSelect: () => openItems(selectedItems()) }]
+    const out: MenuEntry[] = [{ id: "open", label: win ? "&Open" : "Open", default: true, onSelect: () => openItems(selectedItems()) }]
     if (isTrash) {
       out.push({ kind: "separator" }, { id: "empty", label: win ? `E&mpty ${pack.vocab.trash}` : `Empty ${pack.vocab.trash}`, disabled: !trashItems?.length, onSelect: () => void eng.emptyTrash() })
       return out

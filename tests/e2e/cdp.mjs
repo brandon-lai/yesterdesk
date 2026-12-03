@@ -353,3 +353,24 @@ export async function launch(opts = {}) {
 export function saveJSON(path, data) {
   writeFileSync(path, JSON.stringify(data, null, 2))
 }
+
+// Opens an era route and waits until its desk takes input, pressing the power
+// button first when the page asks for a gesture. Returns ms from the press
+// (or load) to ready.
+export async function boot(page, url, { timeout = 30000, skip = true } = {}) {
+  await page.goto(url, { settle: 200 })
+  await page.waitFor(`!!(document.querySelector(".yd-power-btn") || (window.__yd && window.__yd.eng))`, { timeout })
+  const t0 = Date.now()
+  const pw = await page.el(".yd-power-btn")
+  if (pw) await page.click(pw.cx, pw.cy)
+  if (skip) {
+    // Click through the boot once it can be skipped (the first full boot can't).
+    const end = Date.now() + timeout
+    while (Date.now() < end) {
+      if (await page.eval(`!!(window.__yd && window.__yd.readyAt > 0)`)) break
+      await sleep(100)
+    }
+  }
+  await page.waitFor(`!!(window.__yd && window.__yd.readyAt > 0)`, { timeout })
+  return Date.now() - t0
+}

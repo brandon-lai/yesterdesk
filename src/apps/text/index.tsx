@@ -2,7 +2,7 @@
 // UTF-8 text with LF line ends. An unsaved draft lives in the window's props,
 // so it survives a closed tab exactly as the window does.
 import { useEffect, useMemo, useRef, useState } from "react"
-import { useEngine, useWinId, useWinProps, useWindowMenus } from "../../engine/react"
+import { claimFocus, useEngine, useWinId, useWinProps, useWindowMenus } from "../../engine/react"
 import type { TextOptions } from "../../engine/app-options"
 import type { MenuDef, MenuEntry } from "../../engine/types"
 import { basename, dirname } from "../../fs/names"
@@ -53,6 +53,9 @@ export default function TextApp() {
     // Load once, for the path the window opened with.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
+
+  // The textarea arrives after the file is read; it takes focus then.
+  useEffect(() => claimFocus(ta.current), [doc?.key])
 
   const docName = p.path ? eng.label({ name: basename(p.path), path: p.path }) : untitled
   const title = (o.titleFormat ?? "{doc} - {app}").replace("{doc}", docName).replace("{app}", appName)

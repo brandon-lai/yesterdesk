@@ -120,7 +120,21 @@ function opfsBackend(root: FileSystemDirectoryHandle, tmp: FileSystemDirectoryHa
       const w = await th.createWritable()
       await w.write(bytes as Uint8Array<ArrayBuffer>)
       await w.close()
-      await (th as FileSystemFileHandle & { move(d: FileSystemDirectoryHandle, n: string): Promise<void> }).move(parent, name)
+      const mover = th as FileSystemFileHandle & { move(d: FileSystemDirectoryHandle, n: string): Promise<void> }
+      for (let attempt = 0; ; attempt++) {
+        try {
+          await mover.move(parent, name)
+          return
+        } catch (e) {
+          // Another tab is writing the same name: it exists now, so finish
+          // like an overwrite once its writer lets go.
+          if ((e as DOMException).name !== "NoModificationAllowedError" || attempt >= 4) {
+            await tmp.removeEntry(tname).catch(() => {})
+            throw wrap(e, path)
+          }
+          await new Promise((r) => setTimeout(r, 40 * (attempt + 1)))
+        }
+      }
     },
     async mkdir(path) {
       const parent = await dir(dirname(path))
@@ -282,6 +296,21 @@ function idbBackend(): Backend {
 
 /* ----------------------------- Volume ----------------------------- */
 
+// Writes to one path never overlap: two writers racing to create the same
+// file would otherwise both move a temp file onto it, and OPFS refuses a move
+// onto a file another writer holds open. Web Locks cover other tabs too.
+const chains = new Map<string, Promise<unknown>>()
+function exclusive<T>(path: string, fn: () => Promise<T>): Promise<T> {
+  const key = `yesterdesk-fs:${path.toLowerCase()}`
+  const locks = (globalThis.navigator as Navigator | undefined)?.locks
+  if (locks?.request) return locks.request(key, fn) as Promise<T>
+  const prev = chains.get(key) ?? Promise.resolve()
+  const next = prev.catch(() => {}).then(fn)
+  chains.set(key, next)
+  next.finally(() => chains.get(key) === next && chains.delete(key)).catch(() => {})
+  return next
+}
+
 export type ChangeListener = (dirs: string[]) => void
 
 export interface Volume {
@@ -349,7 +378,7 @@ function makeVolume(b: Backend): Volume {
     },
     async writeBytes(path, bytes) {
       const p = norm(path)
-      await b.write(p, bytes)
+      await exclusive(p, () => b.write(p, bytes))
       changed(dirname(p))
       return (await v.stat(p))!
     },

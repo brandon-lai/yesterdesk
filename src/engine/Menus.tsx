@@ -9,7 +9,7 @@ import { useEngine } from "./react"
 import { parseMnemonic, shortcutLabel, stripMnemonic } from "./menu-model"
 import type { BehaviourRules, MenuDef, MenuEntry, MenuItemDef } from "./types"
 import { iconUrl } from "./react"
-import { focusIn } from "./focus"
+import { focusIn, focusTarget } from "./focus"
 import type { Engine } from "./engine"
 
 // Base UI hands focus back to a menu's trigger when it closes. That's right
@@ -31,7 +31,15 @@ function afterPick(eng: Engine): HTMLElement | false | null {
 const finalFocus = (eng: Engine, fallback?: () => HTMLElement | null | undefined) => () => {
   if (picked) return afterPick(eng) ?? false
   const f = fallback?.()
-  return f && f.isConnected ? f : true
+  if (!f || !f.isConnected) return true
+  // Inside a window, go back through the window's focus memory (and to the
+  // window that is active now: a right-click on another one activated it).
+  // Handing Base UI the window element itself would send focus to its first
+  // tabbable control, the menu bar.
+  const win = f.closest<HTMLElement>(".yd-win")
+  if (!win) return f
+  const s = eng.desk.getState()
+  return focusTarget((s.focusedId ? eng.winEl(s.focusedId) : null) ?? win)
 }
 
 export function MnemonicLabel({ text, dialect }: { text: string; dialect: BehaviourRules["dialect"] }) {
@@ -128,7 +136,7 @@ export function MenuItems({ items }: { items: MenuEntry[] }) {
             </Menu.CheckboxItem>
           )
         return (
-          <Menu.Item key={it.id} className="ydm-item" disabled={it.disabled} label={stripMnemonic(it.label)} onClick={() => pick(it.onSelect)} data-mn={mn} data-id={it.id}>
+          <Menu.Item key={it.id} className="ydm-item" disabled={it.disabled} label={stripMnemonic(it.label)} onClick={() => pick(it.onSelect)} data-mn={mn} data-id={it.id} data-default={it.default ? "" : undefined}>
             <ItemBody it={it} dialect={d} />
           </Menu.Item>
         )

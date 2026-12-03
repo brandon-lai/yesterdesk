@@ -1,7 +1,9 @@
+# Anchored, so a pattern never drops a same-named folder deeper in src.
 /.env
 /.env.*
 !/.env.example
 /node_modules
+/dist
 /tests
 /artifacts
-/dist
+/.vercel

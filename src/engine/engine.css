@@ -47,10 +47,10 @@
   text-align: left;
 }
 .yd-screen[data-pixelated],
-.yd-screen canvas {
+.yd-screen :where(canvas) {
   image-rendering: pixelated;
 }
-.yd-screen img {
+.yd-screen :where(img) {
   max-width: none;
 }
 
@@ -278,7 +278,7 @@
   -webkit-user-select: text;
   touch-action: auto;
 }
-.yd-screen textarea {
+.yd-screen :where(textarea) {
   resize: none;
 }
 .yd-scroll {

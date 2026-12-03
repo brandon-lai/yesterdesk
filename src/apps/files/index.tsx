@@ -333,7 +333,7 @@ export default function FilesApp() {
     if (now !== sel) setSel(now)
     setFocusKey(it.key)
     const list = now.map((x) => byKey.get(x)).filter((i): i is Item => !!i)
-    const out: MenuEntry[] = [{ id: "open", label: win ? "&Open" : "Open", onSelect: () => list.forEach(openItem) }]
+    const out: MenuEntry[] = [{ id: "open", label: win ? "&Open" : "Open", default: true, onSelect: () => list.forEach(openItem) }]
     if (it.kind === "folder" && win) out.push({ id: "explore", label: "&Explore", onSelect: () => eng.launch("files", { dir: it.key, mode: "explorer" }, { title: "" }) })
     if (!it.entry) return out
     out.push({ kind: "separator" })

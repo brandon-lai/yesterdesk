@@ -41,6 +41,10 @@
   --shadow-ring: oklch(0.19 0.02 40 / 0.14);
   --shadow-drop: oklch(0.19 0.055 22 / 0.42);
   --hairline-on-wall: oklch(0.975 0.006 40 / 0.14);
+  --hairline-on-room: oklch(0.975 0.006 40 / 0.1);
+  --scrim: oklch(0.19 0.02 40 / 0.62);
+  --track-light-glow: oklch(0.42 0.12 28 / 0.6);
+  --paper-shadow: 0 0 0 1px var(--shadow-ring), 0 14px 32px -14px var(--shadow-drop);
 
   /* shadcn's variables, mapped from the tokens above */
   --background: var(--wall);
@@ -111,6 +115,8 @@
   --color-card: var(--card);
   --color-foreground: var(--foreground);
   --color-background: var(--background);
+  --color-scrim: var(--scrim);
+  --shadow-paper: var(--paper-shadow);
   --radius-sm: 3px;
   --radius-md: 6px;
   --radius-lg: 6px;
@@ -127,12 +133,14 @@
   }
   html {
     @apply font-sans;
+    overflow-x: clip;
     background: var(--room);
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
   }
   body {
     @apply bg-background text-foreground;
+    overflow-x: clip;
     caret-color: var(--brass-300);
     accent-color: var(--brass-300);
     scrollbar-color: var(--brass-400) var(--wall-deep);
@@ -157,11 +165,69 @@
   /* Paper surfaces carry their own focus and selection colours. */
   .on-paper {
     --ring: var(--brass-700);
+    --ring-offset: var(--paper);
     caret-color: var(--brass-700);
     accent-color: var(--brass-700);
   }
   .on-paper ::selection {
     background: var(--oxblood-800);
     color: var(--stone-50);
+  }
+}
+
+/* The gallery wall: lit from above, falling off to the deeper colour at the
+   floor. The pool of light stays dim enough that muted text keeps 4.5:1. */
+@layer components {
+  .yd-wall {
+    background:
+      radial-gradient(90% 55% at 50% -12%, var(--track-light-glow), transparent 72%),
+      linear-gradient(to bottom, var(--wall) 40%, var(--wall-deep));
+    color: var(--on-wall);
+  }
+}
+
+/* Overlay motion for the site's menus and dialogs. Opacity for everyone;
+   scale only when motion is welcome. Menus grow from their trigger's side
+   (Base UI's --transform-origin); dialogs stay centred. Entry uses
+   @starting-style, so nothing is hidden at rest. */
+@layer components {
+  .yd-pop {
+    transform-origin: var(--transform-origin);
+    transition:
+      opacity var(--dur-menu) var(--ease-out-ui),
+      scale var(--dur-menu) var(--ease-out-ui);
+  }
+  .yd-dialog {
+    transition:
+      opacity var(--dur-dialog) var(--ease-out-ui),
+      scale var(--dur-dialog) var(--ease-out-ui);
+  }
+  .yd-scrim {
+    transition: opacity var(--dur-dialog) var(--ease-out-ui);
+  }
+  @starting-style {
+    .yd-pop,
+    .yd-dialog,
+    .yd-scrim {
+      opacity: 0;
+    }
+  }
+  .yd-pop[data-ending-style],
+  .yd-dialog[data-ending-style],
+  .yd-scrim[data-ending-style] {
+    opacity: 0;
+    transition-duration: var(--dur-exit);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    @starting-style {
+      .yd-pop,
+      .yd-dialog {
+        scale: 0.97;
+      }
+    }
+    .yd-pop[data-ending-style],
+    .yd-dialog[data-ending-style] {
+      scale: 0.97;
+    }
   }
 }

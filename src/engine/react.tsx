@@ -6,6 +6,8 @@ import type { Engine } from "./engine"
 import type { DeskActions, UiState } from "./store"
 import type { DeskState, Entry, MenuDef, MenuEntry, Point, WinState } from "./types"
 
+export { claimFocus } from "./focus"
+
 export const EngineContext = createContext<Engine | null>(null)
 export const WinContext = createContext<string | null>(null)
 
