@@ -1,11 +1,12 @@
 // Phase 3's gate: "a note written in System 1 opens in Windows 95 Notepad".
 // With real input, in one browser profile: write and save a note in System
 // 1's Note Pad, then open it through Windows 95 Notepad's Open dialog and
-// Mac OS X TextEdit's, Windows 3.1 Notepad's (under its 8.3 name) and
-// NeXTSTEP Edit's, each in its own era's face. Then a painting: draw in
+// Mac OS X TextEdit's, Windows 3.1 Notepad's (under its 8.3 name),
+// NeXTSTEP Edit's and Windows XP Notepad's, each in its own era's face. Then a painting: draw in
 // MacPaint, open it in Windows 95 Paint (the pixels must be identical, since
 // black and white are in the 16 colours), add red there, and open it back in
 // MacPaint, which shows it dithered and warns before saving the colours away.
+// Windows XP's Paint, in true colour, shows the coloured picture unchanged.
 //
 //   BASE=http://127.0.0.1:5287 OUT=/tmp/yd/gate3 node tests/e2e/gate3.mjs
 import { rmSync, mkdirSync, writeFileSync } from "node:fs"
@@ -193,6 +194,26 @@ try {
   check("NeXTSTEP Edit opens the same note", nx?.text === NOTE, JSON.stringify(nx?.text))
   check("…in NeXT's face", !!nx && nx.font !== s1?.font && nx.font !== aq?.font, `${nxTitle} | ${nx?.font}`)
   await p.shot(`${OUT}/5c-nextstep-edit.png`)
+
+  /* ---------------- Windows XP: Notepad opens it, Paint shows the colours ---------------- */
+  console.log("boot winxp", await boot(p, `${BASE}/winxp`), "ms")
+  await sleep(400)
+  await run(`eng.launch("text")`)
+  await p.waitFor(`!!document.querySelector('.yd-win[data-active] .yd-text textarea')`, { timeout: 10000 })
+  await sleep(300)
+  await p.key("o", { modifiers: mod("win") })
+  await pickInDialog(NAME)
+  const xp = await editor()
+  const xpTitle = await winTitle()
+  check("Windows XP Notepad opens the System 1 note", xp?.text === NOTE, JSON.stringify(xp?.text))
+  check("…under its long name, in XP's face", xpTitle === `${NAME} - Notepad` && /XP Mono/.test(xp?.font ?? ""), `${xpTitle} | ${xp?.font}`)
+  await p.shot(`${OUT}/5d-winxp-notepad.png`)
+  await run(`eng.openPath("${picPath}")`)
+  await p.waitFor(`!!document.querySelector('.yd-win[data-active] .yd-paint-canvas')`, { timeout: 10000 })
+  await sleep(600)
+  const xpPic = await paintVsFile(picPath)
+  check("Windows XP Paint shows the coloured picture unchanged", xpPic.diff === 0 && xpPic.ncolours > 2, JSON.stringify(xpPic))
+  await p.shot(`${OUT}/5e-winxp-paint.png`)
 
   /* ---------------- Back in System 1: the red painting, dithered ---------------- */
   console.log("boot system1 again", await boot(p, `${BASE}/system1`), "ms")

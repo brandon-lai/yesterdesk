@@ -1,0 +1,2104 @@
+/* Windows XP era chrome, in the manner of its default blue theme. Metrics
+   and colours were checked against XP.css (MIT, by Adam Hammad) and the
+   era's own system colours; no code, font or image from XP.css or from
+   Windows ships here. Glyphs are drawn in index.tsx and arrive as --xp-*
+   images; the fonts are Fira Sans and Fira Mono (OFL). */
+
+@font-face {
+  font-family: "Yesterdesk XP Sans";
+  src: url("./fonts/fira-sans-400.woff2") format("woff2");
+  font-weight: 400;
+  font-display: block;
+}
+@font-face {
+  font-family: "Yesterdesk XP Sans";
+  src: url("./fonts/fira-sans-700.woff2") format("woff2");
+  font-weight: 700;
+  font-display: block;
+}
+/* Libre Franklin's italic, for the few words XP set in a heavy italic: start, welcome. */
+@font-face {
+  font-family: "Yesterdesk XP Display";
+  src: url("./fonts/libre-franklin-italic.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: italic;
+  font-display: block;
+}
+@font-face {
+  font-family: "Yesterdesk XP Mono";
+  src: url("./fonts/fira-mono-400.woff2") format("woff2");
+  font-weight: 400;
+  font-display: block;
+}
+
+.xp {
+  --xp-face: #ece9d8;
+  --xp-face-lo: #aca899;
+  --xp-face-dd: #716f64;
+  --xp-paper: #ffffff;
+  --xp-ink: #000000;
+  --xp-gray-text: #aca899;
+  --xp-hl: #316ac5;
+  --xp-hl-ink: #ffffff;
+  --xp-tip: #ffffe1;
+  --xp-field: #7f9db9;
+  --xp-edge: #003c74;
+  --xp-desk: #004e98;
+  --xp-sep: #aca899;
+  --xp-link: #0046d5;
+  --xp-workspace: #808080;
+  /* The window frame: a deep blue edge round a brighter border, paler when the window is in the background. */
+  --xp-frame-edge: #0019cf;
+  --xp-frame: #0a5de8;
+  --xp-frame-edge-off: #6582d0;
+  --xp-frame-off: #7f9de4;
+  --xp-caption: linear-gradient(180deg, #3d95ff 0%, #0a5ce8 8%, #0055e5 20%, #0058ec 55%, #0063f8 84%, #006cff 93%, #0047cc 100%);
+  --xp-caption-off: linear-gradient(180deg, #b5c9f7 0%, #8ca8eb 8%, #7f9de4 22%, #7d9be3 58%, #89a6eb 86%, #93aeef 94%, #6e8bd8 100%);
+  --xp-btn: linear-gradient(180deg, #ffffff 0%, #f5f4ef 40%, #ecebe6 86%, #d6d0c5 100%);
+  --xp-btn-down: linear-gradient(180deg, #cdcac3 0%, #e3e3db 10%, #e5e5de 90%, #f2f2f1 100%);
+  /* Hover lights a button's rim orange; focus and the default button light it blue. */
+  --xp-glow-hover: inset -1px 1px #fff0cf, inset 1px 2px #fdd889, inset -2px 2px #fbc761, inset 2px -2px #e5a01a;
+  --xp-glow-focus: inset -1px 1px #cee7ff, inset 1px 2px #98b8ea, inset -2px 2px #bcd4f6, inset 1px -1px #89ade4, inset 2px -2px #89ade4;
+  --xp-menu-shadow: 2px 2px 3px rgb(0 0 0 / 0.32);
+  /* Minesweeper kept the classic grey board, as the era's game did. */
+  --xp-ms-face: #c0c0c0;
+  --xp-ms-hi: #ffffff;
+  --xp-ms-shadow: #808080;
+  --yd-grip: 4px;
+
+  font-family: "Yesterdesk XP Sans", system-ui, sans-serif;
+  font-size: 11px;
+  line-height: 14px;
+  color: var(--xp-ink);
+  color-scheme: light;
+  caret-color: var(--xp-ink);
+  accent-color: var(--xp-hl);
+  scrollbar-color: auto;
+  scrollbar-width: auto;
+}
+.xp ::selection {
+  background: var(--xp-hl);
+  color: var(--xp-hl-ink);
+}
+/* Resets carry no specificity, so any component rule below wins over them. */
+:where(.xp) :where(button, input, textarea, select) {
+  font: inherit;
+  color: inherit;
+  margin: 0;
+}
+:where(.xp) :where(button) {
+  border: 0;
+  background: none;
+  padding: 0;
+  cursor: default;
+}
+:where(.xp) :where(p) {
+  margin: 0;
+}
+
+/* ---------------------------- Scrollbars ---------------------------- */
+
+.xp ::-webkit-scrollbar {
+  width: 17px;
+  height: 17px;
+}
+.xp ::-webkit-scrollbar-corner {
+  background: var(--xp-face);
+}
+.xp ::-webkit-scrollbar-track:vertical {
+  background: linear-gradient(90deg, #eeede5 0%, #f6f5f0 30%, #fefefb 100%);
+}
+.xp ::-webkit-scrollbar-track:horizontal {
+  background: linear-gradient(180deg, #eeede5 0%, #f6f5f0 30%, #fefefb 100%);
+}
+.xp ::-webkit-scrollbar-thumb {
+  border: 1px solid var(--xp-paper);
+  border-radius: 3px;
+  background-clip: padding-box;
+  box-shadow: inset 0 0 0 1px #a9bff2;
+}
+.xp ::-webkit-scrollbar-thumb:vertical {
+  min-height: 24px;
+  background-image: var(--xp-grip-v), linear-gradient(90deg, #cad9fd 0%, #bccffb 45%, #aec4f7 100%);
+  background-position: center;
+  background-repeat: no-repeat;
+}
+.xp ::-webkit-scrollbar-thumb:horizontal {
+  min-width: 24px;
+  background-image: var(--xp-grip-h), linear-gradient(180deg, #cad9fd 0%, #bccffb 45%, #aec4f7 100%);
+  background-position: center;
+  background-repeat: no-repeat;
+}
+.xp ::-webkit-scrollbar-thumb:hover {
+  box-shadow: inset 0 0 0 1px #8fb0f6;
+}
+/* One arrow at each end. Chrome on macOS never matches the single-button state (the platform
+   has no scroll arrows), so the buttons are picked by position, which every platform honours. */
+.xp ::-webkit-scrollbar-button:start:decrement,
+.xp ::-webkit-scrollbar-button:end:increment {
+  display: block;
+  width: 17px;
+  height: 17px;
+  background-color: var(--xp-face);
+}
+.xp ::-webkit-scrollbar-button:start:increment,
+.xp ::-webkit-scrollbar-button:end:decrement {
+  display: none;
+}
+.xp ::-webkit-scrollbar-button:vertical:start:decrement {
+  background-image: var(--xp-sb-up);
+}
+.xp ::-webkit-scrollbar-button:vertical:end:increment {
+  background-image: var(--xp-sb-down);
+}
+.xp ::-webkit-scrollbar-button:horizontal:start:decrement {
+  background-image: var(--xp-sb-left);
+}
+.xp ::-webkit-scrollbar-button:horizontal:end:increment {
+  background-image: var(--xp-sb-right);
+}
+.xp ::-webkit-scrollbar-button:vertical:start:decrement:hover {
+  background-image: var(--xp-sb-up-hover);
+}
+.xp ::-webkit-scrollbar-button:vertical:end:increment:hover {
+  background-image: var(--xp-sb-down-hover);
+}
+.xp ::-webkit-scrollbar-button:horizontal:start:decrement:hover {
+  background-image: var(--xp-sb-left-hover);
+}
+.xp ::-webkit-scrollbar-button:horizontal:end:increment:hover {
+  background-image: var(--xp-sb-right-hover);
+}
+.xp ::-webkit-scrollbar-button:vertical:start:decrement:active {
+  background-image: var(--xp-sb-up-on);
+}
+.xp ::-webkit-scrollbar-button:vertical:end:increment:active {
+  background-image: var(--xp-sb-down-on);
+}
+.xp ::-webkit-scrollbar-button:horizontal:start:decrement:active {
+  background-image: var(--xp-sb-left-on);
+}
+.xp ::-webkit-scrollbar-button:horizontal:end:increment:active {
+  background-image: var(--xp-sb-right-on);
+}
+
+/* ----------------------------- Desktop ----------------------------- */
+
+.xp .yd-desktop {
+  background-color: var(--xp-desk);
+}
+.xp .yd-icon {
+  padding-top: 2px;
+}
+.xp .yd-icon-img {
+  width: 32px;
+  height: 32px;
+}
+/* A selected icon takes a wash of the selection blue, masked to its shape. */
+.xp :is(.yd-icon, .yd-fitem)[data-selected] .yd-icon-img::after,
+.xp .yd-icon[data-drop-hover] .yd-icon-img::after,
+.xp .yd-fitem[data-selected] .yd-fitem-img::after,
+.xp .yd-fitem[data-drop-hover] .yd-fitem-img::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--xp-hl);
+  opacity: 0.5;
+  -webkit-mask: var(--ico, none) center / 100% 100% no-repeat;
+  mask: var(--ico, none) center / 100% 100% no-repeat;
+}
+/* Labels sit straight on the picture with a drop shadow, the era's default. */
+.xp .yd-icon-label {
+  margin-top: 4px;
+  padding: 0 2px 1px;
+  color: var(--xp-paper);
+  text-shadow:
+    1px 1px 1px rgb(0 0 0 / 0.95),
+    0 0 2px rgb(0 0 0 / 0.6);
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+.xp .yd-icon[data-selected] .yd-icon-label,
+.xp .yd-icon[data-drop-hover] .yd-icon-label {
+  background: var(--xp-hl);
+  text-shadow: none;
+  -webkit-line-clamp: unset;
+}
+.xp .yd-icon:focus .yd-icon-label {
+  outline: 1px dotted var(--xp-paper);
+  outline-offset: -1px;
+}
+.xp .yd-rename {
+  margin-top: 4px;
+  width: 73px;
+  min-height: 16px;
+  padding: 0 2px;
+  border: 1px solid var(--xp-ink);
+  background: var(--xp-paper);
+  color: var(--xp-ink);
+  outline: none;
+}
+.xp .yd-outline {
+  box-sizing: border-box;
+  border: 2px solid rgb(0 0 0 / 0.5);
+  border-radius: 8px 8px 0 0;
+}
+/* The translucent selection rectangle, drawn in the selection blue. */
+.xp .yd-marquee {
+  box-sizing: border-box;
+  border: 1px solid var(--xp-hl);
+  background: rgb(49 106 197 / 0.3);
+}
+.xp .yd-ghost {
+  opacity: 0.55;
+}
+/* The caption that flies to the taskbar when a window is minimized. */
+.xp .yd-fly {
+  padding: 0 8px;
+  border-radius: 7px 7px 0 0;
+  background: var(--xp-caption);
+  color: var(--xp-paper);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 30px;
+  text-shadow: 1px 1px #0a1883;
+  box-shadow: 0 0 0 1px var(--xp-frame-edge);
+}
+
+/* ----------------------------- Windows ----------------------------- */
+
+.xp-frame {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 0 4px 4px;
+  border-radius: 8px 8px 0 0;
+  background: var(--xp-face);
+  box-shadow:
+    inset 0 0 0 1px var(--xp-frame-edge-off),
+    inset 0 0 0 4px var(--xp-frame-off);
+}
+.xp-frame[data-active] {
+  box-shadow:
+    inset 0 0 0 1px var(--xp-frame-edge),
+    inset 0 0 0 4px var(--xp-frame);
+}
+/* Maximized windows put their side borders past the screen's edges and square their corners, as the era did. */
+.xp .yd-win[data-maximized] .xp-frame {
+  inset: -4px -4px -4px;
+  border-radius: 0;
+}
+.xp .yd-win[data-maximized] .xp-title {
+  padding-top: 4px;
+  border-radius: 0;
+}
+.xp .yd-win[data-shaded] .xp-frame {
+  position: relative;
+}
+.xp-title {
+  flex: none;
+  height: 30px;
+  margin: 0 -4px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 5px 0 6px;
+  border-radius: 8px 8px 0 0;
+  background: var(--xp-caption-off);
+  box-shadow:
+    inset 1px 0 var(--xp-frame-edge-off),
+    inset -1px 0 var(--xp-frame-edge-off),
+    inset 0 1px var(--xp-frame-edge-off);
+  color: #e8eefb;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 16px;
+  white-space: nowrap;
+}
+.xp-frame[data-active] > .xp-title {
+  background: var(--xp-caption);
+  box-shadow:
+    inset 1px 0 var(--xp-frame-edge),
+    inset -1px 0 var(--xp-frame-edge),
+    inset 0 1px var(--xp-frame-edge),
+    inset 0 2px #67a6ff;
+  color: var(--xp-paper);
+  text-shadow: 1px 1px #0a1883;
+}
+.xp-sys {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  display: block;
+}
+.xp-sys img {
+  display: block;
+}
+.xp-title-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding-left: 1px;
+}
+.xp-caps {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.xp-cap {
+  width: 21px;
+  height: 21px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--xp-paper);
+  border-radius: 3px;
+  background: linear-gradient(135deg, #8ab4ff 0%, #3e80f8 30%, #1b5fe8 62%, #0f4ed8 100%);
+  box-shadow: inset -1px -1px 1px rgb(0 20 120 / 0.45);
+}
+.xp-cap img {
+  display: block;
+  filter: drop-shadow(0 0 0.5px rgb(0 0 0 / 0.4));
+}
+@media (hover: hover) {
+  .xp-cap:hover:not(:disabled) {
+    background: linear-gradient(135deg, #a6c6ff 0%, #5c96ff 30%, #2f72f6 62%, #1d5fe8 100%);
+  }
+  .xp-cap-close:hover {
+    background: linear-gradient(135deg, #ffb294 0%, #f36f47 32%, #dc4a1f 66%, #c63a12 100%);
+  }
+}
+.xp-cap:active:not(:disabled) {
+  background: linear-gradient(135deg, #0d3fae 0%, #1a56d6 45%, #3a7cf2 100%);
+  box-shadow: inset 1px 1px 2px rgb(0 10 80 / 0.6);
+}
+.xp-cap-close {
+  margin-left: 2px;
+  background: linear-gradient(135deg, #f7a07f 0%, #e45f35 32%, #cd4116 66%, #b93510 100%);
+  box-shadow: inset -1px -1px 1px rgb(110 20 0 / 0.45);
+}
+.xp-cap-close:active {
+  background: linear-gradient(135deg, #9f2a08 0%, #c63c12 45%, #e2643a 100%);
+  box-shadow: inset 1px 1px 2px rgb(80 10 0 / 0.6);
+}
+.xp-cap:disabled img {
+  opacity: 0.45;
+}
+/* Behind another window, the buttons keep their shape and lose their colour. */
+.xp-frame:not([data-active]) .xp-cap {
+  border-color: rgb(255 255 255 / 0.75);
+  background: linear-gradient(135deg, #b6cbf7 0%, #93aeef 45%, #829fe8 100%);
+  box-shadow: none;
+}
+.xp-frame:not([data-active]) .xp-cap img {
+  opacity: 0.85;
+}
+.xp-client {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.xp .yd-win[data-shaded] .xp-client {
+  display: none;
+}
+
+/* ------------------------------ Menus ------------------------------ */
+
+.xp .yd-win .ydm-bar {
+  flex: none;
+  height: 20px;
+  margin: 0 0 1px;
+  padding-left: 1px;
+  background: var(--xp-face);
+  box-shadow: 0 1px var(--xp-paper);
+}
+.xp .ydm-trigger {
+  padding: 0 7px;
+  height: 20px;
+}
+.xp .ydm-trigger:is([data-popup-open], :focus-visible) {
+  background: var(--xp-hl);
+  color: var(--xp-hl-ink);
+}
+.xp .ydm-mn {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 2px;
+  text-decoration-skip-ink: none;
+}
+.xp .ydm-popup {
+  min-width: 120px;
+  padding: 2px;
+  background: var(--xp-paper);
+  border: 1px solid var(--xp-sep);
+  box-shadow: var(--xp-menu-shadow);
+  color: var(--xp-ink);
+}
+.xp .ydm-item {
+  position: relative;
+  height: 19px;
+  padding-right: 20px;
+}
+.xp .ydm-item[data-default] {
+  font-weight: 700;
+}
+.xp .ydm-item[data-highlighted] {
+  background: var(--xp-hl);
+  color: var(--xp-hl-ink);
+}
+.xp .ydm-item[data-disabled] {
+  color: var(--xp-gray-text);
+}
+.xp .ydm-check {
+  flex: none;
+  align-self: stretch;
+  width: 20px;
+  background: center no-repeat;
+}
+.xp .ydm-item[data-checked] .ydm-check {
+  background-image: var(--xp-check);
+}
+.xp .ydm-item[data-checked][data-radio] .ydm-check {
+  background-image: var(--xp-bullet);
+}
+.xp .ydm-item[data-checked][data-highlighted] .ydm-check {
+  background-image: var(--xp-check-w);
+}
+.xp .ydm-item[data-checked][data-radio][data-highlighted] .ydm-check {
+  background-image: var(--xp-bullet-w);
+}
+.xp .ydm-sc {
+  padding-left: 24px;
+}
+.xp .ydm-arrow {
+  position: absolute;
+  right: 7px;
+  top: 50%;
+  width: 4px;
+  height: 7px;
+  margin-top: -4px;
+  background: var(--xp-arrow) center no-repeat;
+}
+.xp .ydm-item[data-highlighted] .ydm-arrow {
+  background-image: var(--xp-arrow-w);
+}
+.xp .ydm-sep {
+  height: 0;
+  margin: 3px 1px;
+  border-top: 1px solid var(--xp-sep);
+}
+/* Items with icons put the icon where the check goes. */
+.xp .ydm-item:has(> .ydm-icon) {
+  height: 22px;
+  padding-left: 3px;
+}
+.xp .ydm-item:has(> .ydm-icon) .ydm-check {
+  display: none;
+}
+.xp .ydm-item > .ydm-icon {
+  margin-right: 7px;
+}
+
+/* The Start menu: two columns under the owner's picture, programs on white
+   at the left and places on pale blue at the right, and Turn Off Computer in
+   the band along the bottom. The right column starts at My Documents. */
+.xp .ydm-popup[data-menu="start"] {
+  position: relative;
+  display: block;
+  width: 380px;
+  padding: 62px 0 42px;
+  border: 1px solid #1e57c9;
+  border-radius: 7px 7px 0 0;
+  overflow: hidden;
+  columns: 2;
+  column-gap: 0;
+  background: linear-gradient(90deg, var(--xp-paper) 0 50%, #d3e5fa 50% 100%);
+  box-shadow: 2px 2px 6px rgb(0 0 0 / 0.4);
+}
+.xp .ydm-popup[data-menu="start"]::before {
+  content: "Owner";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 62px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  padding: 0 0 2px 62px;
+  border-bottom: 2px solid #f29a3a;
+  background:
+    var(--xp-user) 7px 7px / 48px 48px no-repeat,
+    linear-gradient(180deg, #1868ce 0%, #0e60cb 12%, #0e60cb 20%, #1164cf 32%, #1667cf 33%, #1b6cd3 47%, #1e70d9 54%, #2476dc 60%, #297ae0 65%, #3482e3 77%, #3786e5 79%, #428ee9 90%, #4791eb 100%);
+  color: var(--xp-paper);
+  font-size: 15px;
+  font-weight: 700;
+  text-shadow: 1px 1px 1px rgb(10 24 131 / 0.85);
+}
+.xp .ydm-popup[data-menu="start"]::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 42px;
+  background: linear-gradient(180deg, #4282d6 0%, #3b85e0 4%, #418ae3 8%, #418ae3 50%, #3780df 80%, #3176d5 100%);
+  box-shadow: inset 0 1px #6ea6ec;
+}
+.xp .ydm-popup[data-menu="start"] > .ydm-item {
+  height: 36px;
+  padding: 0 8px 0 6px;
+  break-inside: avoid;
+}
+.xp .ydm-popup[data-menu="start"] > .ydm-item > .ydm-icon {
+  width: 32px;
+  height: 32px;
+  margin-right: 8px;
+}
+.xp .ydm-popup[data-menu="start"] > .ydm-sep {
+  margin: 3px 10px;
+  border-top-color: #d6d3cb;
+  break-inside: avoid;
+}
+/* The right column: places, two lines of icon per row, the first four in bold. */
+.xp .ydm-popup[data-menu="start"] > [data-id="my-documents"] {
+  break-before: column;
+}
+.xp .ydm-popup[data-menu="start"] > :is([data-id="my-documents"], [data-id="recent"], [data-id="my-pictures"], [data-id="my-computer"], [data-id="control-panel"], [data-id="display"], [data-id="help"]) {
+  height: 30px;
+  color: #00136b;
+}
+.xp .ydm-popup[data-menu="start"] > :is([data-id="my-documents"], [data-id="recent"], [data-id="my-pictures"], [data-id="my-computer"]) {
+  font-weight: 700;
+}
+.xp .ydm-popup[data-menu="start"] > :is([data-id="my-documents"], [data-id="recent"], [data-id="my-pictures"], [data-id="my-computer"], [data-id="control-panel"], [data-id="display"], [data-id="help"]) > .ydm-icon {
+  width: 24px;
+  height: 24px;
+}
+.xp .ydm-popup[data-menu="start"] > [data-id="my-computer"] + .ydm-sep,
+.xp .ydm-popup[data-menu="start"] > [data-id="display"] + .ydm-sep {
+  border-top-color: #a9c5ec;
+}
+.xp .ydm-popup[data-menu="start"] > .ydm-item[data-highlighted] {
+  background: var(--xp-hl);
+  color: var(--xp-hl-ink);
+}
+/* All Programs sits at the foot of the left column behind its own rule, with a green arrow. */
+.xp .ydm-popup[data-menu="start"] > [data-id="all-programs"] {
+  height: 32px;
+  justify-content: center;
+  font-weight: 700;
+}
+.xp .ydm-popup[data-menu="start"] > [data-id="all-programs"] .ydm-label {
+  flex: none;
+}
+.xp .ydm-popup[data-menu="start"] > [data-id="all-programs"] > .ydm-icon {
+  order: 2;
+  width: 20px;
+  height: 20px;
+  margin: 0 0 0 8px;
+}
+.xp .ydm-popup[data-menu="start"] > [data-id="all-programs"] > .ydm-arrow {
+  display: none;
+}
+/* Turn Off Computer: a button in the bottom band. */
+.xp .ydm-popup[data-menu="start"] > [data-id="shutdown"] {
+  position: absolute;
+  right: 8px;
+  bottom: 6px;
+  z-index: 1;
+  height: 30px;
+  padding: 0 8px 0 4px;
+  border-radius: 3px;
+  color: var(--xp-paper);
+  text-shadow: 1px 1px rgb(10 24 131 / 0.6);
+}
+.xp .ydm-popup[data-menu="start"] > [data-id="shutdown"] > .ydm-icon {
+  width: 22px;
+  height: 22px;
+  margin-right: 6px;
+}
+.xp .ydm-popup[data-menu="start"] > [data-id="shutdown"][data-highlighted] {
+  background: rgb(255 255 255 / 0.18);
+  color: var(--xp-paper);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.4);
+}
+.xp .ydm-popup[data-menu="start"] > [data-id="help"] + .ydm-sep {
+  display: none;
+}
+
+/* ---------------------------- Taskbar ---------------------------- */
+
+.xp-taskbar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 10000;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding-right: 0;
+  background: linear-gradient(180deg, #3f8cf3 0%, #2c6fe6 6%, #245edb 14%, #245edb 84%, #1f53c8 92%, #1941a5 100%);
+  box-shadow: inset 0 1px #5b9cf7;
+  color: var(--xp-paper);
+}
+.xp-start {
+  flex: none;
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0 22px 1px 9px;
+  margin-right: 6px;
+  border-radius: 0 12px 12px 0;
+  background: linear-gradient(180deg, #3c9e3c 0%, #52b552 10%, #3c9e3c 30%, #359635 70%, #2d872d 88%, #246e24 100%);
+  box-shadow:
+    inset -2px -1px 3px rgb(0 40 0 / 0.5),
+    inset 0 1px rgb(255 255 255 / 0.35),
+    1px 0 2px rgb(0 0 0 / 0.35);
+  color: var(--xp-paper);
+  font-family: "Yesterdesk XP Display", "Libre Franklin Variable", sans-serif;
+  font-size: 19px;
+  font-style: italic;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+  text-shadow: 1px 1px 2px rgb(0 0 0 / 0.55);
+}
+.xp-start img {
+  display: block;
+  flex: none;
+  filter: drop-shadow(1px 1px 1px rgb(0 0 0 / 0.4));
+}
+@media (hover: hover) {
+  .xp-start:hover {
+    background: linear-gradient(180deg, #4ab04a 0%, #62c562 10%, #4ab04a 30%, #42a642 70%, #379637 88%, #2c7c2c 100%);
+  }
+}
+.xp-start[data-popup-open],
+.xp-start:active {
+  background: linear-gradient(180deg, #1f6b1f 0%, #2a822a 14%, #2e8b2e 70%, #297d29 100%);
+  box-shadow:
+    inset 1px 1px 3px rgb(0 30 0 / 0.65),
+    1px 0 2px rgb(0 0 0 / 0.35);
+}
+.xp-start:focus-visible {
+  outline: 1px dotted var(--xp-paper);
+  outline-offset: -4px;
+}
+.xp-tasks {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  gap: 3px;
+  padding-top: 1px;
+}
+.xp-task {
+  flex: 0 1 160px;
+  min-width: 26px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0 8px 0 7px;
+  border-radius: 3px;
+  background: linear-gradient(180deg, #4b95f8 0%, #3c81f3 12%, #3779ee 85%, #2f6ade 100%);
+  box-shadow:
+    inset 0 0 0 1px rgb(0 20 110 / 0.35),
+    inset 1px 1px rgb(255 255 255 / 0.25);
+  color: var(--xp-paper);
+}
+.xp-task img {
+  display: block;
+  flex: none;
+}
+.xp-task span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+@media (hover: hover) {
+  .xp-task:hover {
+    background: linear-gradient(180deg, #62a6ff 0%, #529cff 12%, #4a91fb 85%, #3c80f0 100%);
+  }
+}
+.xp-task[aria-pressed="true"] {
+  background: linear-gradient(180deg, #1a48b4 0%, #1e52b7 20%, #1e53bc 85%, #2a63cc 100%);
+  box-shadow:
+    inset 0 0 0 1px rgb(0 10 70 / 0.55),
+    inset 1px 1px 2px rgb(0 10 60 / 0.6);
+  font-weight: 700;
+}
+.xp-task:focus-visible {
+  outline: 1px dotted var(--xp-paper);
+  outline-offset: -4px;
+}
+.xp-tray {
+  flex: none;
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 12px 0 10px;
+  background: linear-gradient(180deg, #19b9f3 0%, #11a3ef 8%, #0f8fe3 50%, #0e8ae1 90%, #0b6dc4 100%);
+  box-shadow:
+    inset 1px 0 #095bc9,
+    inset 2px 0 rgb(255 255 255 / 0.25);
+}
+.xp-tray-btn {
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+}
+.xp-tray-btn img {
+  display: block;
+}
+.xp-tray-btn:focus-visible {
+  outline: 1px dotted var(--xp-paper);
+}
+.xp-clock {
+  white-space: nowrap;
+  text-shadow: 1px 1px rgb(0 0 0 / 0.25);
+}
+
+/* ------------------------- Shared controls ------------------------- */
+
+.xp .yd-btn {
+  min-width: 75px;
+  height: 23px;
+  padding: 0 10px;
+  border: 1px solid var(--xp-edge);
+  border-radius: 3px;
+  background: var(--xp-btn);
+}
+.xp .yd-btn[data-default],
+.xp .yd-btn:focus-visible {
+  box-shadow: var(--xp-glow-focus);
+}
+@media (hover: hover) {
+  .xp .yd-btn:hover:not(:disabled) {
+    box-shadow: var(--xp-glow-hover);
+  }
+}
+.xp .yd-btn:active:not(:disabled) {
+  background: var(--xp-btn-down);
+  box-shadow: none;
+}
+.xp .yd-btn:focus-visible {
+  outline: 1px dotted var(--xp-ink);
+  outline-offset: -4px;
+}
+.xp .yd-btn:disabled {
+  border-color: #c9c7ba;
+  background: #f5f4ea;
+  color: var(--xp-gray-text);
+}
+.xp .yd-input {
+  min-width: 0;
+  height: 21px;
+  padding: 2px 4px;
+  border: 1px solid var(--xp-field);
+  background: var(--xp-paper);
+  outline: none;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.xp .yd-sunken {
+  background: var(--xp-paper);
+  border: 1px solid var(--xp-field);
+}
+.xp .yd-radios {
+  display: grid;
+  gap: 6px;
+  margin-top: 10px;
+}
+.xp .yd-radio {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: max-content;
+}
+.xp .yd-radio input {
+  appearance: none;
+  -webkit-appearance: none;
+  flex: none;
+  width: 13px;
+  height: 13px;
+  background: var(--xp-radio) center no-repeat;
+  outline: none;
+}
+.xp .yd-radio input:checked {
+  background-image: var(--xp-radio-on);
+}
+.xp .yd-radio:has(input:focus-visible) .yd-radio-label {
+  outline: 1px dotted var(--xp-ink);
+  outline-offset: 1px;
+}
+
+/* ----------------------------- Dialogs ----------------------------- */
+
+.xp .yd-dialog {
+  background: var(--xp-face);
+}
+.xp .yd-dlg {
+  display: flex;
+  flex-direction: column;
+  width: max-content;
+  min-width: 220px;
+  max-width: 440px;
+  padding: 14px 12px 12px;
+  gap: 16px;
+}
+.xp .yd-alert-body {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 0 4px 0 2px;
+}
+.xp .yd-alert-icon {
+  flex: none;
+  display: block;
+}
+.xp .yd-alert-text {
+  padding-top: 8px;
+  overflow-wrap: anywhere;
+}
+.xp .yd-alert-text p + p {
+  margin-top: 8px;
+}
+.xp .yd-btnrow {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+}
+
+/* Turn off computer: no title bar, a deep blue band with the question,
+   periwinkle round the two big buttons, and Cancel in the band below. The
+   rest of the screen fades to grey behind it. */
+.xp .yd-win:has(.yd-shutdown) .xp-frame {
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: 0 0 0 1px #0a2a7a;
+}
+.xp .yd-win:has(.yd-shutdown) .xp-title {
+  display: none;
+}
+.xp:has(.yd-shutdown) :is(.yd-desktop, .xp-taskbar, .yd-win:not(:has(.yd-shutdown))) {
+  filter: grayscale(1);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .xp :is(.yd-desktop, .xp-taskbar, .yd-win) {
+    transition: filter 900ms ease-out;
+  }
+}
+.xp .yd-shutdown {
+  background: #5a7edc;
+}
+.xp .yd-shutdown .yd-dlg {
+  width: 100%;
+  min-width: 0;
+  max-width: none;
+  padding: 0;
+  gap: 0;
+}
+.xp .yd-shutdown .yd-alert-body {
+  flex-direction: row-reverse;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  height: 52px;
+  padding: 0 14px 0 16px;
+  background: linear-gradient(180deg, #0a3ba6 0%, #00309c 100%);
+  box-shadow: inset 0 -2px #4d76d8;
+}
+.xp .yd-shutdown .yd-alert-icon {
+  width: 32px;
+  height: 32px;
+}
+.xp .yd-shutdown .yd-alert-text {
+  padding: 0;
+  color: var(--xp-paper);
+  font-size: 19px;
+  line-height: 24px;
+  text-shadow: 1px 1px rgb(0 0 0 / 0.35);
+}
+.xp .yd-bigchoices {
+  display: flex;
+  justify-content: center;
+  gap: 52px;
+  padding: 22px 0 18px;
+  background: linear-gradient(90deg, #5a7edc 0%, #7f9dec 50%, #5a7edc 100%);
+}
+.xp .yd-bigchoice {
+  display: grid;
+  justify-items: center;
+  gap: 7px;
+  color: var(--xp-paper);
+  font-size: 12px;
+  text-shadow: 1px 1px rgb(0 20 90 / 0.5);
+}
+.xp .yd-bigchoice img {
+  display: block;
+  width: 34px;
+  height: 34px;
+  border-radius: 6px;
+}
+@media (hover: hover) {
+  .xp .yd-bigchoice:hover img {
+    filter: brightness(1.15) saturate(1.1);
+    box-shadow: 0 0 0 2px rgb(255 255 255 / 0.55);
+  }
+}
+.xp .yd-bigchoice:active img {
+  filter: brightness(0.9);
+  translate: 1px 1px;
+}
+.xp .yd-bigchoice:focus-visible {
+  outline: 1px dotted var(--xp-paper);
+  outline-offset: 3px;
+}
+.xp .yd-shutdown .yd-btnrow {
+  justify-content: flex-end;
+  padding: 9px 12px;
+  background: #00309c;
+  box-shadow: inset 0 2px #2353c4;
+}
+
+/* Open and Save As. */
+.xp .yd-filedlg {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-rows: auto 1fr auto auto;
+  gap: 7px 10px;
+  padding: 9px 10px 11px;
+}
+.xp .yd-fd-look {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.xp .yd-fd-label {
+  flex: none;
+  width: 74px;
+}
+.xp .yd-fd-folder {
+  position: relative;
+  flex: 0 1 220px;
+  min-width: 0;
+  height: 22px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 20px 0 4px;
+  border: 1px solid var(--xp-field);
+  background: var(--xp-paper);
+  text-align: left;
+}
+.xp .yd-fd-folder span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.xp .yd-fd-folder::after {
+  content: "";
+  position: absolute;
+  right: 1px;
+  top: 1px;
+  width: 17px;
+  height: 18px;
+  background: var(--xp-sb-down) center / 17px 18px no-repeat;
+}
+@media (hover: hover) {
+  .xp .yd-fd-folder:hover::after {
+    background-image: var(--xp-sb-down-hover);
+  }
+}
+.xp .yd-fd-folder[data-popup-open]::after {
+  background-image: var(--xp-sb-down-on);
+}
+.xp .yd-fd-folder:focus-visible span {
+  background: var(--xp-hl);
+  color: var(--xp-hl-ink);
+  outline: 1px dotted var(--xp-paper);
+}
+.xp .yd-fd-up.yd-btn {
+  min-width: 0;
+  width: 26px;
+  height: 24px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border-color: transparent;
+  background: none;
+}
+@media (hover: hover) {
+  .xp .yd-fd-up.yd-btn:hover:not(:disabled) {
+    border-color: #cecec3;
+    background: var(--xp-btn);
+    box-shadow: none;
+  }
+}
+.xp .yd-fd-up img {
+  display: block;
+}
+.xp .yd-fd-up:disabled img {
+  opacity: 0.45;
+  filter: grayscale(1);
+}
+.xp .yd-fd-list {
+  grid-column: 1 / -1;
+  min-height: 0;
+  padding: 3px;
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-rows: repeat(auto-fill, 18px);
+  grid-auto-columns: max-content;
+  gap: 0 14px;
+  align-content: start;
+  overflow-y: hidden;
+  outline: none;
+}
+.xp .yd-fd-item {
+  height: 18px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding-left: 2px;
+  max-width: 200px;
+}
+.xp .yd-fd-item img {
+  display: block;
+  flex: none;
+}
+.xp .yd-fd-name {
+  padding: 0 2px 1px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.xp .yd-fd-item[data-selected] .yd-fd-name {
+  background: var(--xp-hl);
+  color: var(--xp-hl-ink);
+}
+.xp .yd-fd-list:focus-visible .yd-fd-item[data-selected] .yd-fd-name {
+  outline: 1px dotted var(--xp-paper);
+  outline-offset: -1px;
+}
+.xp .yd-fd-namerow,
+.xp .yd-fd-typerow {
+  grid-column: 1;
+  display: grid;
+  grid-template-columns: 80px 1fr;
+  align-items: center;
+}
+.xp .yd-fd-buttons {
+  grid-column: 2;
+  grid-row: 3 / span 2;
+  flex-direction: column;
+  justify-content: flex-start;
+}
+.xp .yd-fd-type {
+  display: block;
+  color: var(--xp-ink);
+}
+
+/* ------------------------------ Notepad ------------------------------ */
+
+.xp .yd-text {
+  flex: 1 1 auto;
+}
+.xp .yd-text-area {
+  flex: 1 1 auto;
+  width: 100%;
+  min-height: 0;
+  margin: 0;
+  padding: 1px 3px;
+  border: 1px solid var(--xp-field);
+  outline: none;
+  background: var(--xp-paper);
+  font-family: "Yesterdesk XP Mono", ui-monospace, monospace;
+  font-size: 12px;
+  line-height: 15px;
+  white-space: pre;
+  tab-size: 8;
+}
+.xp .yd-text[data-wrap] .yd-text-area {
+  white-space: pre-wrap;
+}
+
+/* --------------------------- Folders --------------------------- */
+
+.xp .yd-files {
+  flex: 1 1 auto;
+  gap: 0;
+}
+.xp .yd-files-pane {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--xp-paper);
+  border: 1px solid var(--xp-field);
+  padding: 2px;
+}
+.xp .yd-files-items {
+  flex: 1 1 auto;
+  min-height: 0;
+  outline: none;
+  align-content: start;
+}
+.xp .yd-files-items[data-view="icons"] {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, 78px);
+  grid-auto-rows: 74px;
+  padding: 6px 4px;
+}
+.xp .yd-files-items[data-view="list"] {
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-rows: repeat(auto-fill, 18px);
+  grid-auto-columns: max-content;
+  gap: 0 18px;
+  padding: 3px;
+  overflow-y: hidden;
+}
+.xp .yd-files-items[data-view="details"] {
+  display: flex;
+  flex-direction: column;
+}
+.xp .yd-fitem {
+  position: relative;
+  outline: none;
+}
+.xp .yd-files-items[data-view="icons"] .yd-fitem {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 2px;
+}
+.xp .yd-fitem-img {
+  position: relative;
+  display: block;
+  flex: none;
+}
+.xp .yd-fitem-img img {
+  display: block;
+}
+.xp .yd-fitem-label {
+  padding: 0 2px 1px;
+  overflow-wrap: anywhere;
+}
+.xp .yd-files-items[data-view="icons"] .yd-fitem-label {
+  margin-top: 4px;
+  max-width: 76px;
+  text-align: center;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+.xp .yd-files-items[data-view="icons"] .yd-fitem[data-selected] .yd-fitem-label {
+  -webkit-line-clamp: unset;
+}
+.xp .yd-files-items:is([data-view="list"], [data-view="details"]) .yd-fitem {
+  height: 18px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding-left: 2px;
+}
+.xp .yd-files-items:is([data-view="list"], [data-view="details"]) .yd-fitem-label {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.xp .yd-fitem[data-selected] .yd-fitem-label,
+.xp .yd-fitem[data-drop-hover] .yd-fitem-label {
+  background: var(--xp-hl);
+  color: var(--xp-hl-ink);
+}
+.xp .yd-fitem:focus .yd-fitem-label {
+  outline: 1px dotted var(--xp-ink);
+  outline-offset: -1px;
+}
+.xp .yd-fitem[data-selected]:focus .yd-fitem-label {
+  outline-color: var(--xp-paper);
+}
+/* Column headers: pale buttons that take an orange rule along the bottom under the pointer. */
+.xp .yd-files-head {
+  display: flex;
+  flex: none;
+  height: 19px;
+}
+.xp .yd-files-col {
+  height: 19px;
+  padding: 0 6px;
+  text-align: left;
+  background: linear-gradient(180deg, #ffffff 0%, #f7f6f1 60%, #ebeadb 100%);
+  box-shadow:
+    inset -1px 0 #d6d2c2,
+    inset -2px 0 var(--xp-paper),
+    inset 0 -3px #e2decd;
+  white-space: nowrap;
+  overflow: hidden;
+}
+@media (hover: hover) {
+  .xp .yd-files-col:hover {
+    box-shadow:
+      inset -1px 0 #d6d2c2,
+      inset 0 -3px #f9b119;
+  }
+}
+.xp .yd-files-col:active {
+  background: #dedcd0;
+  box-shadow: inset -1px 0 #d6d2c2;
+}
+.xp :is(.yd-files-col, .yd-fitem > span).yd-fcol-name,
+.xp .yd-files-col.yd-fcol-name {
+  flex: 0 0 180px;
+}
+.xp :is(.yd-files-col, .yd-fitem > span).yd-fcol-size {
+  flex: 0 0 70px;
+  text-align: right;
+}
+.xp :is(.yd-files-col, .yd-fitem > span).yd-fcol-type {
+  flex: 0 0 120px;
+}
+.xp :is(.yd-files-col, .yd-fitem > span).yd-fcol-date {
+  flex: 0 0 128px;
+}
+.xp .yd-files-items[data-view="details"] .yd-fitem > :is(.yd-fitem-label) {
+  flex: 0 1 157px;
+  min-width: 0;
+  margin-right: auto;
+}
+.xp .yd-files-items[data-view="details"] .yd-fitem {
+  gap: 0;
+}
+.xp .yd-files-items[data-view="details"] .yd-fitem-img {
+  margin-right: 4px;
+}
+.xp .yd-files-items[data-view="details"] .yd-fitem > span:not(.yd-fitem-img, .yd-fitem-label) {
+  padding: 0 6px;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.xp .yd-statusbar {
+  flex: none;
+  display: flex;
+  gap: 0;
+  margin: 2px 0 0;
+  padding: 0 4px;
+  background: var(--xp-face);
+  box-shadow: inset 0 1px var(--xp-paper);
+}
+.xp .yd-status-cell {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 21px;
+  padding: 4px 6px 3px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.xp .yd-status-cell + .yd-status-cell {
+  flex: 0 0 38%;
+  box-shadow: inset 1px 0 var(--xp-face-lo), inset 2px 0 var(--xp-paper);
+}
+
+/* Explorer: the folder tree beside the folder's contents. */
+.xp .yd-explorer {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.xp .yd-explorer-head {
+  flex: none;
+  display: grid;
+  grid-template-columns: 36% 1fr;
+  gap: 4px;
+  margin-bottom: 3px;
+}
+.xp .yd-explorer-head > span {
+  height: 22px;
+  padding: 4px 6px;
+  border: 1px solid var(--xp-field);
+  background: linear-gradient(180deg, #ffffff 0%, #ecebe5 100%);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.xp .yd-explorer-panes {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 36% 1fr;
+  gap: 4px;
+}
+.xp .yd-explorer-panes > .yd-files-items {
+  background: var(--xp-paper);
+  border: 1px solid var(--xp-field);
+  padding: 4px;
+}
+.xp .yd-tree {
+  min-height: 0;
+  padding: 3px 2px;
+  background: var(--xp-paper);
+  border: 1px solid var(--xp-field);
+  outline: none;
+}
+.xp .yd-tree-item {
+  outline: none;
+}
+.xp .yd-tree-row {
+  height: 19px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding-left: calc(var(--level, 0) * 19px + 3px);
+  white-space: nowrap;
+}
+.xp .yd-tree-row img {
+  display: block;
+  flex: none;
+}
+.xp .yd-tree-box {
+  flex: none;
+  width: 9px;
+  height: 9px;
+}
+.xp .yd-tree-box[data-state="closed"] {
+  background: var(--xp-plus);
+}
+.xp .yd-tree-box[data-state="open"] {
+  background: var(--xp-minus);
+}
+.xp .yd-tree-label {
+  padding: 0 2px 1px;
+}
+.xp .yd-tree-row[data-current] .yd-tree-label {
+  background: var(--xp-hl);
+  color: var(--xp-hl-ink);
+}
+.xp .yd-tree-item:focus > .yd-tree-row .yd-tree-label {
+  outline: 1px dotted var(--xp-paper);
+  outline-offset: -1px;
+}
+
+/* ------------------------- Boot and shutdown ------------------------- */
+
+.xp-boot,
+.xp-shutdown {
+  position: absolute;
+  inset: 0;
+  background: #000;
+  cursor: default;
+}
+.xp-boot-black {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+.xp-boot-mark {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: -70px;
+}
+.xp-boot-mark img {
+  width: 84px;
+  height: 84px;
+}
+.xp-boot-word {
+  font-family: "Libre Franklin Variable", "Yesterdesk XP Sans", sans-serif;
+  font-size: 46px;
+  line-height: 1;
+  font-weight: 700;
+  letter-spacing: -0.8px;
+  color: var(--xp-paper);
+}
+.xp-boot-word sup {
+  margin-left: 4px;
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: 0;
+  color: #ff8a1c;
+  vertical-align: 24px;
+}
+/* The progress track: a rounded well with three blue blocks marching through it. */
+.xp-boot-track {
+  position: absolute;
+  left: calc(50% - 76px);
+  top: calc(50% + 44px);
+  width: 152px;
+  height: 16px;
+  padding: 2px;
+  box-sizing: border-box;
+  overflow: hidden;
+  border: 1px solid #b2b2b2;
+  border-radius: 4px;
+  display: flex;
+  gap: 2px;
+}
+.xp-boot-track i {
+  flex: none;
+  width: 8px;
+  height: 100%;
+  border-radius: 1px;
+  background: linear-gradient(180deg, #2838c7 0%, #6f8bff 45%, #3b62ff 55%, #1c2ea5 100%);
+  translate: 0 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .xp-boot:not([data-reduced]) .xp-boot-track i {
+    animation: xp-march 2s linear infinite;
+  }
+}
+@keyframes xp-march {
+  from {
+    translate: -32px 0;
+  }
+  to {
+    translate: 152px 0;
+  }
+}
+.xp-welcome {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  background: #5a7edc;
+}
+.xp-welcome-band {
+  flex: 0 0 76px;
+  position: relative;
+  background: #00309c;
+}
+.xp-welcome-band:not(.xp-welcome-foot)::after,
+.xp-welcome-foot::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 2px;
+}
+.xp-welcome-band:not(.xp-welcome-foot)::after {
+  bottom: -2px;
+  background: linear-gradient(90deg, rgb(255 255 255 / 0) 0%, #a7bdf2 30%, #ffffff 50%, #a7bdf2 70%, rgb(255 255 255 / 0) 100%);
+}
+.xp-welcome-foot::before {
+  top: -2px;
+  background: linear-gradient(90deg, rgb(249 151 54 / 0) 0%, #f2a149 25%, #ffcf8a 50%, #f2a149 75%, rgb(249 151 54 / 0) 100%);
+}
+.xp-welcome-mid {
+  flex: 1 1 auto;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 14px;
+  background: radial-gradient(ellipse 60% 70% at 32% 42%, #8eaaf0 0%, #6c8de2 50%, #5a7edc 100%);
+}
+.xp-welcome-title {
+  font-family: "Yesterdesk XP Display", "Libre Franklin Variable", sans-serif;
+  font-size: 54px;
+  line-height: 1;
+  font-style: italic;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+  color: var(--xp-paper);
+  text-shadow: 2px 2px 3px rgb(10 30 110 / 0.45);
+}
+.xp-shutdown .xp-welcome-title {
+  font-size: 34px;
+}
+.xp-welcome-status {
+  font-size: 15px;
+  line-height: 20px;
+  color: var(--xp-paper);
+  text-shadow: 1px 1px 2px rgb(10 30 110 / 0.5);
+}
+
+/* ------------------------- Property sheets ------------------------- */
+
+.xp .yd-tabs {
+  display: flex;
+  padding-left: 2px;
+  margin-bottom: -1px;
+  position: relative;
+  z-index: 1;
+}
+.xp .yd-tab {
+  padding: 3px 8px 3px;
+  margin-top: 2px;
+  border: 1px solid #919b9c;
+  border-bottom: 0;
+  border-radius: 3px 3px 0 0;
+  background: linear-gradient(180deg, #ffffff 0%, #fcfcfe 40%, #ecebe6 100%);
+}
+@media (hover: hover) {
+  .xp .yd-tab:hover {
+    box-shadow:
+      inset 0 2px #ffc83c,
+      inset 0 3px #f9b119;
+  }
+}
+.xp .yd-tab[aria-selected="true"] {
+  margin: 0 -2px 0;
+  padding: 4px 10px 6px;
+  background: #fcfcfe;
+  box-shadow:
+    inset 0 2px #ffc83c,
+    inset 0 3px #e6a10b;
+}
+.xp .yd-tab:focus-visible .yd-tab-label,
+.xp .yd-tab:focus-visible {
+  outline: 1px dotted var(--xp-ink);
+  outline-offset: -3px;
+}
+.xp .yd-tabpanel {
+  padding: 12px 10px 10px;
+  border: 1px solid #919b9c;
+  background: linear-gradient(180deg, #fcfcfe 0%, #f4f3ee 100%);
+  box-shadow: 1px 1px 0 #d0cebf;
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+}
+.xp .yd-group {
+  margin: 0;
+  padding: 8px 9px 7px;
+  border: 1px solid #d0d0bf;
+  border-radius: 4px;
+  display: grid;
+  gap: 6px;
+}
+.xp .yd-group legend {
+  padding: 0 3px;
+  margin-left: 4px;
+  color: var(--xp-link);
+}
+.xp .yd-group:disabled .yd-radio-label {
+  color: var(--xp-gray-text);
+}
+
+/* ------------------------------ Display ------------------------------ */
+
+.xp .yd-display-dlg {
+  gap: 8px;
+  padding: 8px 7px 7px;
+}
+/* A flat-panel monitor drawn in the era's silver, the preview its screen. */
+.xp .yd-monitor {
+  position: relative;
+  padding: 11px 12px 18px;
+  margin-bottom: 16px;
+  border-radius: 6px;
+  background: linear-gradient(180deg, #f6f6f6 0%, #d9d9d9 55%, #c3c3c3 100%);
+  box-shadow:
+    inset 0 0 0 1px #8d8d8d,
+    inset 1px 1px #ffffff;
+}
+.xp .yd-monitor::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -14px;
+  width: 70px;
+  height: 12px;
+  translate: -50% 0;
+  border-radius: 0 0 6px 6px;
+  background: linear-gradient(180deg, #b9b9b9 0%, #e2e2e2 100%);
+  box-shadow: inset 0 0 0 1px #8d8d8d;
+}
+.xp .yd-monitor::before {
+  content: "";
+  position: absolute;
+  right: 14px;
+  bottom: 6px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #48d03a;
+  box-shadow: 0 0 2px #7dff6c;
+}
+.xp .yd-preview-screen {
+  display: block;
+  box-shadow:
+    0 0 0 1px #5b5b5b,
+    0 0 0 2px #2c2c2c;
+}
+.xp .yd-display-row {
+  display: flex;
+  gap: 10px;
+  align-items: stretch;
+  justify-self: stretch;
+}
+.xp .yd-display-col {
+  display: grid;
+  gap: 4px;
+  flex: 1;
+}
+.xp .yd-display-side {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  padding-top: 18px;
+}
+.xp .yd-listbox {
+  height: 100px;
+  min-width: 160px;
+  padding: 1px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  outline: none;
+}
+.xp .yd-listbox-item {
+  height: 16px;
+  padding: 1px 3px;
+  white-space: nowrap;
+}
+.xp .yd-listbox-item[data-selected] {
+  background: var(--xp-hl);
+  color: var(--xp-hl-ink);
+}
+.xp .yd-listbox:focus-visible .yd-listbox-item[data-selected] {
+  outline: 1px dotted var(--xp-paper);
+  outline-offset: -1px;
+}
+.xp .yd-display-buttons {
+  justify-content: flex-end;
+}
+.xp .yd-alert-input {
+  display: block;
+  width: 100%;
+  margin-top: 8px;
+}
+
+/* ---------------------------- Minesweeper ---------------------------- */
+
+.xp .yd-mines {
+  background: var(--xp-ms-face);
+}
+.xp .yd-mines-inner {
+  width: max-content;
+  display: grid;
+  gap: 6px;
+  padding: 6px;
+  box-shadow: inset 3px 3px var(--xp-ms-hi);
+}
+.xp .yd-mines-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 6px 4px 5px;
+  box-shadow:
+    inset 2px 2px var(--xp-ms-shadow),
+    inset -2px -2px var(--xp-ms-hi);
+}
+.xp .yd-mines canvas {
+  display: block;
+  image-rendering: pixelated;
+}
+.xp .yd-led {
+  box-shadow:
+    -1px -1px 0 var(--xp-ms-shadow),
+    1px 1px 0 var(--xp-ms-hi);
+}
+.xp .yd-mines-face {
+  width: 26px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+  background: var(--xp-ms-face);
+  box-shadow:
+    0 0 0 1px var(--xp-ms-shadow),
+    inset -2px -2px var(--xp-ms-shadow),
+    inset 2px 2px var(--xp-ms-hi);
+}
+.xp .yd-mines-face[data-pressed] {
+  box-shadow:
+    0 0 0 1px var(--xp-ms-shadow),
+    inset 1px 1px var(--xp-ms-shadow);
+}
+.xp .yd-mines-face[data-pressed] canvas {
+  translate: 1px 1px;
+}
+.xp .yd-mines-face:focus-visible {
+  outline: 1px dotted var(--xp-ink);
+  outline-offset: -4px;
+}
+.xp .yd-mines-board {
+  padding: 3px;
+  box-shadow:
+    inset 3px 3px var(--xp-ms-shadow),
+    inset -3px -3px var(--xp-ms-hi);
+}
+.xp .yd-mines-board canvas {
+  outline: none;
+  touch-action: none;
+}
+
+/* ------------------------------ Paint ------------------------------ */
+
+.xp .yd-paint {
+  background: var(--xp-face);
+  padding-top: 1px;
+}
+.xp .yd-paint-main {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+}
+.xp .yd-paint-toolbox {
+  flex: none;
+  width: 58px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 3px 0 3px;
+}
+.xp .yd-paint-tools {
+  display: grid;
+  grid-template-columns: repeat(2, 25px);
+  gap: 1px;
+}
+/* Flat tool buttons that raise under the pointer and sink, pale, when chosen. */
+.xp .yd-paint-tool {
+  width: 25px;
+  height: 25px;
+  display: grid;
+  place-items: center;
+  border: 1px solid transparent;
+  border-radius: 3px;
+}
+@media (hover: hover) {
+  .xp .yd-paint-tool:hover {
+    border-color: #cecec3;
+    background: var(--xp-btn);
+  }
+}
+.xp .yd-paint-tool > span {
+  font-weight: 700;
+}
+.xp .yd-paint-tool[aria-checked="true"] {
+  border-color: #9d9d92;
+  background: #fbfbf9;
+  box-shadow: inset 1px 1px 2px rgb(0 0 0 / 0.18);
+}
+.xp .yd-paint-tool:focus-visible {
+  outline: 1px dotted var(--xp-ink);
+  outline-offset: -4px;
+}
+/* The option box under the tools: what the chosen tool can vary. */
+.xp .yd-paint-opts {
+  width: 42px;
+  min-height: 66px;
+  padding: 3px 2px;
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  gap: 1px;
+  border: 1px solid #b3b0a2;
+  border-radius: 2px;
+  background: var(--xp-face);
+}
+.xp .yd-paint-opts[data-cols="3"] {
+  grid-template-columns: repeat(3, 11px);
+  gap: 3px 1px;
+  justify-content: center;
+}
+.xp .yd-paint-opt {
+  display: grid;
+  place-items: center;
+  min-width: 11px;
+  min-height: 11px;
+  padding: 1px;
+  color: var(--xp-ink);
+}
+.xp .yd-paint-opts[data-cols="1"] .yd-paint-opt {
+  width: 100%;
+}
+.xp .yd-paint-opt[aria-checked="true"] {
+  background: var(--xp-hl);
+  color: var(--xp-hl-ink);
+}
+.xp .yd-paint-opt:focus-visible {
+  outline: 1px dotted var(--xp-ink);
+}
+.xp .yd-paint-opt[aria-checked="true"]:focus-visible {
+  outline-color: var(--xp-paper);
+  outline-offset: -1px;
+}
+.xp .yd-paint-glyph-fill {
+  fill: var(--xp-face-lo);
+}
+.xp .yd-paint-opt[aria-checked="true"] .yd-paint-glyph-fill {
+  fill: var(--xp-face);
+}
+.xp .yd-paint-glyph-paper {
+  fill: var(--xp-paper);
+}
+.xp .yd-paint-opt[aria-checked="true"] .yd-paint-glyph-paper {
+  fill: var(--xp-face);
+}
+
+/* The work area: the picture on grey, with handles to resize it. */
+.xp .yd-paint-work {
+  flex: 1 1 auto;
+  min-width: 0;
+  background: var(--xp-workspace);
+  border: 1px solid var(--xp-field);
+  padding: 5px;
+}
+/* The marquee goes round the page: on the scroller itself it would cross the scroll bars. */
+.xp .yd-paint-work:focus-visible .yd-paint-page {
+  outline: 1px dotted var(--xp-ink);
+  outline-offset: 2px;
+}
+.xp .yd-paint-page {
+  position: relative;
+  margin: 0 6px 6px 0;
+}
+.xp .yd-paint-surface {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  touch-action: none;
+  cursor: crosshair;
+}
+.xp .yd-paint-canvas {
+  display: block;
+}
+.xp .yd-paint[data-tool="pencil"] .yd-paint-surface {
+  cursor: var(--xp-cur-pencil);
+}
+.xp .yd-paint[data-tool="fill"] .yd-paint-surface {
+  cursor: var(--xp-cur-fill);
+}
+.xp .yd-paint[data-tool="picker"] .yd-paint-surface {
+  cursor: var(--xp-cur-picker);
+}
+.xp .yd-paint[data-tool="spray"] .yd-paint-surface {
+  cursor: var(--xp-cur-spray);
+}
+.xp .yd-paint[data-tool="eraser"] .yd-paint-surface {
+  cursor: none;
+}
+.xp .yd-paint-sel {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: none;
+  pointer-events: none;
+  outline: 1px dashed var(--xp-hl);
+  outline-offset: 0;
+}
+.xp .yd-paint-cursor {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: none;
+  pointer-events: none;
+  outline: 1px solid var(--xp-ink);
+  background: var(--xp-paper);
+}
+.xp .yd-paint-text {
+  position: absolute;
+  padding: 0;
+  border: 0;
+  outline: 1px dashed var(--xp-hl);
+  overflow: hidden;
+  font: inherit;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.xp .yd-paint-ghost {
+  position: absolute;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+  outline: 1px dotted var(--xp-ink);
+}
+.xp .yd-paint-handle {
+  position: absolute;
+  width: 3px;
+  height: 3px;
+  background: var(--xp-hl);
+  touch-action: none;
+}
+/* A larger target than the 3px square it draws, so a finger can find it. */
+.xp .yd-paint-handle::before {
+  content: "";
+  position: absolute;
+  inset: -6px;
+}
+.xp .yd-paint-handle[data-edge="r"] {
+  left: 100%;
+  top: calc(50% - 1px);
+  cursor: ew-resize;
+}
+.xp .yd-paint-handle[data-edge="b"] {
+  left: calc(50% - 1px);
+  top: 100%;
+  cursor: ns-resize;
+}
+.xp .yd-paint-handle[data-edge="rb"] {
+  left: 100%;
+  top: 100%;
+  cursor: nwse-resize;
+}
+
+/* The colour box: foreground over background, then the palette. */
+.xp .yd-paint-colors {
+  flex: none;
+  display: flex;
+  align-items: flex-start;
+  gap: 3px;
+  padding: 5px 2px 3px 4px;
+}
+.xp .yd-paint-fgbg {
+  position: relative;
+  width: 32px;
+  height: 32px;
+  flex: none;
+  border: 1px solid var(--xp-field);
+  background: var(--xp-paper);
+}
+.xp .yd-paint-fgbg:focus-visible {
+  outline: 1px dotted var(--xp-ink);
+  outline-offset: 1px;
+}
+.xp .yd-paint-fgchip,
+.xp .yd-paint-bgchip {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  box-shadow: 0 0 0 1px #8d8a7e;
+}
+.xp .yd-paint-fgchip {
+  left: 5px;
+  top: 5px;
+  z-index: 1;
+}
+.xp .yd-paint-bgchip {
+  left: 12px;
+  top: 12px;
+}
+.xp .yd-paint-swatches {
+  display: grid;
+  grid-template-rows: repeat(2, 16px);
+  grid-auto-flow: column;
+  grid-auto-columns: 16px;
+  gap: 1px;
+}
+.xp .yd-paint-swatch {
+  width: 16px;
+  height: 16px;
+  box-shadow:
+    inset 0 0 0 1px #8d8a7e,
+    inset 0 0 0 2px rgb(255 255 255 / 0.45);
+}
+.xp .yd-paint-swatch:focus-visible {
+  outline: 1px dotted var(--xp-ink);
+  outline-offset: -1px;
+  z-index: 1;
+}
+.xp .yd-paint-status {
+  flex: none;
+  display: flex;
+  gap: 0;
+  margin: 2px 0 0;
+  padding: 0 4px;
+  box-shadow: inset 0 1px var(--xp-paper);
+}
+.xp .yd-paint-status > span {
+  height: 21px;
+  padding: 4px 6px 3px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.xp .yd-paint-status > span + span {
+  box-shadow: inset 1px 0 var(--xp-face-lo), inset 2px 0 var(--xp-paper);
+}
+.xp .yd-paint-help {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.xp .yd-paint-pos,
+.xp .yd-paint-size {
+  flex: 0 0 84px;
+}
+
+/* -------------------------------- Tooltips -------------------------------- */
+
+.xp .yd-tip {
+  padding: 2px 5px 3px;
+  background: var(--xp-tip);
+  color: var(--xp-ink);
+  border: 1px solid var(--xp-ink);
+  box-shadow: 2px 2px 3px rgb(0 0 0 / 0.25);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* ------------------------------ About ------------------------------ */
+
+/* A band of hillside under our own name, then the notice. */
+.xp .yd-about .yd-dlg {
+  width: 376px;
+  max-width: none;
+  gap: 12px;
+}
+.xp .yd-about-banner {
+  display: flex;
+  align-items: center;
+  margin: -14px -12px 0;
+  padding-left: 18px;
+  background: var(--xp-desk);
+  box-shadow: inset 0 -2px #f29a3a;
+}
+.xp .yd-about-mark {
+  font-family: "Yesterdesk XP Display", "Libre Franklin Variable", sans-serif;
+  font-size: 28px;
+  font-weight: 700;
+  font-style: italic;
+  line-height: 1;
+  letter-spacing: -0.3px;
+  color: var(--xp-paper);
+  text-shadow: 1px 2px 3px rgb(0 20 90 / 0.6);
+}
+.xp .yd-about-text {
+  padding: 0 4px;
+  white-space: normal;
+}
+.xp .yd-about-text p + p {
+  margin-top: 8px;
+}
+.xp .yd-about-caption {
+  font-weight: 700;
+}
+.xp .yd-rule {
+  height: 2px;
+  margin: 12px 0;
+  border: 0;
+  box-shadow:
+    inset 0 1px var(--xp-face-lo),
+    inset 0 -1px var(--xp-paper);
+}
+.xp .yd-about .yd-btnrow {
+  justify-content: flex-end;
+}

@@ -21,6 +21,7 @@ const ERAS = [
   { id: "macosx", route: "/macosx", hold: 1700 },
   { id: "win31", route: "/win31", hold: 1500 },
   { id: "nextstep", route: "/nextstep", hold: 1900 },
+  { id: "winxp", route: "/winxp", hold: 1900 },
 ].filter((e) => !process.env.ERAS || process.env.ERAS.split(",").includes(e.id))
 
 const checks = []
@@ -43,7 +44,15 @@ async function enterFromWall(id) {
   await p.waitFor(`!!document.querySelector('[data-exhibit="${id}"] .yd-ex-link')`, { timeout: 15000 })
   // A click during the zoom lands on the transition's overlay, as it would for anyone.
   await p.waitFor(`!document.documentElement.classList.contains("yd-zooming")`, { timeout: 5000 })
-  const link = await p.el(`[data-exhibit="${id}"] .yd-ex-link`)
+  // Later eras sit off to the right of the timeline: scroll there first, as a visitor would.
+  await p.eval(`document.querySelector('[data-exhibit="${id}"] .yd-ex-link').scrollIntoView({ inline: "center", block: "nearest" })`)
+  let link = await p.el(`[data-exhibit="${id}"] .yd-ex-link`)
+  for (let i = 0; i < 20; i++) {
+    await sleep(80)
+    const next = await p.el(`[data-exhibit="${id}"] .yd-ex-link`)
+    if (next.cx === link.cx && next.cy === link.cy) break
+    link = next
+  }
   await p.move(link.cx, link.cy, { steps: 4 })
   await sleep(150)
   const t0 = Date.now()

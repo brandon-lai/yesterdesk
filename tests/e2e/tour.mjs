@@ -62,7 +62,7 @@ try {
 
   // The desktop's own menu: File on a Mac's menu bar, the Start menu on Windows.
   const menuSel = await p.eval(
-    `[".yd-topbar .ydm-trigger[data-menu=file]", ".yd-topbar .ydm-trigger:not([data-menu=system])", ".yd-start", ".ydm-trigger"].find((s) => document.querySelector(s))`,
+    `[".yd-topbar .ydm-trigger[data-menu=file]", ".yd-topbar .ydm-trigger:not([data-menu=system])", "[data-start]", ".ydm-trigger"].find((s) => document.querySelector(s))`,
   )
   if (menuSel) {
     await press(menuSel)
