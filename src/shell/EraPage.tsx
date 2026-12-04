@@ -1,8 +1,7 @@
 // An era's page: the room, a thin strip of the site's own controls, and the
 // era's screen. Only this era's desk is mounted; the rest wait in storage.
 import { useEffect, useState, useSyncExternalStore } from "react"
-import { useStore } from "zustand"
-import { ArrowLeftIcon, ArrowUpRightIcon, ChevronDownIcon, Volume2Icon, VolumeXIcon } from "lucide-react"
+import { ArrowLeftIcon, ArrowUpRightIcon, ChevronDownIcon } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import {
   DropdownMenu,
@@ -25,7 +24,11 @@ import { loadArchived, swapArchived } from "@/fs/desks"
 import type { PersistState } from "@/fs/persist"
 import { AboutDialog } from "./AboutDialog"
 import { EXPORT_LABEL, IMPORT_LABEL, useBackup } from "./Backup"
+import { clearFlash, peekFlash } from "./flash"
+import { PUBLISH_LABEL, usePublish } from "./Publish"
 import { navigate, plainClick } from "./router"
+import { SoundToggle } from "./SoundToggle"
+import { useSettings } from "./use-settings"
 import { zoomOut } from "./zoom"
 
 const FILL_KEY = "yesterdesk.fill"
@@ -69,6 +72,14 @@ export default function EraPage({ manifest, fresh }: { manifest: PackManifest; f
   const [hasArchive, setHasArchive] = useState(false)
   const [about, setAbout] = useState(false)
   const [confirmFresh, setConfirmFresh] = useState(false)
+  // What a copied shared desk brought, said once it has landed here.
+  const [flash, setFlashText] = useState(peekFlash)
+  useEffect(clearFlash, [])
+  useEffect(() => {
+    if (!flash) return
+    const t = setTimeout(() => setFlashText(""), 10_000)
+    return () => clearTimeout(t)
+  }, [flash])
 
   useEffect(() => {
     document.title = `${manifest.name} · Yesterdesk`
@@ -107,6 +118,15 @@ export default function EraPage({ manifest, fresh }: { manifest: PackManifest; f
     },
   })
 
+  const publish = usePublish({
+    era: manifest.id,
+    eraName: manifest.name,
+    flush: async () => {
+      await handle?.flush()
+    },
+    exportAll: () => void backup.startExport(),
+  })
+
   /** Put this desk away and open another: a fresh one, or the one set aside. */
   const replaceDesk = async (how: "fresh" | "restore") => {
     setMounted(false)
@@ -119,7 +139,7 @@ export default function EraPage({ manifest, fresh }: { manifest: PackManifest; f
 
   return (
     <div className="flex h-dvh flex-col bg-room text-on-wall [--ring-offset:var(--room)]">
-      <header className="flex h-10 shrink-0 items-stretch gap-1 px-1.5 pointer-coarse:h-11" aria-label="Yesterdesk">
+      <header className="relative z-10 flex h-10 shrink-0 items-stretch gap-1 px-1.5 pointer-coarse:h-11" aria-label="Yesterdesk">
         <a
           href="/"
           onClick={(e) => {
@@ -139,8 +159,13 @@ export default function EraPage({ manifest, fresh }: { manifest: PackManifest; f
           {manifest.name} <span className="font-sans font-[450] text-on-wall-muted tabular-nums">{manifest.year}</span>
         </h1>
         <div className="ms-auto flex min-w-0 items-center gap-0.5">
-          <p role="status" className="min-w-0 truncate px-2 text-[13px] text-on-wall-muted max-md:sr-only">
-            {backup.status}
+          {/* Below md the header has no room for it, so it hangs under the header
+              for the 10 s it lives, over the letterbox; taps go through it. */}
+          <p
+            role="status"
+            className="min-w-0 truncate px-2 text-[13px] text-on-wall-muted max-md:pointer-events-none max-md:absolute max-md:inset-x-0 max-md:top-full max-md:bg-room max-md:px-4 max-md:py-2.5 max-md:text-center max-md:text-pretty max-md:whitespace-normal max-md:empty:hidden"
+          >
+            {publish.status || backup.status || flash}
           </p>
           {handle ? <SoundToggle handle={handle} /> : null}
           <DropdownMenu>
@@ -167,6 +192,9 @@ export default function EraPage({ manifest, fresh }: { manifest: PackManifest; f
               </DropdownMenuItem>
               <DropdownMenuItem disabled={backup.busy} onClick={backup.startImport}>
                 {IMPORT_LABEL}
+              </DropdownMenuItem>
+              <DropdownMenuItem disabled={!handle} onClick={publish.start}>
+                {PUBLISH_LABEL}
               </DropdownMenuItem>
               <DropdownMenuSeparator />
               <DropdownMenuItem onClick={() => setAbout(true)}>About Yesterdesk</DropdownMenuItem>
@@ -205,6 +233,7 @@ export default function EraPage({ manifest, fresh }: { manifest: PackManifest; f
       </main>
       <AboutDialog open={about} onOpenChange={setAbout} />
       {backup.element}
+      {publish.element}
       <Dialog open={confirmFresh} onOpenChange={setConfirmFresh}>
         <DialogContent>
           <DialogHeader>
@@ -228,31 +257,6 @@ export default function EraPage({ manifest, fresh }: { manifest: PackManifest; f
         </DialogContent>
       </Dialog>
     </div>
-  )
-}
-
-function useSettings(handle: DeskHandle): [DeskSettings, <K extends keyof DeskSettings>(k: K, v: DeskSettings[K]) => void] {
-  const settings = useStore(handle.eng.desk, (s) => s.settings)
-  return [settings, (k, v) => handle.eng.desk.getState().setSetting(k, v)]
-}
-
-function SoundToggle({ handle }: { handle: DeskHandle }) {
-  const [settings, set] = useSettings(handle)
-  const on = settings.sound
-  return (
-    <Button
-      variant="ghost"
-      size="icon-sm"
-      aria-pressed={!on}
-      aria-label="Mute"
-      title={on ? "Mute" : "Unmute"}
-      onClick={() => {
-        unlockAudio()
-        set("sound", !on)
-      }}
-    >
-      {on ? <Volume2Icon absoluteStrokeWidth strokeWidth={1.75} /> : <VolumeXIcon absoluteStrokeWidth strokeWidth={1.75} />}
-    </Button>
   )
 }
 

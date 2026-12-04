@@ -20,7 +20,7 @@ Yesterdesk is an unofficial recreation. It isn't affiliated with or endorsed by 
 | 3 | Shared files across eras | Done. `tests/e2e/gate3.mjs`, 12 checks with real input: a note written in System 1's Note Pad opens in Windows 95 Notepad and in Mac OS X TextEdit, each in its own face; a MacPaint drawing opens in Windows 95 Paint pixel for pixel, gains red there, and comes back to MacPaint as black and white, with a question before a save drops the red. |
 | 4 | Timeline landing, boots, shutdowns, sounds | Done. `tests/e2e/landing.mjs`, 11 checks against the production build at 1440, 768 and 390 wide, and again with reduced motion and with no View Transitions. Hovering an exhibit lights it and fetches its era's code. A click zooms into the era, which boots with sound. Timeline and Shut Down zoom back to the exhibit, which now shows your desk live. `tests/e2e/boots.mjs` runs 42 checks, with and without reduced motion: each era's full boot plays once, later boots are quick and skippable, each shutdown returns to the wall, the startup sound plays once, and mute is remembered. |
 | 5 | NeXTSTEP, Windows 3.1, Windows XP | Done. Windows 3.1 (50b41f3) and NeXTSTEP (884811d) came after two commits that widened the theme-pack interface (ee17e41, 3335cbb); Windows XP (6a5a4f9) touches nothing outside its own pack and the tests. `boots.mjs` walks all six eras, and `gate3.mjs` opens the System 1 note in every era's editor and the painting in Windows 95 and XP Paint (19 checks). |
-| 6 | Export and import as .zip; published snapshots (behind a flag) | Export and import done: `tests/e2e/zip.mjs` runs 23 checks in Chrome, from an export that matches storage byte for byte, through a clear and an import through the real file chooser, to an import cut off midway and finished by the next load, and a second tab that freezes and reloads. `src/fs/backup-format.test.ts` has 14 unit tests for the format's rules. Publishing follows. |
+| 6 | Export and import as .zip; published snapshots (behind a flag) | Export and import done: `tests/e2e/zip.mjs` runs 23 checks in Chrome, from an export that matches storage byte for byte, through a clear and an import through the real file chooser, to an import cut off midway and finished by the next load, and a second tab that freezes and reloads. `src/fs/backup-format.test.ts` has 14 unit tests for the format's rules. Publishing is built and tested, and switched off on the live site, which has no server storage; see [Publishing a read-only copy](#publishing-a-read-only-copy). `tests/e2e/publish.mjs` runs 39 checks in three Chrome profiles against a local Postgres: publish, the read-only shared view, copy into a desk, publish again, and take down. The live API refuses every request with `503` and says why. |
 | 7 | Tier 2 and Tier 3 | |
 
 ## Eras
@@ -143,6 +143,43 @@ Every decision the PRD left open, with the reason.
 - **Other tabs stand still during an import.** A BroadcastChannel tells them. They stop saving their desk, and a file write fails with "Another tab is importing a backup", so nothing old lands on the new files. They reload when the import is done. A Web Lock lets only one tab import at a time, and whoever holds it may finish an import whose own tab closed partway.
 - **Imported files are dated by the import.** The zip keeps every file's date, but OPFS has no way to set one.
 - **The zip library is fflate 0.8.3 (MIT),** chosen for size: the export and import code, fflate included, is a 9.2 KB gzipped chunk that loads only on export, import, or an import left to finish. Images, fonts and zips are stored as they are; everything else is deflated.
+- **On a phone, the result of an export, import or copy hangs under the bar above the screen** for its 10 seconds, over the letterbox, and taps pass through it. On wider screens it sits in the bar. Hiding it on phones, as the bar first did, left a phone with no word on whether an import had worked.
+
+### Publishing a read-only copy
+
+**Built and tested, and switched off on the live site.** Publishing needs storage on a server, and this site has none. Supabase's free tier is full (two active projects, both live products), and switching on anonymous public uploads, with the storage they need, is Brandon's call. So the whole feature sits behind one flag, `hasBackend()`, true only when `SNAPSHOT_DATABASE_URL` is set.
+
+- **Switched off, it refuses loudly and never pretends.** Every API entry point answers `503` with `{"error":"publishing-off"}` and this sentence, and touches no database: "Publishing isn't switched on for this site yet, so no desk can be shared or opened from a link. Your own desks are unaffected: they live in your browser." Desk › Publish a read-only copy… opens a dialog that shows it, and `/s/<id>` shows it in place of a desk.
+- **What goes is shown before anything goes:** the era's desk, and only the files it shows. That's everything on its desktop, the document in each open window, what each open folder window lists, and the wallpaper picture. Everything else in the browser stays private, the Trash included. Text not yet saved goes too, as the window's draft, because the copy is of what you see.
+- **One link per era.** Publishing again puts the new copy up, then takes the old one down. A takedown that didn't get through is tried again the next time the dialog opens. Take it down stops the link at once. The link, and the token that takes it down, stay in this browser's IndexedDB.
+- **A snapshot gets its own random ID** (8 bytes, 11 characters), never the desk's, so two snapshots can't be tied to one browser.
+- **`/s/<id>` runs the desk read-only, inside the page.** Its files live in memory, and nothing reads or writes the visitor's storage until they choose Copy into my desktop. Windows open, menus work and the games play, but a save is refused in the era's own alert. A shared desk takes the visitor's sound setting, kept apart from their own desks', and their device decides the effects. The quick boot plays, since the full one belongs to a first visit to your own desk.
+- **Copy into my desktop** works like `?fresh`. The shared desk takes this era's place, and yours is set aside, where Restore previous desk brings it back. Its files land beside yours, never over them. A file you already have, byte for byte, is left as it is, and a name taken by something else lands as "Name (2).ext", with the desk rewritten to point at it. Your settings, high scores and boot count stay yours.
+- **Limits, all enforced on the server:**
+  - 1 MB as uploaded, and 4 MB and 500 entries unpacked;
+  - 5 publishes an hour from one place;
+  - 100 new snapshots a day across the site, and 250 MB stored in all.
+
+  Each limit answers with its own status (413, 429 or 507) and a sentence that says which. A place is counted by a salted hash of its address, and the hash changes every day. Raw addresses are never stored, and a test checks every column for one.
+- **Takedown:** the publisher's token, kept in their browser, or the site's admin token. A shared desk's menu has Report this desk, which opens a GitHub issue with the link filled in. That needs a GitHub account, acceptable for a personal experiment with no accounts of its own. The admin then takes the desk down with one `curl` (below).
+- **Storage is Postgres,** through postgres.js (Unlicense). It loads only when the flag is on, along with the snapshot rules. Two tables in a `yesterdesk` schema are made on first use: `snapshots` (the ID, the era, the zip, its size, a hash of its token, and when it went up) and `hits` (the rate-limit counts). Row-level security is on for both, with no policies, so only the server's own connection reaches them. A zip of at most 1 MB sits in its row, which keeps one service to set up instead of two. `prepare: false` lets it run through a transaction pooler.
+- **The browser and the server read a snapshot by the same rules** (`src/fs/snapshot-format.ts`). They're checked by 16 unit tests, 12 integration tests against a real Postgres (`tests/api/snapshots.test.ts`), and 39 checks in Chrome (`tests/e2e/publish.mjs`). The Chrome run uses three profiles: one publishes, one opens the link, and one copies it. The functions `vercel build` produces were also called against a local database: status, publish, fetch, a refused upload and an admin takedown.
+
+**Switching it on:**
+
+1. **Make a Postgres database.** On Supabase, that's a new project. Its free tier allows two active projects per person, and both are in use, so this needs a paid plan or a pause, which is Brandon's call. Use the transaction pooler's URL (port 6543), taken from the project's pooler settings or the API, not built by hand. Neon, or any Postgres, works the same.
+2. **Give the Vercel project three secrets,** for production:
+   ```bash
+   vercel env add SNAPSHOT_DATABASE_URL production   # paste the pooler URL
+   printf '%s' "$(openssl rand -hex 32)" | vercel env add SNAPSHOT_SALT production
+   printf '%s' "$(openssl rand -hex 32)" | vercel env add SNAPSHOT_ADMIN_TOKEN production
+   ```
+   `SNAPSHOT_PER_HOUR`, `SNAPSHOT_PER_DAY` and `SNAPSHOT_MAX_TOTAL_MB` change the limits. An admin token shorter than 32 characters is ignored.
+3. **Deploy by pushing:** `git commit --allow-empty -m "Switch publishing on" && git push`. The tables are made on the first request.
+4. **Check it:** `curl https://yesterdesk.vercel.app/api/snapshots` answers `200` with `"enabled":true`.
+5. **Take a desk down:** `curl -X DELETE -H "authorization: Bearer $SNAPSHOT_ADMIN_TOKEN" https://yesterdesk.vercel.app/api/snapshots/<id>` answers `204`.
+
+Removing `SNAPSHOT_DATABASE_URL` and pushing switches it off again. Every link then shows the refusal, and the snapshots stay in the database until they're deleted there.
 
 ### Shared files across eras
 
@@ -348,6 +385,8 @@ node tests/e2e/gate1.mjs   # phase 1's gate against a running dev server (BASE=.
 node tests/e2e/aqua.mjs    # Mac OS X behaviour: Dock, genie, sheets, menus, Hide, Trash
 node tests/e2e/gate3.mjs   # phase 3's gate: a System 1 note and painting, opened in every era
 node tests/e2e/boots.mjs   # every era's boot, shutdown, quick boot, mute and sound (ERAS=win95,winxp to narrow)
+node tests/e2e/zip.mjs     # export, clear, import; an import cut off midway; a second tab during an import
+node tests/e2e/publish.mjs # publishing, off and on: starts its own local Postgres database and a second dev server
 ERA=/winxp node tests/e2e/tour.mjs   # screenshots of one era's boot, menus, apps, dialogs and shutdown
 node scripts/posters.mjs   # re-render the timeline posters from fresh desks
 ```

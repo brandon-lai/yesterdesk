@@ -108,8 +108,9 @@ async function chooseFile(page, path, open) {
   await page.cdp("Page.setInterceptFileChooserDialog", { enabled: false })
 }
 
+// Headless Chrome takes about 5 s to land a download, and longer on a busy machine.
 async function waitForDownload() {
-  for (let i = 0; i < 100; i++) {
+  for (let i = 0; i < 300; i++) {
     const f = readdirSync(DL).find((n) => /^yesterdesk-\d{4}-\d{2}-\d{2}\.zip$/.test(n))
     if (f && !readdirSync(DL).some((n) => n.endsWith(".crdownload"))) return `${DL}/${f}`
     await sleep(100)

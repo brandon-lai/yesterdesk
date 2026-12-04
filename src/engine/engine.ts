@@ -123,6 +123,8 @@ export interface EngineInit {
 }
 
 const TRASH = "/Trash"
+/** Windows that belong to the shell, whose message boxes take the computer's name. */
+const SHELL_APPS: ReadonlySet<AppId> = new Set<AppId>(["files", "programs", "about", "dialog"])
 
 /** Why a typed name was refused, in the era's words. */
 export function nameError(reason: NameCheck["reason"], b: ThemePack["behaviour"]): string {
@@ -283,10 +285,16 @@ export function createEngine(init: EngineInit): Engine {
     alert(opts) {
       return new Promise((resolve) => {
         const buttons = opts.buttons ?? ["OK"]
+        const parent = opts.parent ?? desk.getState().focusedId ?? undefined
+        // A Windows message box carries the name of the program that raised it:
+        // Notepad's failed save says "Notepad". The shell's own windows keep the
+        // computer's name.
+        const owner = parent ? desk.getState().windows.find((w) => w.id === parent) : undefined
+        const ownerTitle = owner && !SHELL_APPS.has(owner.app) ? pack.apps[owner.app]?.title : undefined
         const id = desk.getState().open(
           "dialog",
           { kind: "alert", ...opts, buttons },
-          { title: opts.title ?? (b.dialect === "win" ? pack.vocab.computer : ""), parent: opts.parent ?? desk.getState().focusedId ?? undefined, dialog: true, size: { w: 300, h: 120 } },
+          { title: opts.title ?? (b.dialect === "win" ? ownerTitle || pack.vocab.computer : ""), parent, dialog: true, size: { w: 300, h: 120 } },
         )
         init.sound.play(opts.icon === "error" ? "error" : "alert")
         eng.dialogs.set(id, (r) => resolve(typeof r === "string" ? r : buttons[buttons.length - 1]))
