@@ -5,7 +5,7 @@
   "outputDirectory": "dist",
   "cleanUrls": true,
   "trailingSlash": false,
-  "rewrites": [{ "source": "/s/:id", "destination": "/index" }],
+  "rewrites": [{ "source": "/s/:id([A-Za-z0-9_-]{4,64})", "destination": "/index" }],
   "headers": [
     {
       "source": "/assets/(.*)",
