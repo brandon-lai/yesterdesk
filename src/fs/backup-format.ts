@@ -13,7 +13,7 @@
 // version, every desk's shape, every path (no "..", no empty or overlong
 // names), and caps on entries and unpacked bytes.
 import { strFromU8, strToU8, unzipSync, zipSync, type Zippable } from "fflate"
-import type { DeskState, EraId } from "../engine/types"
+import type { DeskState, EraId } from "../engine/data-types.js"
 
 export const FORMAT = "yesterdesk"
 export const VERSION = 1

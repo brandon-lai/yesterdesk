@@ -7,6 +7,8 @@
 //    save never leaves a half-written file under a real name.
 //  - IndexedDB otherwise (some private windows, older Safari). Every write is
 //    one transaction, so it lands whole or not at all.
+//  - Memory, read-only, for a shared desk: its files live only in the page
+//    that opened it, and nothing in it can be changed.
 import type { Entry, FileKind } from "../engine/types"
 import * as idb from "./idb"
 import { writesFrozen } from "./importing"
@@ -21,7 +23,7 @@ interface Raw {
 }
 
 interface Backend {
-  kind: "opfs" | "idb"
+  kind: "opfs" | "idb" | "memory"
   list(dir: string): Promise<Raw[]>
   stat(path: string): Promise<Raw | null>
   read(path: string, limit?: number): Promise<Uint8Array>
@@ -33,7 +35,7 @@ interface Backend {
 }
 
 export class FsError extends Error {
-  code: "not-found" | "exists" | "not-empty" | "invalid" | "protected" | "io"
+  code: "not-found" | "exists" | "not-empty" | "invalid" | "protected" | "readonly" | "io"
   constructor(code: FsError["code"], message: string) {
     super(message)
     this.code = code
@@ -315,7 +317,7 @@ function exclusive<T>(path: string, fn: () => Promise<T>): Promise<T> {
 export type ChangeListener = (dirs: string[]) => void
 
 export interface Volume {
-  backend: "opfs" | "idb"
+  backend: "opfs" | "idb" | "memory"
   list(dir: string): Promise<Entry[]>
   stat(path: string): Promise<Entry | null>
   exists(path: string): Promise<boolean>
@@ -334,9 +336,11 @@ export interface Volume {
 /** Folders the engine keeps: they can't be renamed, moved or deleted. */
 export const SYSTEM_DIRS = ["/Desktop", "/Documents", "/Pictures", "/Trash"]
 
-function makeVolume(b: Backend): Volume {
+function makeVolume(b: Backend, opts: { readOnly?: string } = {}): Volume {
   const listeners = new Set<ChangeListener>()
-  const bc = typeof BroadcastChannel !== "undefined" ? new BroadcastChannel("yesterdesk-volume") : null
+  // Other tabs hear about changes to the shared volume; a shared desk's
+  // volume is its own and changes nothing.
+  const bc = typeof BroadcastChannel !== "undefined" && !opts.readOnly ? new BroadcastChannel("yesterdesk-volume") : null
   bc?.addEventListener("message", (e) => listeners.forEach((l) => l(e.data as string[])))
   const changed = (...paths: string[]) => {
     const dirs = [...new Set(paths)]
@@ -358,6 +362,7 @@ function makeVolume(b: Backend): Volume {
     if (p === "/" || SYSTEM_DIRS.includes(p)) throw new FsError("protected", `${p} belongs to the system`)
   }
   const writable = () => {
+    if (opts.readOnly) throw new FsError("readonly", opts.readOnly)
     if (writesFrozen()) throw new FsError("io", "Another tab is importing a backup. This page reloads when it's done.")
   }
 
@@ -437,6 +442,56 @@ function makeVolume(b: Backend): Volume {
     },
   }
   return v
+}
+
+/* ------------------------------ Memory ----------------------------- */
+
+interface MemEntry extends Raw {
+  data?: Uint8Array
+}
+
+/**
+ * A shared desk's files, held in the page and never written anywhere. Every
+ * change is refused with `readOnly`, which the era shows in its own alert.
+ */
+export function memoryVolume(folders: string[], files: { path: string; bytes: Uint8Array; mtime?: number }[], readOnly: string): Volume {
+  const at = new Map<string, MemEntry>()
+  const now = Date.now()
+  const add = (path: string, dir: boolean, data?: Uint8Array, mtime = now) => {
+    if (path === "/" || at.has(path)) return
+    add(dirname(path), true)
+    at.set(path, { name: basename(path), path, dir, size: data?.length ?? 0, mtime, data })
+  }
+  for (const d of SYSTEM_DIRS) add(d, true)
+  for (const d of folders) add(d, true)
+  for (const f of files) add(f.path, false, f.bytes, f.mtime)
+  const raw = ({ data: _data, ...r }: MemEntry): Raw => r
+  const b: Backend = {
+    kind: "memory",
+    async list(dir) {
+      if (dir !== "/" && !at.get(dir)?.dir) throw new FsError("not-found", `${dir} doesn't exist`)
+      return [...at.values()].filter((e) => dirname(e.path) === dir).map(raw)
+    },
+    async stat(path) {
+      if (path === "/") return { name: "", path: "/", dir: true, size: 0, mtime: 0 }
+      const e = at.get(path)
+      return e ? raw(e) : null
+    },
+    async read(path, limit) {
+      const e = at.get(path)
+      if (!e) throw new FsError("not-found", `${path} doesn't exist`)
+      if (e.dir) throw new FsError("invalid", `${path} is a folder`)
+      const bytes = e.data ?? new Uint8Array(0)
+      return limit ? bytes.slice(0, limit) : bytes.slice()
+    },
+    // makeVolume refuses every change before it reaches these.
+    write: async () => {},
+    mkdir: async () => {},
+    move: async () => {},
+    remove: async () => {},
+    cleanup: async () => {},
+  }
+  return makeVolume(b, { readOnly })
 }
 
 /* --------------------------- Choosing one -------------------------- */

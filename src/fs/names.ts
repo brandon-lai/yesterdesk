@@ -1,7 +1,7 @@
 // Cross-era file rules. Files live once, under canonical names that keep
 // their extension; each era decides how a name looks and what a new name
 // may be. Pure functions, unit-tested.
-import type { BehaviourRules, FileKind } from "../engine/types"
+import type { BehaviourRules, FileKind } from "../engine/data-types.js"
 
 const TEXT_EXT = new Set(["txt", "text", "md", "log", "ini", "csv"])
 const PICTURE_EXT = new Set(["png", "bmp", "gif", "jpg", "jpeg"])

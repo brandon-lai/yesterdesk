@@ -17,7 +17,7 @@ import { effectsOn, prefersReducedMotion } from "./effects"
 import { routeMenus } from "./menu-model"
 import { preloadApp } from "./registry"
 import * as wm from "./wm"
-import { volume, type Volume } from "../fs/volume"
+import { memoryVolume, volume, type Volume } from "../fs/volume"
 import { archiveAndReplace, blankDesk, loadDesk, referencedPaths, sanitize, saveDesk } from "../fs/desks"
 import { resumeImport } from "../fs/importing"
 import { seedVolume } from "../fs/seed"
@@ -50,6 +50,24 @@ export async function loadEra(manifest: PackManifest, opts: { fresh?: boolean; r
   await Promise.all(referencedPaths(state).map(async (p) => void ((await vol.exists(p)) && exist.add(p))))
   state = sanitize(state, (p) => exist.has(p), pack.defaultWallpaper)
   return { pack, vol, state }
+}
+
+/** A desk someone published: its state and the files that went with it. */
+export interface SharedDesk {
+  state: DeskState
+  folders: string[]
+  files: { path: string; bytes: Uint8Array }[]
+}
+
+export const SHARED_READ_ONLY = "This is someone's shared desk, so nothing on it can be changed. Copy it into your desktop to make it yours."
+
+/** Open a shared desk on its own read-only volume. Nothing in this browser's storage is read or written. */
+export async function loadShared(manifest: PackManifest, shared: SharedDesk): Promise<Loaded> {
+  const pack = (await manifest.load()).default
+  const vol = memoryVolume(shared.folders, shared.files, SHARED_READ_ONLY)
+  const exist = new Set<string>()
+  await Promise.all(referencedPaths(shared.state).map(async (p) => void ((await vol.exists(p)) && exist.add(p))))
+  return { pack, vol, state: sanitize(shared.state, (p) => exist.has(p), pack.defaultWallpaper) }
 }
 
 export interface DeskHandle {
@@ -90,6 +108,7 @@ export function Desk({
   fresh = false,
   fill = false,
   preview = false,
+  shared,
   onReady,
   onExit,
   onPersist,
@@ -100,6 +119,8 @@ export function Desk({
   fill?: boolean
   /** A small read-only render for the timeline: no boot, no sound, no saving, no input. */
   preview?: boolean
+  /** Someone's published desk: it runs, and nothing on it is saved anywhere. */
+  shared?: SharedDesk
   onReady?: (h: DeskHandle | null) => void
   onExit?: () => void
   onPersist?: (s: PersistState) => void
@@ -113,7 +134,7 @@ export function Desk({
     let live = true
     // A preview opened just after leaving its era waits for that desk's last save.
     ;(preview ? desksSettled() : Promise.resolve())
-      .then(() => loadEra(manifest, { fresh: freshAtMount, readOnly: preview }))
+      .then(() => (shared ? loadShared(manifest, shared) : loadEra(manifest, { fresh: freshAtMount, readOnly: preview })))
       .then(
       (l) => live && setLoaded(l),
       (e: Error) => live && errRef.current?.(e),
@@ -121,9 +142,9 @@ export function Desk({
     return () => {
       live = false
     }
-  }, [manifest, freshAtMount, preview])
+  }, [manifest, freshAtMount, preview, shared])
   if (!loaded) return <div className="yd-stage" style={{ background: manifest.swatch.chrome }} data-loading="" aria-busy="true" />
-  return <Session key={loaded.state.id} loaded={loaded} manifest={manifest} fill={fill} preview={preview} onReady={onReady} onExit={onExit} onPersist={onPersist} />
+  return <Session key={loaded.state.id} loaded={loaded} manifest={manifest} fill={fill} preview={preview} shared={!!shared} onReady={onReady} onExit={onExit} onPersist={onPersist} />
 }
 
 function Session({
@@ -131,6 +152,7 @@ function Session({
   manifest,
   fill,
   preview,
+  shared,
   onReady,
   onExit,
   onPersist,
@@ -139,6 +161,7 @@ function Session({
   manifest: PackManifest
   fill: boolean
   preview: boolean
+  shared: boolean
   onReady?: (h: DeskHandle | null) => void
   onExit?: () => void
   onPersist?: (s: PersistState) => void
@@ -191,24 +214,28 @@ function Session({
       const raf = requestAnimationFrame(() => onReadyRef.current?.({ eng, flush: async () => {}, shutDown: () => {} }))
       return () => cancelAnimationFrame(raf)
     }
-    liveSessions++
     // Every era's alerts, Shut Down and Open/Save live in the dialog app.
     // Fetch it during the boot, so a dialog never opens empty and drops the
     // first key pressed in it.
     preloadApp("dialog")
-    const auto = createAutosave<DeskState>((s) => saveDesk(s), {
-      onSaved: (at) => {
-        if (window.__yd) window.__yd.savedAt = at
-      },
-    })
+    // A shared desk saves nothing: it isn't this visitor's to keep.
+    if (!shared) liveSessions++
+    const auto = shared
+      ? null
+      : createAutosave<DeskState>((s) => saveDesk(s), {
+          onSaved: (at) => {
+            if (window.__yd) window.__yd.savedAt = at
+          },
+        })
     autoRef.current = auto
     const unsub = eng.desk.subscribe((s, prev) => {
-      if (s !== prev) auto.schedule(snapshot(s))
+      if (s !== prev) auto?.schedule(snapshot(s))
     })
+    const flush = () => auto?.flush() ?? Promise.resolve()
     const hidden = () => {
-      if (document.visibilityState === "hidden") void auto.flush()
+      if (document.visibilityState === "hidden") void flush()
     }
-    const pagehide = () => void auto.flush()
+    const pagehide = () => void flush()
     document.addEventListener("visibilitychange", hidden)
     window.addEventListener("pagehide", pagehide)
     window.__yd = {
@@ -242,16 +269,18 @@ function Session({
         onPersistRef.current?.(r)
       })
     }
-    window.addEventListener("pointerdown", ask, true)
-    window.addEventListener("keydown", ask, true)
+    if (!shared) {
+      window.addEventListener("pointerdown", ask, true)
+      window.addEventListener("keydown", ask, true)
+    }
 
     eng.onShutDown = (mode) => {
-      void auto.flush().then(() => {
+      void flush().then(() => {
         setShutMode(mode)
         eng.ui.getState().setPhase("shutdown")
       })
     }
-    onReadyRef.current?.({ eng, flush: () => auto.flush(), shutDown: () => eng.shutDown() })
+    onReadyRef.current?.({ eng, flush, shutDown: () => eng.shutDown() })
 
     // A visit with sound on but no gesture yet waits at the power button.
     if (eng.desk.getState().settings.sound && !hasGesture()) eng.ui.getState().setPhase("off")
@@ -265,12 +294,14 @@ function Session({
       window.removeEventListener("pointerdown", ask, true)
       window.removeEventListener("keydown", ask, true)
       mq.removeEventListener("change", onMq)
-      const last: Promise<void> = auto.flush().finally(() => {
-        auto.dispose()
-        lastSaves.delete(last)
-      })
-      lastSaves.add(last)
-      liveSessions--
+      if (auto) {
+        const last: Promise<void> = auto.flush().finally(() => {
+          auto.dispose()
+          lastSaves.delete(last)
+        })
+        lastSaves.add(last)
+        liveSessions--
+      }
       if (window.__yd?.eng === eng) window.__yd = undefined
       onReadyRef.current?.(null)
     }

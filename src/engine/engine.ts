@@ -352,6 +352,7 @@ export function createEngine(init: EngineInit): Engine {
         if (ok !== "Yes") return
       }
       const moved = await eng.move(paths, TRASH)
+      if (!moved.length) return
       const origins = (await idb.get<Record<string, string>>("meta", "trash-origins")) ?? {}
       moved.forEach((to, i) => (origins[to] = paths[i]))
       await idb.put("meta", origins, "trash-origins")
@@ -491,7 +492,7 @@ export function createEngine(init: EngineInit): Engine {
             ? "That item can't be found. It may have been moved or deleted."
             : fe?.code === "protected"
               ? "That folder belongs to the system and can't be changed."
-              : fe?.code === "invalid"
+              : fe?.code === "invalid" || fe?.code === "readonly"
                 ? fe.message
                 : `Something went wrong while saving. ${(e as Error)?.message ?? ""}`.trim()
       await eng.alert({ icon: "error", message, parent })

@@ -1,6 +1,9 @@
-import { hasBackend, refuseOff } from "../_snapshots.js"
+import { publish, status } from "../_snapshots.js"
 
-export async function POST(): Promise<Response> {
-  if (!hasBackend) return refuseOff()
-  return refuseOff()
+export function GET(): Promise<Response> {
+  return status()
+}
+
+export function POST(request: Request): Promise<Response> {
+  return publish(request)
 }
