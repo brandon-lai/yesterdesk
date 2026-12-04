@@ -1,7 +1,8 @@
 // Phase 3's gate: "a note written in System 1 opens in Windows 95 Notepad".
 // With real input, in one browser profile: write and save a note in System
 // 1's Note Pad, then open it through Windows 95 Notepad's Open dialog and
-// Mac OS X TextEdit's, each in its own era's face. Then a painting: draw in
+// Mac OS X TextEdit's, Windows 3.1 Notepad's (under its 8.3 name) and
+// NeXTSTEP Edit's, each in its own era's face. Then a painting: draw in
 // MacPaint, open it in Windows 95 Paint (the pixels must be identical, since
 // black and white are in the 16 colours), add red there, and open it back in
 // MacPaint, which shows it dithered and warns before saving the colours away.
@@ -163,6 +164,35 @@ try {
   check("Mac OS X TextEdit opens the same note", aq?.text === NOTE, JSON.stringify(aq?.text))
   check("…titled by its name alone, in Aqua's face", aqTitle === NAME && /Aqua Sans/.test(aq?.font ?? ""), `${aqTitle} | ${aq?.font}`)
   await p.shot(`${OUT}/5-macosx-textedit.png`)
+
+  /* ---------------- Windows 3.1: Notepad opens it under its 8.3 name ---------------- */
+  console.log("boot win31", await boot(p, `${BASE}/win31`), "ms")
+  await sleep(400)
+  await run(`eng.launch("text")`)
+  await p.waitFor(`!!document.querySelector('.yd-win[data-active] .yd-text textarea')`, { timeout: 10000 })
+  await sleep(300)
+  await p.key("o", { modifiers: mod("win") })
+  // The period dialog lists names in lower case.
+  await pickInDialog("anotef~1.txt")
+  const w31 = await editor()
+  const w31Title = await winTitle()
+  check("Windows 3.1 Notepad opens the same note", w31?.text === NOTE, JSON.stringify(w31?.text))
+  check("…under its 8.3 name", /ANOTEF~1\.TXT/i.test(w31Title ?? ""), w31Title)
+  await p.shot(`${OUT}/5b-win31-notepad.png`)
+
+  /* ---------------- NeXTSTEP: Edit opens it ---------------- */
+  console.log("boot nextstep", await boot(p, `${BASE}/nextstep`), "ms")
+  await sleep(400)
+  await run(`eng.launch("text")`)
+  await p.waitFor(`!!document.querySelector('.yd-win[data-active] .yd-text textarea')`, { timeout: 10000 })
+  await sleep(300)
+  await p.key("o", { modifiers: mod("mac") })
+  await pickInDialog(`${NAME}.txt`)
+  const nx = await editor()
+  const nxTitle = await winTitle()
+  check("NeXTSTEP Edit opens the same note", nx?.text === NOTE, JSON.stringify(nx?.text))
+  check("…in NeXT's face", !!nx && nx.font !== s1?.font && nx.font !== aq?.font, `${nxTitle} | ${nx?.font}`)
+  await p.shot(`${OUT}/5c-nextstep-edit.png`)
 
   /* ---------------- Back in System 1: the red painting, dithered ---------------- */
   console.log("boot system1 again", await boot(p, `${BASE}/system1`), "ms")

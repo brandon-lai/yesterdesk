@@ -20,6 +20,7 @@ const ERAS = [
   { id: "win95", route: "/win95", hold: 2900 },
   { id: "macosx", route: "/macosx", hold: 1700 },
   { id: "win31", route: "/win31", hold: 1500 },
+  { id: "nextstep", route: "/nextstep", hold: 1900 },
 ].filter((e) => !process.env.ERAS || process.env.ERAS.split(",").includes(e.id))
 
 const checks = []
