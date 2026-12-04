@@ -1,0 +1,1673 @@
+/* NeXTSTEP era chrome: four greys and black outlines, lit from the top left.
+   The application's menu is a column at the top left, the key window wears
+   a black title bar and every window a resize bar along its bottom, the Dock
+   runs down the right edge and miniwindows wait along the bottom. Metrics
+   follow the era (title bar 23px, menu cells 20px, scrollers 17px, Dock
+   tiles 64px), drawn here in CSS and small inline SVGs of our own. No NeXT
+   artwork, font or image is used; the face is Arimo (OFL) in place of
+   Helvetica. */
+
+@font-face {
+  font-family: "Yesterdesk NeXT Sans";
+  src: url("./fonts/arimo-400.woff2") format("woff2");
+  font-weight: 400;
+  font-display: block;
+}
+@font-face {
+  font-family: "Yesterdesk NeXT Sans";
+  src: url("./fonts/arimo-700.woff2") format("woff2");
+  font-weight: 700;
+  font-display: block;
+}
+
+.nx {
+  --nx-font: "Yesterdesk NeXT Sans", Arimo, sans-serif;
+  --nx-mono: "Yesterdesk Pixel Mono", ui-monospace, monospace;
+  /* The display's four greys. Black on light grey measures 9:1, white on
+     dark grey 7.5:1; black on dark grey (2.8:1) is never used for text. */
+  --nx-black: #000000;
+  --nx-dark: #555555;
+  --nx-light: #aaaaaa;
+  --nx-white: #ffffff;
+  /* A raised bezel: white above and left, black below and right, dark grey inside it. */
+  --nx-raised: inset 1px 1px var(--nx-white), inset -1px -1px var(--nx-black), inset -2px -2px var(--nx-dark);
+  --nx-raised-thin: inset 1px 1px var(--nx-white), inset -1px -1px var(--nx-dark);
+  --nx-pressed: inset 1px 1px var(--nx-black), inset 2px 2px var(--nx-dark), inset -1px -1px var(--nx-white);
+
+  /* Glyphs, drawn for Yesterdesk. */
+  --nx-g-check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10'%3E%3Cpath d='M1 5l3 3 5-7' fill='none' stroke='black' stroke-width='2'/%3E%3C/svg%3E");
+  --nx-g-sub: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='6' height='9' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h1v1h1v1h1v1h1v1h1v1h-1v1h-1v1h-1v1h-1v1H0z' fill='black'/%3E%3C/svg%3E");
+  --nx-g-close: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='9' height='9'%3E%3Cpath d='M1 1l7 7M8 1 1 8' stroke='black' stroke-width='1.6'/%3E%3C/svg%3E");
+  --nx-g-broken: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='9' height='9'%3E%3Cpath d='M1 1l2.4 2.4M5.6 5.6 8 8M8 1 5.6 3.4M3.4 5.6 1 8' stroke='black' stroke-width='1.6'/%3E%3C/svg%3E");
+  --nx-g-mini: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='9' height='9' shape-rendering='crispEdges'%3E%3Crect x='1.5' y='1.5' width='6' height='6' fill='white' stroke='black'/%3E%3C/svg%3E");
+  --nx-g-up: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='9' height='7'%3E%3Cpath d='M4.5 0 9 7H0z' fill='black'/%3E%3C/svg%3E");
+  --nx-g-down: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='9' height='7'%3E%3Cpath d='M0 0h9L4.5 7z' fill='black'/%3E%3C/svg%3E");
+  --nx-g-left: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='7' height='9'%3E%3Cpath d='M0 4.5 7 0v9z' fill='black'/%3E%3C/svg%3E");
+  --nx-g-right: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='7' height='9'%3E%3Cpath d='M0 0l7 4.5L0 9z' fill='black'/%3E%3C/svg%3E");
+  --nx-g-dimple: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8'%3E%3Ccircle cx='4' cy='4' r='3' fill='none' stroke='white'/%3E%3Cpath d='M1.9 6.1A3 3 0 0 1 6.1 1.9' fill='none' stroke='%23555'/%3E%3C/svg%3E");
+  --nx-g-return: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='9'%3E%3Cpath d='M10.75 0v5.25H3' fill='none' stroke='black' stroke-width='1.5'/%3E%3Cpath d='M0 5.25 4 2v6.5z' fill='black'/%3E%3C/svg%3E");
+  --nx-g-popup: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='7' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h10v7H0z' fill='black'/%3E%3Cpath d='M0 0h9v6H0z' fill='white'/%3E%3Cpath d='M1 1h8v5H1z' fill='%23aaa'/%3E%3C/svg%3E");
+
+  font-family: var(--nx-font);
+  font-size: 12px;
+  line-height: 15px;
+  color: var(--nx-black);
+  color-scheme: light;
+  caret-color: var(--nx-black);
+  accent-color: var(--nx-dark);
+  -webkit-font-smoothing: antialiased;
+  /* The site's scrollbar-color would switch off the ::-webkit-scrollbar chrome below. */
+  scrollbar-color: auto;
+  scrollbar-width: auto;
+}
+.nx ::selection {
+  background: var(--nx-light);
+  color: var(--nx-black);
+}
+:where(.nx) :where(button, input, textarea, select) {
+  font: inherit;
+  color: inherit;
+  margin: 0;
+}
+:where(.nx) :where(button) {
+  border: 0;
+  background: none;
+  padding: 0;
+  cursor: default;
+}
+:where(.nx) :where(p) {
+  margin: 0;
+}
+
+/* Focus: the era drew none outside a text field's caret. Ours is a 2px
+   black rule, the weight of the key window's title bar; white where the
+   surface under it is black. */
+.nx :is(.yd-btn, .yd-fd-folder, .yd-fd-up, .yd-listbox, .yd-fd-list, .yd-paint-tool, .yd-paint-opt, .yd-paint-fgbg, .yd-files-col, .yd-shelf-item, .nx-speaker):focus-visible {
+  outline: 2px solid var(--nx-black);
+  outline-offset: 1px;
+}
+.nx .yd-input:focus {
+  outline: 2px solid var(--nx-black);
+  outline-offset: 1px;
+}
+
+/* ----------------------------- Scrollers ----------------------------- */
+
+/* A dark grey trough with a light grey knob dimpled in the middle; both
+   arrows sit together at the corner nearest the bottom left. */
+.nx ::-webkit-scrollbar {
+  width: 17px;
+  height: 17px;
+}
+.nx ::-webkit-scrollbar-corner {
+  background: var(--nx-light);
+}
+.nx ::-webkit-scrollbar-track {
+  background: var(--nx-dark);
+}
+.nx ::-webkit-scrollbar-thumb {
+  background: var(--nx-g-dimple) center no-repeat, var(--nx-light);
+  box-shadow: var(--nx-raised);
+}
+.nx ::-webkit-scrollbar-thumb:vertical {
+  min-height: 22px;
+}
+.nx ::-webkit-scrollbar-thumb:horizontal {
+  min-width: 22px;
+}
+.nx ::-webkit-scrollbar-button:vertical:start,
+.nx ::-webkit-scrollbar-button:horizontal:end {
+  display: none;
+}
+.nx ::-webkit-scrollbar-button:vertical:end:decrement,
+.nx ::-webkit-scrollbar-button:vertical:end:increment,
+.nx ::-webkit-scrollbar-button:horizontal:start:decrement,
+.nx ::-webkit-scrollbar-button:horizontal:start:increment {
+  display: block;
+  width: 17px;
+  height: 17px;
+  background-color: var(--nx-light);
+  background-repeat: no-repeat;
+  background-position: center;
+  box-shadow: var(--nx-raised);
+}
+.nx ::-webkit-scrollbar-button:vertical:end:decrement {
+  background-image: var(--nx-g-up);
+}
+.nx ::-webkit-scrollbar-button:vertical:end:increment {
+  background-image: var(--nx-g-down);
+}
+.nx ::-webkit-scrollbar-button:horizontal:start:decrement {
+  background-image: var(--nx-g-left);
+}
+.nx ::-webkit-scrollbar-button:horizontal:start:increment {
+  background-image: var(--nx-g-right);
+}
+.nx ::-webkit-scrollbar-button:active {
+  background-color: var(--nx-white);
+}
+
+/* --------------------------- The menu column --------------------------- */
+
+/* The active application's main menu: its name in a black title, then a
+   cell per menu or command, raised, in one column at the top left. */
+.nx-menu {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 10000;
+  min-width: 112px;
+  width: max-content;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--nx-black);
+  background: var(--nx-light);
+}
+.nx-menu-title {
+  height: 22px;
+  padding: 0 8px;
+  border-bottom: 1px solid var(--nx-black);
+  background: var(--nx-black);
+  color: var(--nx-white);
+  font-weight: 700;
+  line-height: 22px;
+  white-space: nowrap;
+}
+.nx .nx-menu-cells .ydm-trigger {
+  position: relative;
+  height: 20px;
+  padding: 0 22px 0 6px;
+  background: var(--nx-light);
+  box-shadow: var(--nx-raised-thin);
+  line-height: 20px;
+}
+/* A cell that opens a submenu carries the arrow; a command doesn't. */
+.nx .nx-menu-cells .ydm-trigger:not([data-command])::after {
+  content: "";
+  position: absolute;
+  right: 7px;
+  top: 50%;
+  width: 6px;
+  height: 9px;
+  margin-top: -4.5px;
+  background: var(--nx-g-sub) center no-repeat;
+}
+.nx .nx-menu-cells .ydm-trigger:is([data-popup-open], :focus-visible),
+.nx .nx-menu-cells .ydm-trigger[data-command]:not([data-disabled]):active {
+  background: var(--nx-white);
+}
+.nx .nx-menu-cells .ydm-trigger:focus-visible {
+  outline: 2px solid var(--nx-black);
+  outline-offset: -3px;
+}
+.nx .nx-menu-cells .ydm-trigger[data-command][data-disabled] {
+  color: var(--nx-dark);
+}
+
+/* ------------------------------ Menus ------------------------------ */
+
+/* A submenu opens beside its cell with a title of its own; a pop-up list
+   (the file panel's folders) and a right-click menu go without. */
+.nx .ydm-popup {
+  min-width: 120px;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--nx-black);
+  background: var(--nx-light);
+  color: var(--nx-black);
+  font-size: 12px;
+  line-height: 20px;
+}
+.nx .ydm-popup[data-title]:not(.yd-fd-lookmenu)::before {
+  content: attr(data-title);
+  height: 22px;
+  padding: 0 8px;
+  border-bottom: 1px solid var(--nx-black);
+  background: var(--nx-black);
+  color: var(--nx-white);
+  font-weight: 700;
+  line-height: 22px;
+  white-space: nowrap;
+}
+.nx .ydm-item {
+  position: relative;
+  height: 20px;
+  padding-right: 8px;
+  background: var(--nx-light);
+  box-shadow: var(--nx-raised-thin);
+}
+.nx .ydm-item[data-highlighted] {
+  background: var(--nx-white);
+}
+.nx .ydm-item[data-disabled] {
+  color: var(--nx-dark);
+}
+.nx .ydm-item[data-disabled][data-highlighted] {
+  background: var(--nx-light);
+}
+.nx .ydm-check {
+  flex: none;
+  align-self: stretch;
+  width: 6px;
+  background: 4px center no-repeat;
+}
+/* Room for a check only in a menu that has one to show. */
+.nx .ydm-popup:has(> [role="menuitemcheckbox"]) .ydm-check {
+  width: 18px;
+}
+.nx .ydm-item[data-checked] .ydm-check {
+  background-image: var(--nx-g-check);
+}
+/* Key equivalents are bare letters at the right, as the era printed them. */
+.nx .ydm-sc {
+  padding-left: 24px;
+}
+.nx .ydm-item:has(.ydm-arrow) {
+  padding-right: 22px;
+}
+.nx .ydm-arrow {
+  position: absolute;
+  right: 7px;
+  top: 50%;
+  width: 6px;
+  height: 9px;
+  margin-top: -4.5px;
+  background: var(--nx-g-sub) center no-repeat;
+}
+/* The era's menus had no separators: the raised cells divide themselves. */
+.nx .ydm-sep {
+  display: none;
+}
+.nx .ydm-item > .ydm-icon {
+  margin-right: 6px;
+}
+
+/* ----------------------------- Workspace ----------------------------- */
+
+.nx .yd-desktop {
+  background-color: var(--nx-dark);
+}
+.nx .yd-icon-img {
+  padding: 2px;
+}
+.nx .yd-icon-label {
+  margin-top: 2px;
+  padding: 0 4px;
+  color: var(--nx-white);
+  font-size: 12px;
+  line-height: 15px;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+.nx .yd-icon:is([data-selected], [data-drop-hover]) .yd-icon-label {
+  background: var(--nx-white);
+  color: var(--nx-black);
+  -webkit-line-clamp: 4;
+}
+.nx .yd-icon:focus-visible .yd-icon-label {
+  outline: 2px solid var(--nx-white);
+  outline-offset: 1px;
+}
+.nx .yd-rename {
+  margin-top: 2px;
+  width: 84px;
+  min-height: 17px;
+  padding: 0 3px;
+  border: 1px solid var(--nx-black);
+  background: var(--nx-white);
+  color: var(--nx-black);
+  font-size: 12px;
+  line-height: 15px;
+  outline: none;
+}
+.nx .yd-marquee {
+  box-sizing: border-box;
+  border: 1px solid var(--nx-black);
+}
+.nx .yd-ghost {
+  opacity: 0.6;
+}
+.nx .yd-outline {
+  box-sizing: border-box;
+  border: 1px solid var(--nx-black);
+}
+
+/* ----------------------------- Windows ----------------------------- */
+
+/* Flat, with a black outline. The key window's title bar is black, the main
+   window's (behind its own panel) dark grey, any other window's light grey. */
+.nx-frame {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--nx-black);
+  background: var(--nx-light);
+}
+.nx-title {
+  position: relative;
+  flex: none;
+  height: 23px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-bottom: 1px solid var(--nx-black);
+  background: var(--nx-light);
+  box-shadow: var(--nx-raised-thin);
+  color: var(--nx-black);
+}
+.nx-frame[data-state="key"] > .nx-title {
+  background: var(--nx-black);
+  box-shadow: none;
+  color: var(--nx-white);
+}
+.nx-frame[data-state="main"] > .nx-title {
+  background: var(--nx-dark);
+  box-shadow: none;
+  color: var(--nx-white);
+}
+.nx-title-text {
+  min-width: 0;
+  padding: 0 26px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 700;
+  line-height: 22px;
+}
+/* Miniaturize at the left, close at the right: raised grey squares. */
+.nx-tbtn {
+  position: absolute;
+  top: 3px;
+  width: 15px;
+  height: 15px;
+  background: var(--nx-light) center no-repeat;
+  box-shadow: var(--nx-raised);
+}
+.nx-tbtn[data-k="mini"] {
+  left: 4px;
+  background-image: var(--nx-g-mini);
+}
+.nx-tbtn[data-k="close"] {
+  right: 4px;
+  background-image: var(--nx-g-close);
+}
+/* A document with unsaved changes: its close button's X is broken. */
+.nx .yd-win[data-dirty] .nx-tbtn[data-k="close"] {
+  background-image: var(--nx-g-broken);
+}
+.nx-tbtn:active {
+  background-color: var(--nx-white);
+  box-shadow: var(--nx-pressed);
+}
+@media (pointer: coarse) {
+  .nx-tbtn::before {
+    content: "";
+    position: absolute;
+    inset: -6px;
+  }
+}
+.nx-client {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+/* The resize bar: three raised segments, the corners sizing both ways. */
+.nx-resize {
+  flex: none;
+  display: flex;
+  height: 9px;
+  border-top: 1px solid var(--nx-black);
+  background: var(--nx-light);
+}
+.nx-rz {
+  position: relative;
+  flex: 0 0 26px;
+  box-shadow: var(--nx-raised-thin);
+  touch-action: none;
+}
+.nx-rz[data-edge="sw"] {
+  cursor: nesw-resize;
+}
+.nx-rz[data-edge="s"] {
+  flex: 1 1 auto;
+  border-left: 1px solid var(--nx-black);
+  border-right: 1px solid var(--nx-black);
+  cursor: ns-resize;
+}
+.nx-rz[data-edge="se"] {
+  cursor: nwse-resize;
+}
+@media (pointer: coarse) {
+  .nx-rz::before {
+    content: "";
+    position: absolute;
+    inset: -8px 0;
+  }
+}
+
+/* ------------------------- Shared controls ------------------------- */
+
+/* Push buttons: raised grey. The default one carries the Return glyph;
+   pressed, a button goes white and sinks. */
+.nx .yd-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-width: 72px;
+  height: 22px;
+  padding: 0 12px;
+  background: var(--nx-light);
+  box-shadow: var(--nx-raised);
+  white-space: nowrap;
+}
+.nx .yd-btn[data-default]::after {
+  content: "";
+  flex: none;
+  width: 12px;
+  height: 9px;
+  background: var(--nx-g-return) center no-repeat;
+}
+.nx .yd-btn:active:not(:disabled) {
+  background: var(--nx-white);
+  box-shadow: var(--nx-pressed);
+}
+.nx .yd-btn:disabled {
+  color: var(--nx-dark);
+}
+.nx .yd-btn:disabled::after {
+  opacity: 0.5;
+}
+/* Fields sit in a groove: dark grey and black above, white below. */
+.nx .yd-input {
+  min-width: 0;
+  height: 22px;
+  padding: 2px 4px;
+  border: 1px solid;
+  border-color: var(--nx-dark) var(--nx-white) var(--nx-white) var(--nx-dark);
+  background: var(--nx-white);
+  box-shadow: inset 1px 1px var(--nx-black);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.nx .yd-sunken {
+  border: 1px solid;
+  border-color: var(--nx-dark) var(--nx-white) var(--nx-white) var(--nx-dark);
+  box-shadow: inset 1px 1px var(--nx-black);
+}
+.nx .yd-radios {
+  display: grid;
+  gap: 6px;
+  margin-top: 10px;
+}
+.nx .yd-radio {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: max-content;
+}
+.nx .yd-radio input {
+  appearance: none;
+  -webkit-appearance: none;
+  flex: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--nx-light);
+  box-shadow:
+    inset 1px 1px var(--nx-white),
+    inset -1px -1px var(--nx-black);
+  outline: none;
+}
+.nx .yd-radio input:checked {
+  background: radial-gradient(circle, var(--nx-black) 0 2.5px, var(--nx-white) 3px);
+  box-shadow:
+    inset 1px 1px var(--nx-black),
+    inset -1px -1px var(--nx-white);
+}
+.nx .yd-radio input:focus-visible {
+  outline: 2px solid var(--nx-black);
+  outline-offset: 1px;
+}
+.nx .yd-radio input:disabled {
+  opacity: 0.5;
+}
+.nx .yd-group:disabled .yd-radio-label {
+  color: var(--nx-dark);
+}
+/* A titled box: an etched line, its title breaking it at the top left. */
+.nx .yd-group {
+  margin: 0;
+  padding: 8px 12px 12px;
+  border: 1px solid var(--nx-dark);
+  box-shadow:
+    1px 1px var(--nx-white),
+    inset 1px 1px var(--nx-white);
+}
+.nx .yd-group legend {
+  padding: 0 4px;
+}
+
+/* ----------------------------- Panels ----------------------------- */
+
+.nx .yd-dlg {
+  display: flex;
+  flex-direction: column;
+  width: max-content;
+  min-width: 260px;
+  max-width: 420px;
+  padding: 16px 16px 14px;
+  gap: 18px;
+}
+.nx .yd-alert .yd-dlg,
+.nx .yd-shutdown .yd-dlg {
+  width: 400px;
+  max-width: none;
+}
+.nx .yd-alert-body {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+.nx .yd-alert-icon {
+  flex: none;
+  display: block;
+}
+.nx .yd-alert-text {
+  padding-top: 4px;
+  overflow-wrap: anywhere;
+}
+/* The question in bold, as an alert panel's title line; anything more under it. */
+.nx .yd-alert-text > p:first-child {
+  font-weight: 700;
+  font-size: 14px;
+  line-height: 18px;
+}
+.nx .yd-alert-text p + p {
+  margin-top: 8px;
+}
+.nx .yd-alert-input {
+  width: 100%;
+  margin-top: 10px;
+}
+/* The buttons sit at the bottom right, the default one last. */
+.nx .yd-btnrow {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+/* Log Out and OK come first in the markup; NeXT puts them last. */
+.nx :is(.yd-shutdown, .yd-filedlg) .yd-btnrow {
+  flex-direction: row-reverse;
+  justify-content: flex-start;
+}
+
+/* Open and Save: a folder pop-up over the list, the name field, then the buttons. */
+.nx .yd-filedlg {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 14px 14px;
+}
+.nx .yd-fd-look {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.nx .yd-fd-label {
+  white-space: nowrap;
+}
+.nx .yd-fd-label:empty {
+  display: none;
+}
+/* A pop-up list: a raised button with the era's small raised bar at its right. */
+.nx .yd-fd-folder {
+  position: relative;
+  flex: 0 1 240px;
+  min-width: 0;
+  height: 22px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0 26px 0 6px;
+  background: var(--nx-light);
+  box-shadow: var(--nx-raised);
+  text-align: left;
+}
+.nx .yd-fd-folder::after {
+  content: "";
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  width: 10px;
+  height: 7px;
+  margin-top: -3.5px;
+  background: var(--nx-g-popup) center no-repeat;
+}
+.nx .yd-fd-folder img {
+  display: block;
+  flex: none;
+}
+.nx .yd-fd-folder span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.nx .yd-fd-folder[data-popup-open] {
+  background: var(--nx-white);
+}
+.nx .yd-fd-up.yd-btn {
+  min-width: 0;
+  width: 28px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+}
+.nx .yd-fd-up img {
+  display: block;
+}
+.nx .yd-fd-up:disabled img {
+  opacity: 0.4;
+}
+.nx .yd-fd-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--nx-light);
+}
+.nx .yd-win .yd-fd-list.yd-scroll {
+  overflow-x: hidden;
+  overflow-y: scroll;
+}
+.nx .yd-fd-item {
+  flex: none;
+  height: 18px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0 6px;
+}
+.nx .yd-fd-item img {
+  display: block;
+  flex: none;
+}
+.nx .yd-fd-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.nx .yd-fd-item[data-selected] {
+  background: var(--nx-white);
+}
+.nx .yd-fd-namerow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.nx .yd-fd-namerow .yd-input {
+  flex: 1 1 auto;
+}
+/* Saving asks for the name first. */
+.nx .yd-filedlg[data-kind="save"] .yd-fd-namerow {
+  order: -1;
+}
+.nx .yd-fd-buttons {
+  margin-top: 4px;
+}
+
+/* ------------------------------ Edit ------------------------------ */
+
+/* Plain text in a monospaced bitmap face, white, in a groove. */
+.nx .yd-text {
+  flex: 1 1 auto;
+  background: var(--nx-white);
+}
+.nx .yd-text-area {
+  flex: 1 1 auto;
+  width: 100%;
+  min-height: 0;
+  margin: 0;
+  padding: 4px 6px;
+  border: 0;
+  outline: none;
+  background: var(--nx-white);
+  font-family: var(--nx-mono);
+  font-size: 11px;
+  line-height: 14px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  overflow-x: hidden;
+  overflow-y: scroll;
+  tab-size: 8;
+}
+
+/* ------------------------ The Workspace's viewer ------------------------ */
+
+.nx .yd-files {
+  flex: 1 1 auto;
+  gap: 0;
+}
+.nx .yd-files-pane {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--nx-light);
+}
+.nx .yd-files-items {
+  flex: 1 1 auto;
+  min-height: 0;
+  outline: none;
+  align-content: start;
+}
+.nx .yd-win .yd-files-items.yd-scroll {
+  overflow: scroll;
+}
+.nx .yd-files-items[data-view="icons"] {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, 96px);
+  grid-auto-rows: 84px;
+  padding: 10px 6px;
+}
+.nx .yd-files-items[data-view="list"] {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, max-content));
+  grid-auto-rows: 20px;
+  gap: 0 12px;
+  padding: 6px 8px;
+}
+.nx .yd-files-items:is([data-view="details"], [data-view="browser"]) {
+  display: flex;
+  flex-direction: column;
+}
+.nx .yd-fitem {
+  position: relative;
+  outline: none;
+}
+.nx .yd-files-items[data-view="icons"] .yd-fitem {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 2px;
+}
+.nx .yd-fitem-img {
+  position: relative;
+  display: block;
+  flex: none;
+}
+.nx .yd-fitem-img img {
+  display: block;
+}
+.nx .yd-fitem-label {
+  padding: 0 4px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.nx .yd-files-items[data-view="icons"] .yd-fitem-label {
+  margin-top: 2px;
+  max-width: 92px;
+  text-align: center;
+}
+.nx .yd-files-items[data-view="icons"] .yd-fitem:is([data-selected], [data-drop-hover]) .yd-fitem-label {
+  background: var(--nx-white);
+}
+.nx .yd-files-items[data-view="icons"] .yd-fitem[data-selected] .yd-fitem-label {
+  overflow: visible;
+  max-width: none;
+}
+.nx .yd-files-items:is([data-view="list"], [data-view="details"]) .yd-fitem {
+  flex: none;
+  height: 19px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding-left: 6px;
+}
+.nx .yd-files-items:is([data-view="list"], [data-view="details"]) .yd-fitem:is([data-selected], [data-drop-hover]) {
+  background: var(--nx-white);
+}
+.nx .yd-fitem:focus-visible .yd-fitem-label {
+  outline: 2px solid var(--nx-black);
+  outline-offset: 0;
+}
+.nx .yd-files-items:not([data-view="icons"]) .yd-fitem:focus-visible {
+  outline: 2px solid var(--nx-black);
+  outline-offset: -2px;
+}
+.nx .yd-files-items:not([data-view="icons"]) .yd-fitem:focus-visible .yd-fitem-label {
+  outline: none;
+}
+/* Listing: raised column heads, the sorted one pressed in. */
+.nx .yd-files-head {
+  display: flex;
+  flex: none;
+  height: 19px;
+  padding-left: 26px;
+  border-bottom: 1px solid var(--nx-black);
+  background: var(--nx-light);
+}
+.nx .yd-files-col {
+  height: 18px;
+  padding: 0 6px;
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  box-shadow: var(--nx-raised-thin);
+}
+.nx .yd-files-col[aria-pressed="true"] {
+  background: var(--nx-white);
+}
+.nx .yd-files-col.yd-fcol-name {
+  flex: 0 0 170px;
+}
+.nx :is(.yd-files-col, .yd-fitem > span).yd-fcol-size {
+  flex: 0 0 64px;
+  text-align: right;
+}
+.nx :is(.yd-files-col, .yd-fitem > span).yd-fcol-type {
+  flex: 0 0 130px;
+}
+.nx :is(.yd-files-col, .yd-fitem > span).yd-fcol-date {
+  flex: 0 0 140px;
+}
+.nx .yd-files-items[data-view="details"] .yd-fitem {
+  gap: 0;
+}
+.nx .yd-files-items[data-view="details"] .yd-fitem-img {
+  margin-right: 4px;
+}
+.nx .yd-files-items[data-view="details"] .yd-fitem > .yd-fitem-label {
+  flex: 0 1 146px;
+  min-width: 0;
+  margin-right: 4px;
+}
+.nx .yd-files-items[data-view="details"] .yd-fitem > span:not(.yd-fitem-img, .yd-fitem-label) {
+  padding: 0 6px;
+  font-size: 11px;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+/* Browser: the shelf, then a column per folder on the path, each under its
+   icon. Rows are plain names on light grey, the chosen one white, a folder
+   with an arrow at its right; each column's scroller sits at its left. */
+.nx .yd-browser {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--nx-light);
+}
+.nx .yd-browser-shelf {
+  flex: none;
+  height: 76px;
+  display: flex;
+  align-items: stretch;
+  gap: 4px;
+  padding: 4px 8px;
+  border-bottom: 1px solid var(--nx-black);
+  box-shadow: inset 0 -1px var(--nx-dark);
+}
+.nx .yd-shelf-item {
+  width: 76px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+}
+.nx .yd-shelf-item img {
+  display: block;
+}
+.nx .yd-shelf-label {
+  max-width: 74px;
+  padding: 0 3px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.nx .yd-shelf-item[data-current] .yd-shelf-label,
+.nx .yd-shelf-item[data-drop-hover] .yd-shelf-label {
+  background: var(--nx-white);
+}
+.nx .yd-browser-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+.nx .yd-bunit {
+  flex: 0 0 calc(100% / var(--bcols, 3));
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  border-right: 1px solid var(--nx-black);
+}
+.nx .yd-bunit:last-child {
+  border-right: 0;
+}
+.nx .yd-bhead {
+  flex: none;
+  height: 70px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 0 4px;
+  border-bottom: 1px solid var(--nx-black);
+}
+.nx .yd-bhead img {
+  display: block;
+}
+.nx .yd-bhead-label {
+  max-width: 100%;
+  padding: 0 3px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.nx .yd-bunit[data-current] .yd-bhead-label,
+.nx .yd-bhead[data-drop-hover] .yd-bhead-label {
+  background: var(--nx-white);
+}
+/* The column and the current folder's list: the scroller at the left. */
+.nx :is(.yd-bcol, .yd-files-items[data-view="browser"]) {
+  flex: 1 1 auto;
+  min-height: 0;
+  direction: rtl;
+  background: var(--nx-light);
+}
+.nx .yd-win :is(.yd-bcol, .yd-files-items[data-view="browser"]).yd-scroll {
+  overflow-x: hidden;
+  overflow-y: scroll;
+}
+.nx .yd-bcol:not(.yd-scroll) {
+  border-left: 17px solid var(--nx-dark);
+}
+.nx :is(.yd-bcol, .yd-files-items[data-view="browser"]) .yd-fitem {
+  direction: ltr;
+  flex: none;
+  height: 18px;
+  display: flex;
+  align-items: center;
+  padding: 0 18px 0 4px;
+}
+.nx .yd-files-items[data-view="browser"] .yd-fitem-img {
+  position: absolute;
+  left: 4px;
+  top: 1px;
+  visibility: hidden;
+}
+.nx :is(.yd-bcol, .yd-files-items[data-view="browser"]) .yd-fitem:is([data-selected], [data-drop-hover]) {
+  background: var(--nx-white);
+}
+.nx :is(.yd-bcol, .yd-files-items[data-view="browser"]) .yd-fitem[data-kind="folder"]::after {
+  content: "";
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  width: 6px;
+  height: 9px;
+  margin-top: -4.5px;
+  background: var(--nx-g-sub) center no-repeat;
+}
+.nx .yd-files-items[data-view="browser"] .yd-rename {
+  width: 100%;
+  margin-top: 0;
+  text-align: left;
+}
+
+/* ---------------------------- Preferences ---------------------------- */
+
+.nx .yd-display .yd-dlg {
+  min-width: 0;
+  max-width: none;
+  padding: 16px 20px 20px;
+  gap: 14px;
+}
+.nx .yd-tabpanel {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+}
+/* The current background in a groove. */
+.nx .yd-preview {
+  flex: none;
+  padding: 3px;
+  background: var(--nx-light);
+  border: 1px solid;
+  border-color: var(--nx-dark) var(--nx-white) var(--nx-white) var(--nx-dark);
+  box-shadow: inset 1px 1px var(--nx-black);
+}
+.nx .yd-preview-screen {
+  display: block;
+  outline: 1px solid var(--nx-black);
+}
+.nx .yd-display-row {
+  display: flex;
+  gap: 16px;
+}
+.nx .yd-display-col {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.nx .yd-display-side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  padding-top: 22px;
+}
+/* A list is the browser's: light grey cells, the chosen one white. */
+.nx .yd-listbox {
+  width: 168px;
+  height: 116px;
+  overflow-y: scroll;
+  background: var(--nx-light);
+  border: 1px solid;
+  border-color: var(--nx-dark) var(--nx-white) var(--nx-white) var(--nx-dark);
+  box-shadow: inset 1px 1px var(--nx-black);
+}
+.nx .yd-listbox-item {
+  height: 18px;
+  padding: 0 6px;
+  line-height: 18px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.nx .yd-listbox-item[data-selected] {
+  background: var(--nx-white);
+}
+
+/* ------------------------------ Paint ------------------------------ */
+
+.nx .yd-paint {
+  background: var(--nx-light);
+}
+.nx .yd-paint-main {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+}
+.nx .yd-paint-toolbox {
+  flex: none;
+  width: 64px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 4px 0;
+}
+.nx .yd-paint-tools {
+  display: grid;
+  grid-template-columns: repeat(2, 26px);
+  gap: 1px;
+}
+.nx .yd-paint-tool {
+  width: 26px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+  background: var(--nx-light);
+  box-shadow: var(--nx-raised);
+}
+.nx .yd-paint-tool img {
+  display: block;
+}
+.nx .yd-paint-tool[aria-checked="true"],
+.nx .yd-paint-tool:active {
+  background: var(--nx-white);
+  box-shadow: var(--nx-pressed);
+}
+/* What the chosen tool can vary, in a white groove under the tools. */
+.nx .yd-paint-opts {
+  width: 54px;
+  min-height: 66px;
+  padding: 4px 3px;
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  gap: 2px;
+  background: var(--nx-white);
+  border: 1px solid;
+  border-color: var(--nx-dark) var(--nx-white) var(--nx-white) var(--nx-dark);
+  box-shadow: inset 1px 1px var(--nx-black);
+}
+.nx .yd-paint-opts:empty {
+  visibility: hidden;
+}
+.nx .yd-paint-opts[data-cols="3"] {
+  grid-template-columns: repeat(3, 13px);
+  gap: 3px 2px;
+  justify-content: center;
+}
+.nx .yd-paint-opt {
+  display: grid;
+  place-items: center;
+  min-width: 13px;
+  min-height: 13px;
+  padding: 1px;
+  color: var(--nx-black);
+}
+.nx .yd-paint-opts[data-cols="1"] .yd-paint-opt {
+  width: 100%;
+}
+.nx .yd-paint-opt[aria-checked="true"] {
+  background: var(--nx-black);
+  color: var(--nx-white);
+}
+.nx .yd-paint-glyph-fill {
+  fill: var(--nx-dark);
+}
+.nx .yd-paint-opt[aria-checked="true"] .yd-paint-glyph-fill {
+  fill: var(--nx-light);
+}
+.nx .yd-paint-glyph-paper {
+  fill: var(--nx-white);
+}
+.nx .yd-paint-opt[aria-checked="true"] .yd-paint-glyph-paper {
+  fill: var(--nx-light);
+}
+/* The picture on a dark grey desk, with handles to resize it. */
+.nx .yd-paint-work {
+  flex: 1 1 auto;
+  min-width: 0;
+  background: var(--nx-dark);
+  border-top: 1px solid var(--nx-black);
+  border-left: 1px solid var(--nx-black);
+  padding: 8px;
+}
+.nx .yd-win .yd-paint-work.yd-scroll {
+  overflow: scroll;
+}
+.nx .yd-paint-work:focus-visible {
+  outline: none;
+}
+.nx .yd-paint-work:focus-visible .yd-paint-page {
+  outline: 2px solid var(--nx-white);
+  outline-offset: 2px;
+}
+.nx .yd-paint-page {
+  position: relative;
+  margin: 0 6px 6px 0;
+  box-shadow: 0 0 0 1px var(--nx-black);
+}
+.nx .yd-paint-surface {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  touch-action: none;
+  cursor: crosshair;
+}
+.nx .yd-paint-canvas {
+  display: block;
+  image-rendering: pixelated;
+}
+.nx .yd-paint[data-tool="pencil"] .yd-paint-surface {
+  cursor: var(--nx-cur-pencil);
+}
+.nx .yd-paint[data-tool="fill"] .yd-paint-surface {
+  cursor: var(--nx-cur-fill);
+}
+.nx .yd-paint[data-tool="picker"] .yd-paint-surface {
+  cursor: var(--nx-cur-picker);
+}
+.nx .yd-paint[data-tool="spray"] .yd-paint-surface {
+  cursor: var(--nx-cur-spray);
+}
+.nx .yd-paint[data-tool="eraser"] .yd-paint-surface {
+  cursor: none;
+}
+.nx .yd-paint-sel {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: none;
+  pointer-events: none;
+  outline: 1px dashed var(--nx-black);
+  outline-offset: 0;
+}
+.nx .yd-paint-cursor {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: none;
+  pointer-events: none;
+  outline: 1px solid var(--nx-black);
+  background: var(--nx-white);
+}
+.nx .yd-paint-text {
+  position: absolute;
+  padding: 0;
+  border: 0;
+  outline: 1px dashed var(--nx-black);
+  overflow: hidden;
+  font: inherit;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.nx .yd-paint-ghost {
+  position: absolute;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+  outline: 1px dashed var(--nx-black);
+}
+.nx .yd-paint-handle {
+  position: absolute;
+  width: 5px;
+  height: 5px;
+  background: var(--nx-black);
+  box-shadow: 0 0 0 1px var(--nx-white);
+  touch-action: none;
+}
+/* A larger target than the square it draws, so a finger can find it. */
+.nx .yd-paint-handle::before {
+  content: "";
+  position: absolute;
+  inset: -6px;
+}
+.nx .yd-paint-handle[data-edge="r"] {
+  left: calc(100% + 1px);
+  top: calc(50% - 2px);
+  cursor: ew-resize;
+}
+.nx .yd-paint-handle[data-edge="b"] {
+  left: calc(50% - 2px);
+  top: calc(100% + 1px);
+  cursor: ns-resize;
+}
+.nx .yd-paint-handle[data-edge="rb"] {
+  left: calc(100% + 1px);
+  top: calc(100% + 1px);
+  cursor: nwse-resize;
+}
+/* The greys: ink over paper, then the four wells. */
+.nx .yd-paint-colors {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border-top: 1px solid var(--nx-black);
+  box-shadow: inset 0 1px var(--nx-white);
+}
+.nx .yd-paint-fgbg {
+  position: relative;
+  width: 34px;
+  height: 34px;
+  flex: none;
+  background: var(--nx-light);
+  box-shadow: var(--nx-raised);
+}
+.nx .yd-paint-fgchip,
+.nx .yd-paint-bgchip {
+  position: absolute;
+  width: 15px;
+  height: 15px;
+  box-shadow:
+    0 0 0 1px var(--nx-black),
+    0 0 0 2px var(--nx-white);
+}
+.nx .yd-paint-fgchip {
+  left: 6px;
+  top: 6px;
+  z-index: 1;
+}
+.nx .yd-paint-bgchip {
+  left: 14px;
+  top: 14px;
+}
+.nx .yd-paint-swatches {
+  display: grid;
+  grid-template-rows: repeat(2, 16px);
+  grid-auto-flow: column;
+  grid-auto-columns: 16px;
+  gap: 2px;
+}
+.nx .yd-paint-swatch {
+  width: 16px;
+  height: 16px;
+  box-shadow: inset 0 0 0 1px var(--nx-black);
+}
+.nx .yd-paint-swatch:focus-visible {
+  outline: 2px solid var(--nx-black);
+  outline-offset: 1px;
+  z-index: 1;
+}
+.nx .yd-paint-status {
+  flex: none;
+  display: flex;
+  gap: 12px;
+  height: 18px;
+  padding: 0 18px 0 8px;
+  border-top: 1px solid var(--nx-dark);
+  font-size: 11px;
+  line-height: 17px;
+}
+.nx .yd-paint-status > span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.nx .yd-paint-help {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.nx .yd-paint-pos,
+.nx .yd-paint-size {
+  flex: 0 0 76px;
+}
+
+/* ------------------------------ Puzzle ------------------------------ */
+
+.nx .yd-puzzle {
+  align-items: center;
+  justify-content: center;
+  background: var(--nx-light);
+}
+.nx .yd-puzzle-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 6px;
+}
+.nx .yd-puzzle-board {
+  --pz-face: #aaaaaa;
+  --pz-ink: #000000;
+  --pz-line: #000000;
+  --pz-hole: #555555;
+  --pz-light: #ffffff;
+  --pz-dark: #000000;
+  --pz-gloss: transparent;
+  --pz-radius: 0;
+  --pz-gap: 1;
+  display: block;
+  font-family: var(--nx-font);
+  font-weight: 700;
+  font-size: 18px;
+  outline: none;
+}
+.nx .yd-puzzle-board:focus-visible {
+  outline: 2px solid var(--nx-black);
+  outline-offset: 2px;
+}
+.nx .yd-puzzle-status {
+  margin-top: 4px;
+  font-size: 11px;
+}
+
+/* ------------------------------ Help tags ------------------------------ */
+
+.nx .yd-tip {
+  padding: 2px 6px;
+  background: var(--nx-white);
+  color: var(--nx-black);
+  border: 1px solid var(--nx-black);
+  font-size: 11px;
+  line-height: 14px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* ------------------------------ Info ------------------------------ */
+
+.nx .yd-about .yd-dlg {
+  width: 340px;
+  max-width: none;
+  gap: 14px;
+}
+.nx .yd-about-text {
+  text-align: center;
+  white-space: normal;
+  font-size: 11px;
+  line-height: 15px;
+}
+.nx .yd-about-text p + p {
+  margin-top: 8px;
+}
+.nx .yd-about-name {
+  font-weight: 700;
+  font-size: 15px;
+  line-height: 20px;
+}
+.nx .yd-rule {
+  height: 1px;
+  margin: 10px 0;
+  border: 0;
+  background: var(--nx-dark);
+  box-shadow: 0 1px var(--nx-white);
+}
+
+/* ------------------------------ The Dock ------------------------------ */
+
+/* A column of raised 64px tiles down the right edge: the Workspace first,
+   the Recycler last. An application that isn't running shows three dots. */
+.nx-dock {
+  position: absolute;
+  right: 0;
+  top: 0;
+  z-index: 10001;
+  width: 64px;
+  display: flex;
+  flex-direction: column;
+  background: var(--nx-light);
+  box-shadow:
+    -1px 0 var(--nx-black),
+    -1px 1px var(--nx-black);
+}
+.nx-dock-col {
+  display: flex;
+  flex-direction: column;
+}
+.nx-tile {
+  position: relative;
+  width: 64px;
+  height: 64px;
+  display: grid;
+  place-items: center;
+  background: var(--nx-light);
+  box-shadow: var(--nx-raised);
+}
+.nx-tile img {
+  display: block;
+  pointer-events: none;
+}
+.nx-tile:active,
+.nx-tile[data-drop-hover] {
+  background: var(--nx-white);
+}
+.nx-tile:focus-visible {
+  outline: 2px solid var(--nx-black);
+  outline-offset: -5px;
+}
+.nx-tile-dots {
+  position: absolute;
+  left: 6px;
+  bottom: 5px;
+  width: 12px;
+  height: 3px;
+  background: radial-gradient(circle, var(--nx-black) 1px, transparent 1.5px) 0 0 / 4px 3px;
+}
+.nx-speaker {
+  width: 64px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  background: var(--nx-light);
+  box-shadow: var(--nx-raised);
+}
+.nx-speaker img {
+  display: block;
+}
+.nx-speaker:active {
+  background: var(--nx-white);
+}
+
+/* Miniwindows wait along the bottom edge from the left: a black title strip
+   over the window's picture, on a raised tile. */
+.nx-minis {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  z-index: 10001;
+  display: flex;
+  pointer-events: none;
+}
+.nx-minis > * {
+  pointer-events: auto;
+}
+.nx-minis-row {
+  display: flex;
+}
+.nx-mini {
+  position: relative;
+  width: 64px;
+  height: 64px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: var(--nx-light);
+  box-shadow:
+    var(--nx-raised),
+    0 0 0 1px var(--nx-black);
+}
+.nx-mini-title {
+  align-self: stretch;
+  height: 11px;
+  margin: 2px 2px 0;
+  padding: 0 3px;
+  background: var(--nx-black);
+  color: var(--nx-white);
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 11px;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.nx-mini img {
+  display: block;
+  margin: auto;
+  pointer-events: none;
+}
+.nx-mini:active {
+  background: var(--nx-white);
+}
+.nx-mini:focus-visible {
+  outline: 2px solid var(--nx-black);
+  outline-offset: -5px;
+}
+.nx-mini-ghost {
+  flex: none;
+  width: 64px;
+  height: 64px;
+  visibility: hidden;
+}
+
+/* ------------------------- Starting and logging out ------------------------- */
+
+.nx-boot,
+.nx-shutdown {
+  position: absolute;
+  inset: 0;
+  background: var(--nx-black);
+  cursor: default;
+  font-family: var(--nx-font);
+}
+.nx-console {
+  margin: 16px 20px;
+  font-family: var(--nx-mono);
+  font-size: 11px;
+  line-height: 14px;
+  color: var(--nx-light);
+  white-space: pre;
+}
+.nx-shutdown .nx-console {
+  color: var(--nx-white);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .nx-console-caret {
+    animation: nx-caret 1s steps(1) infinite;
+  }
+}
+@keyframes nx-caret {
+  50% {
+    opacity: 0;
+  }
+}
+.nx-boot:is([data-stage="panel"], [data-stage="login"]) {
+  display: grid;
+  place-items: center;
+  background: var(--nx-dark);
+}
+.nx-boot-panel {
+  min-width: 360px;
+  background: var(--nx-light);
+  border: 1px solid var(--nx-black);
+  box-shadow: var(--nx-raised);
+}
+.nx-boot-panel-title {
+  height: 22px;
+  background: var(--nx-black);
+  color: var(--nx-white);
+  font-weight: 700;
+  line-height: 22px;
+  text-align: center;
+}
+.nx-boot-panel-body {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 18px 22px;
+}
+.nx-boot-face {
+  display: block;
+  flex: none;
+}
+.nx-boot-text {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.nx-boot-word {
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 24px;
+}
+.nx-boot-step {
+  font-size: 12px;
+}
+.nx-login-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 2px;
+}
+.nx-login-label {
+  width: 70px;
+  text-align: right;
+}
+.nx-login-field {
+  width: 160px;
+  height: 20px;
+  padding: 0 4px;
+  line-height: 18px;
+  background: var(--nx-white);
+  border: 1px solid;
+  border-color: var(--nx-dark) var(--nx-white) var(--nx-white) var(--nx-dark);
+  box-shadow: inset 1px 1px var(--nx-black);
+}
