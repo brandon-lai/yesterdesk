@@ -62,6 +62,7 @@ Shipped in the site's bundle:
 | tw-animate-css | MIT |
 | class-variance-authority | Apache-2.0 |
 | lucide-react (icons on the site's own surfaces only, never inside an era) | ISC |
+| fflate (the .zip export and import, loaded only when used) | MIT |
 
 Used only to build and test: Vite, Vitest, `@vitejs/plugin-react` and oxlint (MIT); TypeScript (Apache-2.0); culori (MIT, colour ramps); opentype.js and ttf2woff (MIT, the bitmap font build).
 

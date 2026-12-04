@@ -4,6 +4,7 @@
 // missing file.
 import type { DeskSettings, DeskState, EraId, WallpaperRef } from "../engine/types"
 import * as idb from "./idb"
+import { writesFrozen } from "./importing"
 
 export function newId(): string {
   const b = crypto.getRandomValues(new Uint8Array(9))
@@ -33,6 +34,9 @@ export const loadDesk = (era: EraId) => idb.get<DeskState>("desks", era)
 export const loadArchived = (era: EraId) => idb.get<DeskState>("archive", era)
 
 export async function saveDesk(state: DeskState): Promise<void> {
+  // Another tab is importing: this desk is about to be replaced, and its
+  // older state mustn't land on top of the import.
+  if (writesFrozen()) return
   await idb.put("desks", { ...state, savedAt: Date.now() }, state.era)
 }
 

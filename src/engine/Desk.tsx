@@ -19,6 +19,7 @@ import { preloadApp } from "./registry"
 import * as wm from "./wm"
 import { volume, type Volume } from "../fs/volume"
 import { archiveAndReplace, blankDesk, loadDesk, referencedPaths, sanitize, saveDesk } from "../fs/desks"
+import { resumeImport } from "../fs/importing"
 import { seedVolume } from "../fs/seed"
 import { requestPersist, type PersistState } from "../fs/persist"
 import { basename } from "../fs/names"
@@ -32,7 +33,8 @@ export interface Loaded {
 
 /** Load an era: its pack, the shared volume and your desk (a new one the first time, or with ?fresh). */
 export async function loadEra(manifest: PackManifest, opts: { fresh?: boolean; readOnly?: boolean } = {}): Promise<Loaded> {
-  const [mod, vol] = await Promise.all([manifest.load(), volume()])
+  // An import a closed tab cut short is finished before anything is read.
+  const [mod, vol] = await Promise.all([manifest.load(), resumeImport().then(volume)])
   const pack = mod.default
   if (!opts.readOnly) await seedVolume(vol)
   let state = opts.fresh ? undefined : await loadDesk(manifest.id)

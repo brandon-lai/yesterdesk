@@ -105,6 +105,14 @@ export async function getAll<T>(store: StoreName, index?: string, query?: IDBVal
   return req((index ? s.index(index) : s).getAll(query)) as Promise<T[]>
 }
 
+/** Every key and value in a store, read in one transaction so they pair up. */
+export async function entries<T>(store: StoreName): Promise<[string, T][]> {
+  const db = await openDb()
+  const s = db.transaction(store).objectStore(store)
+  const [keys, vals] = await Promise.all([req(s.getAllKeys()), req(s.getAll())])
+  return keys.map((k, i) => [String(k), vals[i] as T])
+}
+
 export async function getAllKeys(store: StoreName): Promise<IDBValidKey[]> {
   const db = await openDb()
   return req(db.transaction(store).objectStore(store).getAllKeys())

@@ -11,7 +11,7 @@ This note is in a folder that every era shares. It's on the desktop in Windows 9
 
 Write something, close the tab, and come back: it will be where you left it. Everything stays in this browser. Nothing is uploaded.
 
-To keep a copy somewhere else, choose Desk > Export desk in the bar above the screen.
+To keep a copy somewhere else, choose Desk > Export everything as .zip in the bar above the screen.
 `
 
 let seeding: Promise<void> | null = null

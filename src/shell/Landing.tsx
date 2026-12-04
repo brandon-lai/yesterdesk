@@ -8,6 +8,7 @@ import { manifests } from "@/engine/registry"
 import type { DeskState, PackManifest } from "@/engine/types"
 import { AboutDialog } from "./AboutDialog"
 import { NOTICE } from "@/lib/copy"
+import { EXPORT_LABEL, IMPORT_LABEL, useBackup } from "./Backup"
 import { deskStatus, useDesks } from "./desks"
 import { plainClick } from "./router"
 import { returning, zoomInto, zoomMemory } from "./zoom"
@@ -26,7 +27,10 @@ const reducedMotion = () => matchMedia("(prefers-reduced-motion: reduce)").match
 
 export function Landing() {
   const [about, setAbout] = useState(false)
-  const desks = useDesks()
+  // Bumped by an import, so every exhibit reads its desk again.
+  const [version, setVersion] = useState(0)
+  const desks = useDesks(version)
+  const backup = useBackup({ reopen: () => setVersion((v) => v + 1) })
   const [hovered, setHovered] = useState<string | null>(null)
   const [focused, setFocused] = useState<string | null>(null)
   const [centred, setCentred] = useState<string | null>(null)
@@ -123,7 +127,7 @@ export function Landing() {
         <ol ref={track} className="yd-track" aria-label="The eras, oldest first">
           {manifests.map((m) => (
             <Exhibit
-              key={m.id}
+              key={`${m.id}:${version}`}
               m={m}
               desk={desks?.[m.id]}
               known={desks !== null}
@@ -135,9 +139,22 @@ export function Landing() {
         </ol>
       </main>
       <footer className="mx-auto w-full max-w-6xl px-6 pb-10">
+        <div className="mb-3 flex flex-wrap items-center gap-x-1 gap-y-1">
+          <p className="me-2 text-[14px] text-on-wall-muted">Your desks and files stay in this browser.</p>
+          <Button variant="ghost" size="sm" className="-ms-1" disabled={backup.busy} onClick={() => void backup.startExport()}>
+            {EXPORT_LABEL}
+          </Button>
+          <Button variant="ghost" size="sm" disabled={backup.busy} onClick={backup.startImport}>
+            {IMPORT_LABEL}
+          </Button>
+          <p role="status" className="basis-full text-[14px] text-on-wall sm:basis-auto sm:ps-2">
+            {backup.status}
+          </p>
+        </div>
         <p className="max-w-[78ch] text-[13px] leading-relaxed text-on-wall-muted">{NOTICE}</p>
       </footer>
       <AboutDialog open={about} onOpenChange={setAbout} />
+      {backup.element}
     </div>
   )
 }

@@ -1,20 +1,24 @@
 // What the landing knows about your desks, without loading the engine.
 import { useEffect, useState } from "react"
 import { allDesks } from "@/fs/desks"
+import { resumeImport } from "@/fs/importing"
 import type { DeskState } from "@/engine/types"
 
-export function useDesks(): Record<string, DeskState> | null {
+/** Every desk this browser has; reads again when `version` changes (after an import). */
+export function useDesks(version = 0): Record<string, DeskState> | null {
   const [desks, setDesks] = useState<Record<string, DeskState> | null>(null)
   useEffect(() => {
     let live = true
-    allDesks().then(
-      (d) => live && setDesks(d),
-      () => live && setDesks({}),
-    )
+    resumeImport()
+      .then(allDesks)
+      .then(
+        (d) => live && setDesks(d),
+        () => live && setDesks({}),
+      )
     return () => {
       live = false
     }
-  }, [])
+  }, [version])
   return desks
 }
 

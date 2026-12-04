@@ -24,6 +24,7 @@ import type { DeskSettings, PackManifest } from "@/engine/types"
 import { loadArchived, swapArchived } from "@/fs/desks"
 import type { PersistState } from "@/fs/persist"
 import { AboutDialog } from "./AboutDialog"
+import { EXPORT_LABEL, IMPORT_LABEL, useBackup } from "./Backup"
 import { navigate, plainClick } from "./router"
 import { zoomOut } from "./zoom"
 
@@ -89,6 +90,23 @@ export default function EraPage({ manifest, fresh }: { manifest: PackManifest; f
     }
   }, [manifest.id, session.n])
 
+  // An import replaces this desk too: put it away first, then open whatever
+  // the import left for this era.
+  const backup = useBackup({
+    flush: async () => {
+      await handle?.flush()
+    },
+    putAway: async () => {
+      setMounted(false)
+      setHandle(null)
+      await desksSettled()
+    },
+    reopen: () => {
+      setSession((s) => ({ n: s.n + 1, fresh: false }))
+      setMounted(true)
+    },
+  })
+
   /** Put this desk away and open another: a fresh one, or the one set aside. */
   const replaceDesk = async (how: "fresh" | "restore") => {
     setMounted(false)
@@ -120,7 +138,10 @@ export default function EraPage({ manifest, fresh }: { manifest: PackManifest; f
         <h1 className="my-auto min-w-0 truncate px-2.5 font-heading text-[14px] font-[640] [font-stretch:112%]">
           {manifest.name} <span className="font-sans font-[450] text-on-wall-muted tabular-nums">{manifest.year}</span>
         </h1>
-        <div className="ms-auto flex items-center gap-0.5">
+        <div className="ms-auto flex min-w-0 items-center gap-0.5">
+          <p role="status" className="min-w-0 truncate px-2 text-[13px] text-on-wall-muted max-md:sr-only">
+            {backup.status}
+          </p>
           {handle ? <SoundToggle handle={handle} /> : null}
           <DropdownMenu>
             <DropdownMenuTrigger render={<Button variant="ghost" size="sm" className="gap-1 ps-3 pe-2" />}>
@@ -139,6 +160,13 @@ export default function EraPage({ manifest, fresh }: { manifest: PackManifest; f
               <DropdownMenuItem onClick={() => setConfirmFresh(true)}>Start a fresh desk…</DropdownMenuItem>
               <DropdownMenuItem disabled={!hasArchive} onClick={() => void replaceDesk("restore")}>
                 Restore previous desk
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem disabled={backup.busy} onClick={() => void backup.startExport()}>
+                {EXPORT_LABEL}
+              </DropdownMenuItem>
+              <DropdownMenuItem disabled={backup.busy} onClick={backup.startImport}>
+                {IMPORT_LABEL}
               </DropdownMenuItem>
               <DropdownMenuSeparator />
               <DropdownMenuItem onClick={() => setAbout(true)}>About Yesterdesk</DropdownMenuItem>
@@ -176,6 +204,7 @@ export default function EraPage({ manifest, fresh }: { manifest: PackManifest; f
         ) : null}
       </main>
       <AboutDialog open={about} onOpenChange={setAbout} />
+      {backup.element}
       <Dialog open={confirmFresh} onOpenChange={setConfirmFresh}>
         <DialogContent>
           <DialogHeader>

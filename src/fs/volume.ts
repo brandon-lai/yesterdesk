@@ -9,6 +9,7 @@
 //    one transaction, so it lands whole or not at all.
 import type { Entry, FileKind } from "../engine/types"
 import * as idb from "./idb"
+import { writesFrozen } from "./importing"
 import { basename, dirname, extOf, isInside, join, kindFromName, sniff } from "./names"
 
 interface Raw {
@@ -356,6 +357,9 @@ function makeVolume(b: Backend): Volume {
   const guard = (p: string) => {
     if (p === "/" || SYSTEM_DIRS.includes(p)) throw new FsError("protected", `${p} belongs to the system`)
   }
+  const writable = () => {
+    if (writesFrozen()) throw new FsError("io", "Another tab is importing a backup. This page reloads when it's done.")
+  }
 
   const v: Volume = {
     backend: b.kind,
@@ -378,6 +382,7 @@ function makeVolume(b: Backend): Volume {
     },
     async writeBytes(path, bytes) {
       const p = norm(path)
+      writable()
       await exclusive(p, () => b.write(p, bytes))
       changed(dirname(p))
       return (await v.stat(p))!
@@ -388,6 +393,7 @@ function makeVolume(b: Backend): Volume {
     },
     async mkdir(path) {
       const p = norm(path)
+      writable()
       await b.mkdir(p)
       changed(dirname(p))
       return (await v.stat(p))!
@@ -396,6 +402,7 @@ function makeVolume(b: Backend): Volume {
       const f = norm(from)
       const t = norm(to)
       guard(f)
+      writable()
       if (f === t) return (await v.stat(f))!
       if (isInside(t, f)) throw new FsError("invalid", "can't move a folder into itself")
       const clash = await b.stat(t)
@@ -408,6 +415,7 @@ function makeVolume(b: Backend): Volume {
     async remove(path) {
       const p = norm(path)
       guard(p)
+      writable()
       await b.remove(p)
       changed(dirname(p))
     },
