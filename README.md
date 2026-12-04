@@ -19,7 +19,7 @@ Yesterdesk is an unofficial recreation. It isn't affiliated with or endorsed by 
 | 2 | Mac System 1 and Mac OS X Aqua | Done. Aqua's own commit (08b4e63) touches only `src/packs/aqua/`; see [The Aqua gate](#the-aqua-gate). |
 | 3 | Shared files across eras | Done. `tests/e2e/gate3.mjs`, 12 checks with real input: a note written in System 1's Note Pad opens in Windows 95 Notepad and in Mac OS X TextEdit, each in its own face; a MacPaint drawing opens in Windows 95 Paint pixel for pixel, gains red there, and comes back to MacPaint as black and white, with a question before a save drops the red. |
 | 4 | Timeline landing, boots, shutdowns, sounds | Done. `tests/e2e/landing.mjs`, 11 checks against the production build at 1440, 768 and 390 wide, and again with reduced motion and with no View Transitions. Hovering an exhibit lights it and fetches its era's code. A click zooms into the era, which boots with sound. Timeline and Shut Down zoom back to the exhibit, which now shows your desk live. `tests/e2e/boots.mjs` runs 42 checks, with and without reduced motion: each era's full boot plays once, later boots are quick and skippable, each shutdown returns to the wall, the startup sound plays once, and mute is remembered. |
-| 5 | NeXTSTEP, Windows 3.1, Windows XP | |
+| 5 | NeXTSTEP, Windows 3.1, Windows XP | Done. Windows 3.1 (50b41f3) and NeXTSTEP (884811d) came after two commits that widened the theme-pack interface (ee17e41, 3335cbb); Windows XP (6a5a4f9) touches nothing outside its own pack and the tests. `boots.mjs` walks all six eras, and `gate3.mjs` opens the System 1 note in every era's editor and the painting in Windows 95 and XP Paint (19 checks). |
 | 6 | Export and import as .zip; published snapshots (behind a flag) | |
 | 7 | Tier 2 and Tier 3 | |
 
@@ -28,8 +28,11 @@ Yesterdesk is an unofficial recreation. It isn't affiliated with or endorsed by 
 | Era | Route | Screen | Apps |
 | --- | --- | --- | --- |
 | Mac System 1 (1984) | `/system1` | 512×342 | Finder, Note Pad, MacPaint, Puzzle, Control Panel, About |
+| NeXTSTEP (1989) | `/nextstep` | 1120×832 | Workspace (File Viewer), Edit, Paint, Puzzle, Preferences, Info |
+| Windows 3.1 (1992) | `/win31` | 640×480 | Program Manager, File Manager, Notepad, Paintbrush, Minesweeper, Control Panel (Desktop), About |
 | Windows 95 (1995) | `/win95` | 640×480 | Explorer, Notepad, Paint, Minesweeper, Display Properties, About |
 | Mac OS X (2001) | `/macosx` | 1024×768 | Finder, TextEdit, Paint, Puzzle, System Preferences, About |
+| Windows XP (2001) | `/winxp` | 1024×768 | Windows Explorer, Notepad, Paint, Minesweeper, Display Properties, About |
 
 Each era gets one desk per browser: `/win95` opens yours, `/win95?fresh` starts a clean one.
 
@@ -193,7 +196,7 @@ Every era reads and writes one volume, because the PRD's signature is a note wri
 Where period accuracy and operability pulled apart, operability won in these places:
 
 - **Every control has an accessible name;** every menu works by keyboard (Alt and the underlined letters in Windows); Escape closes menus and dialogs.
-- **Focus is visible in each era's own idiom:** Windows' dotted focus rectangle, and on the Macs a 1 px dotted marquee 2 px outside the control. The early Macs showed no keyboard focus at all, so the marquee borrows the era's selection idiom.
+- **Focus is visible in each era's own idiom:** Windows' dotted focus rectangle in 3.1, 95 and XP; on System 1 a 1 px dotted marquee 2 px outside the control; Aqua's blue ring; on NeXTSTEP a 2 px black rule, white where the surface under it is black. System 1 and NeXTSTEP showed no keyboard focus at all, so the marquee borrows System 1's selection idiom and the rule takes the weight of NeXT's key-window title bar.
 - **Menus open by click as well as by press-drag-release,** and stay open until you pick or press Escape. F10 reaches the menu bar in every era; ⌘ shortcuts work on the Macs.
 - **The browser's own shortcuts stay the browser's.** Yesterdesk never takes Ctrl or ⌘ with W, N, T, Q or Tab, and avoids Ctrl+Shift+N, Ctrl+L and Ctrl+E. Windows-style keys that are safe: Ctrl+Esc opens Start, Alt+Space the window menu, Alt+F4 closes, Shift+F10 opens the context menu, F5 inserts the time and date in Notepad.
 - **Minesweeper can be played by keyboard** (arrows, Space to open, F or the menu key to flag), and on a phone with Flag Mode or a long press.
@@ -233,6 +236,46 @@ Where period accuracy and operability pulled apart, operability won in these pla
 - **Colours:** the menu highlight and selection blues are a step darker than the period's, so white text on them passes 4.5:1.
 - **Focus** is a 3 px blue ring, Aqua's own idiom. Panels such as the About box have no title bar.
 - **Open Sans replaces Lucida Grande,** whose licence doesn't allow redistribution.
+
+### NeXTSTEP
+
+- **The active app's main menu is a column at the top left** (`menus: "vertical-column"`), and it changes with the active app. Submenus open to its right with their own title bar, as NeXT's did. The column ends in commands that run on a click instead of opening a submenu: Hide and Quit for an app, Log Out in the Workspace's.
+- **Menus open by a click as well as by press-drag-release,** as on the Macs. Shortcuts read as NeXT wrote them: the bare key in lower case for Command, upper case with Shift. Command is ⌘ on a Mac and Ctrl elsewhere.
+- **The key window wears a black title bar** and the others grey. Every window resizes from the bar along its bottom, with no grips on its edges, and moves live. A double-click on a title bar makes a miniwindow, and miniwindows wait along the bottom of the screen.
+- **The Dock runs down the right edge.** Hide takes an app's windows off the screen without miniwindows; a double-click on its Dock tile brings them back.
+- **The Workspace's File Viewer opens at every boot** in its column browser: one column per level, a shelf of top-level folders, and the path in the title, rooted at `/me`. Icon and Listing views are there too.
+- **The workspace is bare,** as it was: files live in the File Viewer, and a right-click on the background opens the main menu.
+- **Every extension shows,** as NeXT showed them.
+- **Move to Recycler instead of Destroy:** the era's Destroy deleted at once. Ours goes through the Recycler, so one click never loses a file.
+- **Paint and Puzzle:** no paint program came with the system, so the shared paint app takes the plain name Paint, with the display's four greys as its palette. Puzzle is shared with the Macs so the era has a game. We couldn't confirm that NeXTSTEP shipped a sliding-tile puzzle, so it's our choice, not a period claim.
+- **The screen is 1120×832,** the MegaPixel Display's size, in its four greys: black, dark grey, light grey and white.
+- **Boot and Log Out:** our own console text, a starting panel and a log-in panel. Log Out asks first, prints a few lines and says you can switch off. You logged out of NeXTSTEP rather than shutting it down, so Log Out ends the session.
+- **The face is Arimo (OFL)** in place of Helvetica.
+
+### Windows 3.1
+
+- **Program Manager is the desk.** Its Main, Accessories, Games and StartUp groups live inside it, and minimized groups wait along its bottom. It opens at every boot, and closing it asks whether to exit Windows, as it did. Its group windows drag and size as outlines, and it has Cascade, Tile, Arrange Icons, Auto Arrange and Minimize on Use, with the period's keys (Ctrl+F6, Ctrl+F4, Shift+F4, Shift+F5, Alt+Hyphen).
+- **Menus inside each window, and no taskbar:** windows minimize to icons on the desktop. A double-click on the desktop, or Ctrl+Esc, opens the Task List.
+- **Outline dragging and sizing,** as in Windows 95.
+- **File Manager is the shared file browser** with a drive bar and a status bar of free space and totals. Names follow 8.3 in File Manager's lower case: a long name shows as `anotef~1.txt`.
+- **Control Panel holds the Desktop applet,** which sets the wallpaper, tiled or centred.
+- **Notepad, Paintbrush and Minesweeper.** Minesweeper is shared with Windows 95, where it came from: it first shipped with 3.1.
+- **Boot:** a Yesterdesk DOS prompt types `win`, then a splash of our own: three stacked windows, the Yesterdesk wordmark and the not-affiliated line. No Microsoft logo or wordmark. Exit Windows asks first, then drops back to the prompt.
+- **Chrome:** the default colour scheme (navy active title, white inactive, black frames, double-line group frames), our own bold pixel face in the System font's place, and dotted focus rectangles.
+- **The desktop is bare,** as it was: files live in File Manager.
+
+### Windows XP
+
+- **Menus inside each window, a taskbar, and a two-column Start menu:** programs in the white left column, your places and Control Panel in the blue right one, Turn Off Computer at the foot. Help and Support opens the About box.
+- **Windows move and resize live.** XP showed a window's contents while dragging by default, where 95 and 3.1 drew outlines.
+- **Title bars are 30 px of blue with rounded top corners,** and the red close button stands apart from minimize and maximize. Inactive windows fade to a paler blue.
+- **Turn Off Computer asks first,** in a dark-blue panel while the rest of the screen turns grey, offering Turn Off and Restart.
+- **Boot and shutdown:** a black screen with our own sun-over-desk mark, "Yesterdesk 2001" and a marching bar, then the welcome screen. Shutting down shows "Saving your settings…" on the same blue, then black.
+- **The wallpaper is a hillside of our own,** drawn in the browser under procedural clouds. Bliss is a licensed photograph, so it isn't used or traced.
+- **Minesweeper keeps its grey,** as XP's did. Paint's 28-colour palette is our own choice, laid out as the period's was.
+- **Folders open in the same window,** XP's default.
+- **Faces:** Fira Sans for the interface and Fira Mono for Notepad, in place of Tahoma and Lucida Console, and Libre Franklin's italic for "start", "welcome" and the About banner. All are OFL.
+- **No "run the real thing" link.** We found no in-browser emulator that runs XP without the visitor supplying their own disk image, and v86 has no XP profile.
 
 ### Touch
 
@@ -277,6 +320,9 @@ The window manager (`wm.ts`) and the window store (`store.ts`) didn't change for
 - **MacPaint:** 13 of the original 20 tools (no lasso, hand, filled rounded rectangle, freehand shapes or polygons), FatBits, and the Goodies, Font, FontSize and Style menus.
 - **System 1's Control Panel:** everything except the desktop pattern.
 - **Mac OS X:** the Finder toolbar and column view, the Go menu's shortcuts, sheets that follow their window, Chess, and System Preferences beyond the desktop picture.
+- **NeXTSTEP:** every app beyond the File Viewer, Edit, Paint, Puzzle and Preferences (Mail, the demos, the developer tools); Destroy, which deleted at once; and services, which needed other apps to serve.
+- **Windows 3.1:** every Program Manager item except File Manager, Control Panel, Notepad, Paintbrush and Minesweeper (Write, Cardfile, Calculator, Clock, Solitaire and the rest); Program Manager's New, Move, Copy, Delete, Properties and Run; Save Settings on Exit (settings always save); and every Control Panel applet except Desktop.
+- **Windows XP:** Stand By (it means nothing inside a tab) and Log Off (one person per desk); All Programs lists only the shared apps.
 
 ## Development
 
@@ -287,5 +333,8 @@ npm test           # unit tests (vitest)
 npm run build      # type-check and build into dist/
 node tests/e2e/gate1.mjs   # phase 1's gate against a running dev server (BASE=...)
 node tests/e2e/aqua.mjs    # Mac OS X behaviour: Dock, genie, sheets, menus, Hide, Trash
-node tests/e2e/gate3.mjs   # phase 3's gate: a System 1 note and painting, opened in Windows 95 and Mac OS X
+node tests/e2e/gate3.mjs   # phase 3's gate: a System 1 note and painting, opened in every era
+node tests/e2e/boots.mjs   # every era's boot, shutdown, quick boot, mute and sound (ERAS=win95,winxp to narrow)
+ERA=/winxp node tests/e2e/tour.mjs   # screenshots of one era's boot, menus, apps, dialogs and shutdown
+node scripts/posters.mjs   # re-render the timeline posters from fresh desks
 ```
