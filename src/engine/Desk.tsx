@@ -147,6 +147,9 @@ export function Desk({
   return <Session key={loaded.state.id} loaded={loaded} manifest={manifest} fill={fill} preview={preview} shared={!!shared} onReady={onReady} onExit={onExit} onPersist={onPersist} />
 }
 
+/** The CRT glow's defaults; a pack may tune them, and its glow is its desktop's colour. */
+const CRT = { bloom: 0.3, lines: 0.14 }
+
 function Session({
   loaded,
   manifest,
@@ -174,6 +177,8 @@ function Session({
     return createEngine({ pack, manifest, desk, ui, vol, sound, fx: { effects: !preview && effectsOn(state.settings.effects), reduced: preview || prefersReducedMotion() } })
   })
   const phase = useStore(eng.ui, (s) => s.phase)
+  const effects = useStore(eng.desk, (s) => s.settings.effects)
+  const crt = !preview && effectsOn(effects) ? { ...CRT, glow: manifest.swatch.desktop, ...pack.crt } : null
   const [bootMode, setBootMode] = useState<"full" | "quick">("quick")
   const [shutMode, setShutMode] = useState<"shutdown" | "restart">("shutdown")
   const exitRef = useRef(onExit)
@@ -324,6 +329,7 @@ function Session({
         pixelated={pack.screen.pixelated && !preview}
         letterbox={pack.screen.letterbox}
         fill={fill}
+        crt={crt}
         label={`${manifest.name} desktop`}
         onScreen={(el, k) => {
           eng.screen.el = el

@@ -284,11 +284,22 @@ export interface ThemePack {
    * Viewer.
    */
   startup?: { app: AppId; props?: Record<string, unknown>; at?: Point; size?: Size }[]
+  /** Tuning for the CRT glow, one of the optional effects; the engine's defaults otherwise. */
+  crt?: Partial<CrtSettings>
   /** Optional overrides of the engine's minimize and restore animations. */
   animations?: {
     minimize?: (el: HTMLElement, to: Rect | null, opts: AnimOpts) => Promise<void>
     restore?: (el: HTMLElement, from: Rect | null, opts: AnimOpts) => Promise<void>
   }
+}
+/** How the era's tube draws when effects are on (src/engine/Screen.tsx). */
+export interface CrtSettings {
+  /** How much light the bright parts spread into the dark beside them. */
+  bloom: number
+  /** How dark the gap between scan lines is, 0 to 1. */
+  lines: number
+  /** The light the screen throws into the room around it. */
+  glow: string
 }
 export interface AnimOpts {
   effects: boolean

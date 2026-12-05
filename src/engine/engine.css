@@ -67,6 +67,52 @@
   max-width: none;
 }
 
+/* The CRT glow, one of the optional effects (src/engine/effects.ts). The
+   bloom filters the screen itself, menus included. The tube's scan lines and
+   darker corners, and the light it throws into the room, sit beside the
+   screen, so the bloom doesn't blur them. A visitor who asks for more
+   contrast, or forced colours, gets the plain screen. */
+.yd-screen[data-crt] {
+  filter: url(#yd-crt-bloom);
+}
+.yd-crt-glow,
+.yd-crt-tube {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+  pointer-events: none;
+}
+.yd-crt-glow {
+  box-shadow: 0 0 calc(44px / var(--yd-k, 1)) calc(4px / var(--yd-k, 1)) color-mix(in srgb, var(--crt-glow) 30%, transparent);
+}
+.yd-crt-tube {
+  --crt-shade: oklch(0 0 0 / 0.2);
+  --crt-line: oklch(0 0 0 / var(--crt-lines));
+  z-index: 1;
+  background: radial-gradient(ellipse 80% 80% at 50% 50%, transparent 58%, var(--crt-shade) 100%);
+}
+.yd-crt-tube[data-lines] {
+  background:
+    radial-gradient(ellipse 80% 80% at 50% 50%, transparent 58%, var(--crt-shade) 100%),
+    linear-gradient(to bottom, transparent 50%, var(--crt-line) 50%) 0 0 / 100% 1px;
+}
+.yd-crt-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+@media (prefers-contrast: more), (forced-colors: active) {
+  .yd-screen[data-crt] {
+    filter: none;
+  }
+  .yd-crt-glow,
+  .yd-crt-tube {
+    display: none;
+  }
+}
+
 .yd-phase,
 .yd-overlay {
   position: absolute;

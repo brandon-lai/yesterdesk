@@ -3,6 +3,7 @@
 // pixels (sharp at any devicePixelRatio); below 1× (phones) it scales to fit.
 // The rest of the stage is letterbox.
 import { useLayoutEffect, useRef, useState, type ReactNode } from "react"
+import type { CrtSettings } from "./types"
 
 export interface Fit {
   k: number
@@ -21,6 +22,27 @@ export function fitScreen(stageW: number, stageH: number, w: number, h: number, 
   return { k, x, y, sharp: d >= 1 - 1e-6 && Math.abs(d - Math.round(d)) < 1e-3 }
 }
 
+/**
+ * The bloom, as an SVG filter: only what's bright spreads, so flat colours
+ * keep their value and light bleeds into the dark beside it, as a tube's
+ * phosphor did. Bright is the top half of each channel, stretched to full.
+ */
+function CrtFilter({ bloom }: { bloom: number }) {
+  return (
+    <svg className="yd-crt-defs" width="0" height="0" aria-hidden="true" focusable="false">
+      <filter id="yd-crt-bloom" x="0" y="0" width="100%" height="100%" colorInterpolationFilters="sRGB">
+        <feComponentTransfer in="SourceGraphic" result="bright">
+          <feFuncR type="linear" slope="2" intercept="-1" />
+          <feFuncG type="linear" slope="2" intercept="-1" />
+          <feFuncB type="linear" slope="2" intercept="-1" />
+        </feComponentTransfer>
+        <feGaussianBlur in="bright" stdDeviation="1.2" result="blur" />
+        <feComposite in="SourceGraphic" in2="blur" operator="arithmetic" k1="0" k2="1" k3={bloom} k4="0" />
+      </filter>
+    </svg>
+  )
+}
+
 export function Screen({
   width,
   height,
@@ -28,6 +50,7 @@ export function Screen({
   pixelated,
   letterbox,
   fill = false,
+  crt = null,
   onScreen,
   label,
   children,
@@ -38,6 +61,8 @@ export function Screen({
   pixelated: boolean
   letterbox: string
   fill?: boolean
+  /** The CRT glow, when effects are on. */
+  crt?: CrtSettings | null
   onScreen: (el: HTMLDivElement | null, k: number) => void
   label: string
   children: ReactNode
@@ -45,6 +70,7 @@ export function Screen({
   const stage = useRef<HTMLDivElement>(null)
   const [el, setEl] = useState<HTMLDivElement | null>(null)
   const [fit, setFit] = useState<Fit | null>(null)
+  const [dpr, setDpr] = useState(1)
   // Children mount only after the engine knows the screen element, so the
   // first render of a menu already portals into the scaled screen.
   const [ready, setReady] = useState(false)
@@ -57,6 +83,7 @@ export function Screen({
     const measure = () => {
       const r = s.getBoundingClientRect()
       const dpr = window.devicePixelRatio || 1
+      setDpr(dpr)
       setFit(fitScreen(r.width, r.height, width, height, dpr, fill))
       mq?.removeEventListener("change", measure)
       mq = matchMedia(`(resolution: ${dpr}dppx)`)
@@ -77,8 +104,16 @@ export function Screen({
     if (el) setReady(true)
   }, [el, fit])
 
+  const place = fit
+    ? { width, height, transform: `translate(${fit.x}px, ${fit.y}px) scale(${fit.k})`, ["--yd-k" as string]: fit.k }
+    : { width, height, visibility: "hidden" as const }
+  // Scan lines need a screen row to cover two device pixels or more; finer
+  // than that they only dim the picture, or beat against the pixel grid.
+  const lines = !!crt && !!fit && fit.k * dpr >= 2 - 1e-6
+
   return (
     <div ref={stage} className="yd-stage" style={{ background: letterbox }}>
+      {crt ? <div className="yd-crt-glow" aria-hidden="true" style={{ ...place, ["--crt-glow" as string]: crt.glow }} /> : null}
       <div
         ref={setEl}
         className={`yd-screen ${className}`}
@@ -87,16 +122,17 @@ export function Screen({
         aria-label={label}
         data-pixelated={pixelated || undefined}
         data-soft={(fit && !fit.sharp) || undefined}
-        style={{
-          width,
-          height,
-          transform: fit ? `translate(${fit.x}px, ${fit.y}px) scale(${fit.k})` : undefined,
-          visibility: fit ? undefined : "hidden",
-          ["--yd-k" as string]: fit?.k ?? 1,
-        }}
+        data-crt={crt ? "" : undefined}
+        style={place}
       >
         {el && fit && ready ? children : null}
       </div>
+      {crt ? (
+        <>
+          <div className="yd-crt-tube" aria-hidden="true" data-lines={lines || undefined} style={{ ...place, ["--crt-lines" as string]: crt.lines }} />
+          <CrtFilter bloom={crt.bloom} />
+        </>
+      ) : null}
     </div>
   )
 }

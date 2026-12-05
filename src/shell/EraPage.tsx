@@ -268,6 +268,7 @@ export default function EraPage({ manifest, fresh }: { manifest: PackManifest; f
 function SettingsItems({ handle }: { handle: DeskHandle }) {
   const [settings, set] = useSettings(handle)
   const weak = deviceReport().weak
+  const genie = handle.eng.pack.behaviour.minimizeAnimation === "genie"
   return (
     <>
       <DropdownMenuCheckboxItem
@@ -284,7 +285,7 @@ function SettingsItems({ handle }: { handle: DeskHandle }) {
       </DropdownMenuCheckboxItem>
       <DropdownMenuSeparator />
       <DropdownMenuRadioGroup value={settings.effects} onValueChange={(v) => set("effects", v as DeskSettings["effects"])}>
-        <DropdownMenuLabel>Effects (glow, genie, glass)</DropdownMenuLabel>
+        <DropdownMenuLabel>Effects (CRT glow{genie ? ", genie" : ""})</DropdownMenuLabel>
         <DropdownMenuRadioItem value="auto">Automatic ({weak ? "off" : "on"} on this device)</DropdownMenuRadioItem>
         <DropdownMenuRadioItem value="on">On</DropdownMenuRadioItem>
         <DropdownMenuRadioItem value="off">Off</DropdownMenuRadioItem>
