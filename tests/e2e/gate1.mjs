@@ -4,11 +4,11 @@
 // relaunch it on the same profile, open /win95 and check that each is where
 // it was left. A reload in the same page wouldn't prove the storage survives.
 //
-//   BASE=http://127.0.0.1:5287 OUT=/tmp/yd/gate1 node tests/e2e/gate1.mjs
+//   BASE=http://127.0.0.1:5173 OUT=/tmp/yd/gate1 node tests/e2e/gate1.mjs
 import { rmSync, mkdirSync, writeFileSync } from "node:fs"
 import { launch, sleep, boot } from "./cdp.mjs"
 
-const BASE = process.env.BASE ?? "http://127.0.0.1:5287"
+const BASE = process.env.BASE ?? "http://127.0.0.1:5173"
 const OUT = process.env.OUT ?? "/tmp/yd/gate1"
 const profile = `${OUT}/profile`
 rmSync(OUT, { recursive: true, force: true })

@@ -436,7 +436,7 @@ npm install
 npm run dev        # http://127.0.0.1:5173
 npm test           # unit tests (vitest)
 npm run build      # type-check and build into dist/
-node tests/e2e/gate1.mjs   # phase 1's gate against a running dev server (BASE=...)
+node tests/e2e/gate1.mjs   # phase 1's gate; every e2e script drives the dev server on :5173 unless BASE= says otherwise
 node tests/e2e/aqua.mjs    # Mac OS X behaviour: Dock, genie, sheets, menus, Hide, Trash
 node tests/e2e/gate3.mjs   # phase 3's gate: a System 1 note and painting, opened in every era
 node tests/e2e/boots.mjs   # every era's boot, shutdown, quick boot, mute and sound (ERAS=win95,winxp to narrow)
@@ -444,5 +444,6 @@ node tests/e2e/zip.mjs     # export, clear, import; an import cut off midway; a 
 node tests/e2e/publish.mjs # publishing, off and on: starts its own local Postgres database and a second dev server
 node tests/e2e/skew.mjs    # a page open across a deploy: against the production build (npm run build && npm run preview -- --port 4173)
 ERA=/winxp node tests/e2e/tour.mjs   # screenshots of one era's boot, menus, apps, dialogs and shutdown
+ERA=win95 OUT=/tmp/rec node tests/e2e/record.mjs   # an MP4 of timeline, boot, work and shutdown, with the era's own sound (needs ffmpeg)
 node scripts/posters.mjs   # re-render the timeline posters from fresh desks
 ```

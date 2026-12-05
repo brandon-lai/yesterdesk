@@ -19,14 +19,14 @@
 //  6. A again: Publish again replaces the link (the old one answers 404).
 //  7. A: Take it down. The link answers 404 and the page says so.
 //
-//   BASE=http://127.0.0.1:5287 OUT=/tmp/yd/publish node tests/e2e/publish.mjs
+//   BASE=http://127.0.0.1:5173 OUT=/tmp/yd/publish node tests/e2e/publish.mjs
 //   (WIDTH=390 HEIGHT=844 for the phone layout)
 import { execFileSync, spawn } from "node:child_process"
 import { mkdirSync, rmSync, writeFileSync } from "node:fs"
 import { createServer } from "node:net"
 import { boot, launch, sleep } from "./cdp.mjs"
 
-const BASE = process.env.BASE ?? "http://127.0.0.1:5287"
+const BASE = process.env.BASE ?? "http://127.0.0.1:5173"
 const OUT = process.env.OUT ?? "/tmp/yd/publish"
 const DB = process.env.E2E_DB ?? "yd_e2e"
 const PG = process.env.PG_URL ?? "postgres://localhost:5432"

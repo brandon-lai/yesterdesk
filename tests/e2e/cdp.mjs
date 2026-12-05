@@ -270,7 +270,7 @@ export class Page {
       }
       if (frames.length) lines.push(`file '${frames[frames.length - 1].file}'`)
       writeFileSync(join(dir, "list.txt"), lines.join("\n"))
-      return { frames: frames.length, list: join(dir, "list.txt") }
+      return { frames: frames.length, list: join(dir, "list.txt"), t0: frames[0]?.t }
     }
   }
 }

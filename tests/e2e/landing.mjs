@@ -8,7 +8,7 @@
 import { mkdirSync, writeFileSync } from "node:fs"
 import { launch, saveJSON, sleep } from "./cdp.mjs"
 
-const BASE = process.env.BASE ?? "http://127.0.0.1:5287"
+const BASE = process.env.BASE ?? "http://127.0.0.1:5173"
 const W = +(process.env.W ?? 1440)
 const H = +(process.env.H ?? 900)
 const OUT = process.env.OUT ?? `/tmp/yd/landing-${W}`

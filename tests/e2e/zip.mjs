@@ -15,13 +15,13 @@
 //  7. Two tabs: one has a desk open with an unsaved change while the other
 //     imports. The open one must not save over the import, and reloads.
 //
-//   BASE=http://127.0.0.1:5287 OUT=/tmp/yd/zip node tests/e2e/zip.mjs
+//   BASE=http://127.0.0.1:5173 OUT=/tmp/yd/zip node tests/e2e/zip.mjs
 import { createHash } from "node:crypto"
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { unzipSync } from "fflate"
 import { Page, boot, launch, sleep } from "./cdp.mjs"
 
-const BASE = process.env.BASE ?? "http://127.0.0.1:5287"
+const BASE = process.env.BASE ?? "http://127.0.0.1:5173"
 const OUT = process.env.OUT ?? "/tmp/yd/zip"
 const DL = `${OUT}/downloads`
 rmSync(OUT, { recursive: true, force: true })

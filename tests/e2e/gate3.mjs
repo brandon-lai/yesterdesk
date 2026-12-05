@@ -8,11 +8,11 @@
 // MacPaint, which shows it dithered and warns before saving the colours away.
 // Windows XP's Paint, in true colour, shows the coloured picture unchanged.
 //
-//   BASE=http://127.0.0.1:5287 OUT=/tmp/yd/gate3 node tests/e2e/gate3.mjs
+//   BASE=http://127.0.0.1:5173 OUT=/tmp/yd/gate3 node tests/e2e/gate3.mjs
 import { rmSync, mkdirSync, writeFileSync } from "node:fs"
 import { launch, sleep, boot } from "./cdp.mjs"
 
-const BASE = process.env.BASE ?? "http://127.0.0.1:5287"
+const BASE = process.env.BASE ?? "http://127.0.0.1:5173"
 const OUT = process.env.OUT ?? "/tmp/yd/gate3"
 rmSync(OUT, { recursive: true, force: true })
 mkdirSync(OUT, { recursive: true })

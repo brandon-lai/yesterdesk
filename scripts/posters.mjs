@@ -2,11 +2,11 @@
 // they open it, at the era's own resolution. The timeline shows it while the
 // exhibit sleeps. It is our own render of our own pack, written into the
 // pack's folder so the manifest can import it.
-// Usage: node scripts/posters.mjs [base-url]   (default http://127.0.0.1:5287)
+// Usage: node scripts/posters.mjs [base-url]   (default http://127.0.0.1:5173)
 import { readFileSync, readdirSync, writeFileSync, rmSync, existsSync } from "node:fs"
 import { launch, boot, sleep } from "../tests/e2e/cdp.mjs"
 
-const base = process.argv[2] ?? "http://127.0.0.1:5287"
+const base = process.argv[2] ?? "http://127.0.0.1:5173"
 const packs = readdirSync("src/packs")
   .filter((d) => existsSync(`src/packs/${d}/manifest.ts`))
   .map((dir) => {

@@ -8,7 +8,7 @@
 import { mkdirSync } from "node:fs"
 import { boot, launch, sleep } from "./cdp.mjs"
 
-const BASE = process.env.BASE ?? "http://127.0.0.1:5287"
+const BASE = process.env.BASE ?? "http://127.0.0.1:5173"
 const OUT = process.env.OUT ?? "/tmp/yd/aqua"
 mkdirSync(OUT, { recursive: true })
 
