@@ -21,7 +21,7 @@ Yesterdesk is an unofficial recreation. It isn't affiliated with or endorsed by 
 | 4 | Timeline landing, boots, shutdowns, sounds | Done. `tests/e2e/landing.mjs`, 11 checks against the production build at 1440, 768 and 390 wide, and again with reduced motion and with no View Transitions. Hovering an exhibit lights it and fetches its era's code. A click zooms into the era, which boots with sound. Timeline and Shut Down zoom back to the exhibit, which now shows your desk live. `tests/e2e/boots.mjs` runs 42 checks, with and without reduced motion: each era's full boot plays once, later boots are quick and skippable, each shutdown returns to the wall, the startup sound plays once, and mute is remembered. |
 | 5 | NeXTSTEP, Windows 3.1, Windows XP | Done. Windows 3.1 (50b41f3) and NeXTSTEP (884811d) came after two commits that widened the theme-pack interface (ee17e41, 3335cbb); Windows XP (6a5a4f9) touches nothing outside its own pack and the tests. `boots.mjs` walks all six eras, and `gate3.mjs` opens the System 1 note in every era's editor and the painting in Windows 95 and XP Paint (19 checks). |
 | 6 | Export and import as .zip; published snapshots (behind a flag) | Export and import done: `tests/e2e/zip.mjs` runs 23 checks in Chrome, from an export that matches storage byte for byte, through a clear and an import through the real file chooser, to an import cut off midway and finished by the next load, and a second tab that freezes and reloads. `src/fs/backup-format.test.ts` has 14 unit tests for the format's rules. Publishing is built and tested, and switched off on the live site, which has no server storage; see [Publishing a read-only copy](#publishing-a-read-only-copy). `tests/e2e/publish.mjs` runs 39 checks in three Chrome profiles against a local Postgres: publish, the read-only shared view, copy into a desk, publish again, and take down. The live API refuses every request with `503` and says why. |
-| 7 | Tier 2 and Tier 3 | |
+| 7 | Tier 2 and Tier 3 | Cut for time, breadth before depth: see [Cuts](#cuts). |
 
 ## Eras
 
@@ -35,6 +35,17 @@ Yesterdesk is an unofficial recreation. It isn't affiliated with or endorsed by 
 | Windows XP (2001) | `/winxp` | 1024×768 | Windows Explorer, Notepad, Paint, Minesweeper, Display Properties, About |
 
 Each era gets one desk per browser: `/win95` opens yours, `/win95?fresh` starts a clean one.
+
+## Budgets
+
+The PRD's targets are "proposed starting points; adjust after the first build". None needed adjusting. This Mac (an M3 Pro) is faster than a mid-range laptop, so a 4× CPU throttle stands in for one. That's a proxy, not a measurement on real hardware; real devices are on Brandon's list.
+
+| Measure | Target | Measured | How |
+| --- | --- | --- | --- |
+| Landing first paint | Under 1 s | Median 208 ms at 1440×900 (max 240) and 396 ms at 390×844. First contentful paint: median 504 ms at 1440. | Production, cold: a fresh Chrome profile, cache disabled, 4× CPU, 20 Mbps and 40 ms; five runs per width. |
+| Click an era to a usable desk, boot skipped | Under 1.5 s | Medians of 419–520 ms on the first open (the pack is fetched, 116–167 KB over the wire) and 394–481 ms on a repeat (cached). Slowest single run: 618 ms, Mac OS X's first open. | Production at 1440×900 with the same throttling, five runs per era each way, from the click's `pointerdown` on the timeline to the first frame where the desk takes input (`__yd.readyAt`). |
+| One era's pack, gzipped, without wallpapers | Under 300 KB | System 1 12.9 KB; Windows 3.1 15.6; Windows 95 17.5; NeXTSTEP 39.3; Mac OS X 62.4; Windows XP 119.2, of which 96 KB is its fonts. With the shared engine (86.5 KB) the largest is XP's, at 205.7 KB. | Each era's own chunks (JS, CSS, fonts and the drawing helpers only packs use) from `vite build --manifest`, gzipped as Vite reports. Wallpapers are drawn at runtime, so there are no wallpaper files to leave out. Apps load per window, 1–12 KB each. |
+| Window drag and resize | 60 fps | 60 fps in all six eras at 1440×900 and at 390×844, and in Mac OS X with effects both on and off: p50 16.7 ms and p95 16.7–16.8 ms for both drag and resize. | `GPU=1` (the real GPU through ANGLE Metal) against a local production build of the live commit, a scripted CDP mouse drag of 150 moves across the screen, and frame times from `requestAnimationFrame`. Long frames: NeXTSTEP's resize at 1440 dropped one (33 ms), the first frame after the press. System 1 at 390 had one 117 ms frame that three re-runs didn't repeat, and Windows 95 at 1440 one 100 ms frame in a trial run that two re-runs didn't repeat. This Mac's GPU is shared with another agent's render job. |
 
 ## Open questions
 
@@ -82,13 +93,13 @@ No product named Yesterdesk turned up in a web search. github.com/brandon-lai/ye
 - **In Chrome:** both snapshots render inside an iframe on Yesterdesk's origin. The console logs no framing refusal, and the top page stays ours, so neither page busts out of the frame.
 - **The form to frame** is Wayback's `if_`, which keeps links inside the archive and shows no toolbar.
 
-So it can be built. The PRD's order puts it after Tier 1 and export and import, so it isn't built yet. When it is, it gets a generic name rather than a real product's.
+So it can be built, but it isn't: it's cut for time. The PRD puts it after Tier 1 and export and import, and the hours after those went to verifying the six eras against the whole per-era bar, which ranks higher. When it's built, it gets a generic name rather than a real product's, frames Wayback's `if_` form of a snapshot from the era's year, and needs nothing from the engine that a window doesn't already have.
 
 ### A "Run the real thing" button?
 
 *"Each recreation could link out to the real OS on Infinite Mac or copy.sh/v86 for people who want to compare."*
 
-**Yes, as a link out only.** The Desk menu above the screen has "Run the real thing at Infinite Mac" (System 1, Mac OS X) or "at v86" (Windows 95). It opens their site in a new tab, and nothing of theirs is embedded, fetched or bundled. Each Infinite Mac link was checked in Chrome to start the emulator rather than fall back to the home page. v86 has no Windows XP profile, so XP gets no link. The links are on the lawyer-review list, since those sites run the companies' real software.
+**Yes, as a link out only.** The Desk menu above the screen has "Run the real thing at Infinite Mac" (System 1, NeXTSTEP, Mac OS X) or "at v86" (Windows 3.1, Windows 95). It opens their site in a new tab, and nothing of theirs is embedded, fetched or bundled. Every link was checked in Chrome to start the emulator rather than fall back to a home page. v86 has no Windows XP profile, so XP gets no link. The links are on the lawyer-review list, since those sites run the companies' real software.
 
 ### How much mobile support?
 
@@ -255,6 +266,24 @@ Where period accuracy and operability pulled apart, operability won in these pla
 - **Paint's tools and colours work as radio groups by keyboard,** a colour can be set as background with Shift+Enter, Shift+click or right-click, and tooltips also show on keyboard focus. Drawing itself needs a pointer.
 - **The About box lists storage in use and whether the browser promised to keep it,** where the period box listed memory free.
 
+### Contrast
+
+- **The site's own surfaces pass everywhere.** `contrast.mjs` on the landing, the 404 page and a shared-desk card at 1440 and 390 wide found no failing pair. The landing's text over the wall gradient is beyond what the script composites, so it was computed by hand at each gradient stop. The lowest pair on the site is the muted text on the glow-lit top of the wall, at 5.75:1 ([DESIGN.md](DESIGN.md#colors)).
+- **Every era's chrome was measured too,** with an active window in front of an inactive one so both title bars count. Text over gradients (Aqua's pinstripes, Luna's title bars and taskbar) was computed at each stop under the text. Disabled menu items are exempt under WCAG and weren't counted.
+- **System 1, Windows 3.1, NeXTSTEP and Mac OS X pass.** Aqua's lowest is the inactive title, #6a6a6a on the pinstripe, at 4.58:1. Aqua's menu highlight and selection blue are a step darker than the period's, so white text on them passes.
+- **Five period pairs fail, and they stay as the default:**
+
+  | Era | Text | Pair | Ratio | Under `prefers-contrast: more` |
+  | --- | --- | --- | --- | --- |
+  | Windows 95 | Inactive title | #c0c0c0 on #808080 | 2.17:1 | White on #6b6b6b, 5.3:1 |
+  | Windows XP | Inactive title | #e8eefb on Luna's pale blue | 2.3:1 | #0a1f5c on the same gradient, 5.6:1 |
+  | Windows XP | Clock in the tray | White on #11a3ef–#0f8fe3 | 2.8–3.5:1 | White on #0d6fc8, 5.1:1 |
+  | Windows XP | Turn Off Computer, at the foot of Start | White on #418ae3 | 3.5:1 | White on #2a62c4, 5.8:1 |
+  | Windows XP | Unpressed taskbar buttons | White on #3c81f3–#3779ee | About 4.0:1 | White on #2a5fd0, 5.8:1 |
+
+  The dim inactive title is how these systems show which window has the keyboard, and the faded caption is the look a visitor recognises in the first five seconds. The same window's name is always readable elsewhere at full contrast: on its taskbar button (11:1 in Windows 95) or in its title bar once it's active. So the period pair stays, and anyone who asks their system for more contrast gets a pair on the same hue that passes.
+- **Unmeasured, and checked by eye in the captures:** text drawn on canvas (Puzzle's tile numbers, Minesweeper's counters and numbers, whatever a visitor types into Paint) and text over pictures (the boot screens' wordmarks over clouds and hills). All of it reads clearly at 1440.
+
 ### Mac System 1
 
 - **One menu bar at the top of the screen, and it changes with the active app** (`menus: "global-bar"`): the Finder's File, Edit, View and Special; File and Edit for Note Pad and MacPaint; Game for Puzzle. The first menu is Yesterdesk's own, marked with a rising sun of our own drawing: the Apple logo is a mark, so it doesn't appear.
@@ -366,6 +395,8 @@ The window manager (`wm.ts`) and the window store (`store.ts`) didn't change for
 
 ## Cuts
 
+- **Tier 2 and Tier 3 eras** (phase 7, "as time allows"): Windows 1.0, the Amiga, GEM, OS/2 and the rest. The brief says to cut breadth before depth, and every hour after phase 6 went to holding the six Tier 1 eras to the whole per-era bar and measuring them. Each one is a new pack. Windows 1.0's rule, windows that tile and can't overlap, is a declared behaviour setting (`layout: "tiled"`) with a tested tiling function (`tile()` in `wm.ts`), but no shipped era tiles, so nothing applies it yet.
+- **The period web browser:** the framing test passes (see [A period web browser?](#a-period-web-browser)), but it's cut for time.
 - **Paint:** free-form select, the magnifier, curve and polygon tools, Flip/Rotate, Stretch/Skew, Edit Colors, the text toolbar's font choice, Copy To and Paste From. Attributes is one "W x H" prompt instead of the period dialog's fields and units.
 - **Minesweeper:** Custom... board sizes.
 - **Start menu:** Find and Run (no programs to find or run).
@@ -375,6 +406,28 @@ The window manager (`wm.ts`) and the window store (`store.ts`) didn't change for
 - **NeXTSTEP:** every app beyond the File Viewer, Edit, Paint, Puzzle and Preferences (Mail, the demos, the developer tools); Destroy, which deleted at once; and services, which needed other apps to serve.
 - **Windows 3.1:** every Program Manager item except File Manager, Control Panel, Notepad, Paintbrush and Minesweeper (Write, Cardfile, Calculator, Clock, Solitaire and the rest); Program Manager's New, Move, Copy, Delete, Properties and Run; Save Settings on Exit (settings always save); and every Control Panel applet except Desktop.
 - **Windows XP:** Stand By (it means nothing inside a tab) and Log Off (one person per desk); All Programs lists only the shared apps.
+
+## What's left for Brandon
+
+- **Switching publishing on.** It's built and tested, but anonymous public uploads, and the storage they need, are your call. Snapshots would live in a Postgres database, each as a zip of at most 1 MB in its own row. The limits are 4 MB and 500 entries unpacked; 5 publishes an hour from one place; and 100 new snapshots a day, 250 MB in all, across the site. Takedown is the publisher's token, or your admin token after a Report this desk issue on GitHub. The five steps are under [Publishing a read-only copy](#publishing-a-read-only-copy). Supabase's free tier is full (attn and samelight), so it needs a paid plan, a pause, or another Postgres such as Neon.
+- **Real devices.** Everything here was measured on one fast Mac, with a 4× CPU throttle as the proxy for a mid-range laptop. On a mid-range laptop and a phone, in Chrome, Safari and Firefox, check:
+  - an era opens in under 1.5 s, and windows drag at 60 fps;
+  - a desk survives quitting the browser, not just a reload, including a Safari private window, which falls back to IndexedDB;
+  - a note crosses eras, and an export imports back exactly;
+  - sound starts after a tap (an iPhone's silent switch mutes Web Audio);
+  - touch: a double-tap opens, a long press is a right-click, and pinch-zoom works;
+  - bitmap fonts and 1-bit art stay sharp at 2× and 3× pixel density.
+- **The lawyer review:**
+  - every real name the site uses, in the table in [CREDITS.md](CREDITS.md#real-names-for-the-lawyer-review);
+  - a trademark search on "Yesterdesk";
+  - the not-affiliated notice, on the landing page and in every era's About box;
+  - the links out to Infinite Mac and v86, which run the companies' real software;
+  - how close each era's look may come to its maker's trade dress, Aqua above all, since its descendants are still on sale.
+- **Your decisions:**
+  - Tier 2 and Tier 3 eras, and the period web browser: both are cut for time, and the browser's framing test passes;
+  - Vercel Pro, whose skew protection would keep a page open across a deploy working without a reload (see [Persistence](#persistence));
+  - Report this desk needs a GitHub account; a form or an email address is the alternative;
+  - a custom domain, if the experiment outgrows yesterdesk.vercel.app.
 
 ## Development
 

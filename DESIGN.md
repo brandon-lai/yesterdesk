@@ -209,6 +209,19 @@ warm side of the wall), and there is no pure white or black anywhere.
 Measured pairs (WCAG 2): on-wall-muted on wall 6.8:1 is the lowest text pair
 on the wall; ink-muted on paper 7.6:1; on-wall-muted on room 10.6:1.
 
+Final measurement, on the production build: `contrast.mjs` on `/`, the 404
+page and a shared-desk card at 1440 and 390 wide found zero failing pairs;
+the lowest pair it could composite was ink-muted on paper (#584d49 on
+#fbf5f4, 7.56:1). The landing's text over the wall gradient is outside what
+the script can composite, so it was computed at each gradient stop by hand:
+the lowest is **on-wall-muted on the glow-lit top of the wall (#782523),
+5.75:1**, the lowest text pair anywhere on the site's own surfaces.
+
+Inside the eras the PRD pins the colours, so period chrome is measured and
+reported in the README rather than redesigned: a period pair that fails stays
+as the default and switches to a passing pair on the same hue under
+`prefers-contrast: more`.
+
 ## Typography
 
 - **Archivo (variable, width axis)** for the wordmark, headings, era names and
