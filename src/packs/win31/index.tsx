@@ -212,6 +212,8 @@ const pack: ThemePack = {
         statusBar: "manager",
         // Hard disks of 1992, about 40, 80, 120, 240 and 500 MB, as File Manager counted them.
         disks: [41_820, 81_616, 119_736, 238_288, 510_512].map((k) => k * 1024),
+        // MS-DOS and Windows took about 13 MB of it.
+        diskSystem: 13 * 1024 * 1024,
         // File Manager listed names with small icons; it had no large-icon view.
         defaultView: "list",
         viewNames: { list: "&Name", details: "&All File Details" },

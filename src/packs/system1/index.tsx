@@ -291,6 +291,8 @@ const pack: ThemePack = {
         diskInfo: true,
         // The Mac's 400K floppy, the 800K one, then a 20 MB hard disk.
         disks: [400, 800, 20480].map((k) => k * 1024),
+        // The System, the Finder and MacPaint took about half the floppy.
+        diskSystem: 200 * 1024,
         header: "mac-info",
         views: ["icons", "list", "details"],
         types: { folder: "folder", text: "Note Pad document", picture: "MacPaint document", unknown: "document" },

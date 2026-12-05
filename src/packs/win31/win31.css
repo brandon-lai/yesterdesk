@@ -749,7 +749,9 @@
 .w31 .yd-fd31-files .yd-fd-name {
   flex: 1 1 auto;
 }
-.w31 .yd-fd31-dir {
+/* Under .yd-fd31 so it outranks the row padding above; a bare .yd-fd31-dir
+   lost to it and the open folders stopped stepping in. */
+.w31 .yd-fd31 .yd-fd31-dir {
   padding-left: calc(var(--level, 0) * 8px + 2px);
 }
 .w31 .yd-fd31-tlab {

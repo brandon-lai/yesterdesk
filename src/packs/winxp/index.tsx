@@ -188,6 +188,8 @@ const pack: ThemePack = {
         statusBar: true,
         // The drives of 2001 to 2004, as sold.
         disks: [20e9, 40e9, 80e9, 160e9],
+        // Windows itself took about 1.5 GB.
+        diskSystem: 1.5e9,
         // XP's folder window: the Standard Buttons, the Address Bar and the
         // blue task pane, opening on Tiles.
         chrome: { toolbar: true, address: true, tasks: true },

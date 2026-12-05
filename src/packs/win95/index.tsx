@@ -164,6 +164,8 @@ const pack: ThemePack = {
         statusBar: true,
         // The drives of 1995 to 1997, as sold: 540 MB to 4.3 GB.
         disks: [540e6, 850e6, 1.2e9, 2.1e9, 4.3e9],
+        // Windows itself took about 75 MB.
+        diskSystem: 75e6,
         views: ["icons", "list", "details"],
         types: { folder: "File Folder", text: "Text Document", picture: "Bitmap Image" },
         exploring: "Exploring - {dir}",

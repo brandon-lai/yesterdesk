@@ -71,6 +71,8 @@ export interface FilesOptions {
    * browser's own figure, which no 1984 Finder could have printed.
    */
   disks?: number[]
+  /** What the era's own system and apps take on its disk, in bytes, counted as used alongside the visitor's files. */
+  diskSystem?: number
   /** The Type column's words: "Text Document", "File Folder". */
   types?: Partial<Record<"folder" | "text" | "picture" | "unknown", string>>
   /** Explorer's title: "Exploring - {dir}", or File Manager's "File Manager - [{path}\\*.*]" ({path} is C:\\DOCS). */

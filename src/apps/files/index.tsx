@@ -35,8 +35,8 @@ interface Item {
 }
 
 let freeCache: number | null = null
-/** The era's disk: the visitor's files' total, and the room left (see eraDisk). */
-function useDisk(disks?: number[]): { used: number; free: number | null; total: number | null } | null {
+/** The era's disk: its system and the visitor's files, and the room left (see eraDisk). */
+function useDisk(disks?: number[], system?: number): { used: number; free: number | null; total: number | null } | null {
   const { vol } = useEngine()
   const [free, setFree] = useState(freeCache)
   const [used, setUsed] = useState<number | null>(null)
@@ -69,7 +69,7 @@ function useDisk(disks?: number[]): { used: number; free: number | null; total: 
       off()
     }
   }, [vol])
-  return useMemo(() => (used === null ? null : eraDisk(used, free, disks)), [used, free, disks])
+  return useMemo(() => (used === null ? null : eraDisk(used, free, disks, system)), [used, free, disks, system])
 }
 
 function fmtSize(n: number, d: string): string {
@@ -121,7 +121,7 @@ export default function FilesApp() {
   const listRef = useRef<HTMLDivElement>(null)
   const dbl = useDoubleClick()
   const typed = useRef({ s: "", t: 0 })
-  const disk = useDisk(o.disks)
+  const disk = useDisk(o.disks, o.diskSystem)
   const displayTitle = pack.apps.display?.title ?? "Display"
   const ch = o.chrome
   // XP's Back and Forward: this window's own trail, gone when it closes, as XP's was.

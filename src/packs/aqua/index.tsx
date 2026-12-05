@@ -210,6 +210,8 @@ const pack: ThemePack = {
         diskInfo: "line",
         // An iBook's or a Power Mac's disk in 2001.
         disks: [10e9, 20e9, 40e9, 80e9],
+        // The system took about 1.5 GB.
+        diskSystem: 1.5e9,
         views: ["icons", "details"],
         types: { folder: "Folder", text: "Plain text document", picture: "Picture", unknown: "Document" },
       } satisfies FilesOptions,

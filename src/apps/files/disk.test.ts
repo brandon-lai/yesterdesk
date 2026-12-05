@@ -18,6 +18,10 @@ describe("eraDisk", () => {
   it("passes the browser's figure through for an era that names no disks", () => {
     expect(eraDisk(5, 1234, undefined)).toEqual({ used: 5, free: 1234, total: null })
   })
+  it("counts the era's own system as used, including when choosing the disk", () => {
+    expect(eraDisk(1 * K, 10e9, DISKS, 200 * K)).toEqual({ used: 201 * K, free: 199 * K, total: 400 * K })
+    expect(eraDisk(120 * K, 10e9, DISKS, 200 * K).total).toBe(800 * K)
+  })
 })
 
 describe("fmtWinBig", () => {
