@@ -146,7 +146,7 @@ function SharedView({ id, snap, manifest }: { id: string; snap: Snapshot; manife
         <a
           href="/"
           onClick={linkClick}
-          className="my-auto inline-flex h-9 items-center justify-center gap-1.5 rounded-sm px-2.5 text-[13px] font-[560] text-on-wall-muted no-underline outline-none hover:text-on-wall focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-room max-sm:min-w-11"
+          className="my-auto inline-flex h-9 items-center justify-center gap-1.5 rounded-sm px-2.5 text-[13px] font-[560] text-on-wall-muted no-underline outline-none hover:text-on-wall focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-room max-sm:min-w-11 pointer-coarse:h-11"
         >
           <ArrowLeftIcon className="size-4" absoluteStrokeWidth strokeWidth={2} aria-hidden="true" />
           {/* On a phone the heading needs the room more: "read-only" must show. */}

@@ -153,10 +153,11 @@ export default function EraPage({ manifest, fresh }: { manifest: PackManifest; f
             void handle?.flush()
             zoomOut(manifest.id)
           }}
-          className="my-auto inline-flex h-9 items-center gap-1.5 rounded-sm px-2.5 text-[13px] font-[560] text-on-wall-muted no-underline outline-none hover:text-on-wall focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-room"
+          className="my-auto inline-flex h-9 items-center justify-center gap-1.5 rounded-sm px-2.5 text-[13px] font-[560] text-on-wall-muted no-underline outline-none hover:text-on-wall focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-room max-sm:min-w-11 pointer-coarse:h-11"
         >
           <ArrowLeftIcon className="size-4" absoluteStrokeWidth strokeWidth={2} aria-hidden="true" />
-          Timeline
+          {/* On a phone the era's name and year need the room more. */}
+          <span className="max-sm:sr-only">Timeline</span>
         </a>
         <span className="my-auto h-4 w-px bg-[var(--hairline-on-room)]" aria-hidden="true" />
         <h1 className="my-auto min-w-0 truncate px-2.5 font-heading text-[14px] font-[640] [font-stretch:112%]">
