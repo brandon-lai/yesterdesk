@@ -5,11 +5,23 @@
 // it was left. A reload in the same page wouldn't prove the storage survives.
 //
 //   BASE=http://127.0.0.1:5173 OUT=/tmp/yd/gate1 node tests/e2e/gate1.mjs
+//   STORAGE=no-opfs      the same run in a browser without OPFS (some private windows)
+//   STORAGE=no-writable  ... or with OPFS but no createWritable (older Safari)
 import { rmSync, mkdirSync, writeFileSync } from "node:fs"
 import { launch, sleep, boot } from "./cdp.mjs"
 
 const BASE = process.env.BASE ?? "http://127.0.0.1:5173"
 const OUT = process.env.OUT ?? "/tmp/yd/gate1"
+const STORAGE = process.env.STORAGE ?? ""
+const REMOVE = {
+  "no-opfs": "delete StorageManager.prototype.getDirectory",
+  "no-writable": "delete FileSystemFileHandle.prototype.createWritable",
+}
+if (STORAGE && !REMOVE[STORAGE]) throw new Error(`STORAGE is no-opfs or no-writable, not ${STORAGE}`)
+const open = async (b) => {
+  if (STORAGE) await b.page.cdp("Page.addScriptToEvaluateOnNewDocument", { source: REMOVE[STORAGE] })
+  return b.page
+}
 const profile = `${OUT}/profile`
 rmSync(OUT, { recursive: true, force: true })
 mkdirSync(OUT, { recursive: true })
@@ -37,7 +49,7 @@ const helpers = (p) => ({
 
 // ----- First launch -----
 let b = await launch({ width: 1440, height: 900, dpr: 1, profile })
-let p = b.page
+let p = await open(b)
 let before
 try {
   const h = helpers(p)
@@ -99,7 +111,7 @@ log("chrome quit; exit code", b.chrome?.exitCode ?? "(n/a)")
 
 // ----- Relaunch on the same profile -----
 b = await launch({ width: 1440, height: 900, dpr: 1, profile })
-p = b.page
+p = await open(b)
 let after
 try {
   const h = helpers(p)
@@ -126,6 +138,7 @@ const checks = {
   "window moved from its opening spot": !!note,
   "icon layout kept": pad(before.icons) === pad(after?.icons) && pad(before.iconOnScreen) === pad(after?.iconOnScreen),
   "wallpaper kept": pad(before.wallpaper) === pad(after?.wallpaper) && before.wallpaper.id !== "none",
+  [`files kept in ${STORAGE ? "IndexedDB" : "OPFS"}`]: before.backend === (STORAGE ? "idb" : "opfs") && after?.backend === before.backend,
 }
 writeFileSync(`${OUT}/result.json`, JSON.stringify({ before, after, checks }, null, 2))
 for (const [k, v] of Object.entries(checks)) log(v ? "PASS" : "FAIL", k)

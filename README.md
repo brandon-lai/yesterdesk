@@ -45,7 +45,7 @@ The PRD's targets are "proposed starting points; adjust after the first build". 
 | Landing first paint | Under 1 s | Median 208 ms at 1440×900 (max 240) and 396 ms at 390×844. First contentful paint: median 504 ms at 1440. | Production, cold: a fresh Chrome profile, cache disabled, 4× CPU, 20 Mbps and 40 ms; five runs per width. |
 | Click an era to a usable desk, boot skipped | Under 1.5 s | Medians of 419–520 ms on the first open (the pack is fetched, 116–167 KB over the wire) and 394–481 ms on a repeat (cached). Slowest single run: 618 ms, Mac OS X's first open. | Production at 1440×900 with the same throttling, five runs per era each way, from the click's `pointerdown` on the timeline to the first frame where the desk takes input (`__yd.readyAt`). |
 | One era's pack, gzipped, without wallpapers | Under 300 KB | System 1 12.9 KB; Windows 3.1 15.6; Windows 95 17.5; NeXTSTEP 39.3; Mac OS X 62.4; Windows XP 119.2, of which 96 KB is its fonts. With the shared engine (86.5 KB) the largest is XP's, at 205.7 KB. | Each era's own chunks (JS, CSS, fonts and the drawing helpers only packs use) from `vite build --manifest`, gzipped as Vite reports. Wallpapers are drawn at runtime, so there are no wallpaper files to leave out. Apps load per window, 1–12 KB each. |
-| Window drag and resize | 60 fps | 60 fps in all six eras at 1440×900 and at 390×844, and in Mac OS X with effects both on and off: p50 16.7 ms and p95 16.7–16.8 ms for both drag and resize. | `GPU=1` (the real GPU through ANGLE Metal) against a local production build of the live commit, a scripted CDP mouse drag of 150 moves across the screen, and frame times from `requestAnimationFrame`. Long frames: NeXTSTEP's resize at 1440 dropped one (33 ms), the first frame after the press. System 1 at 390 had one 117 ms frame that three re-runs didn't repeat, and Windows 95 at 1440 one 100 ms frame in a trial run that two re-runs didn't repeat. This Mac's GPU is shared with another agent's render job. |
+| Window drag and resize | 60 fps | 60 fps in all six eras at 1440×900 and at 390×844, and in Mac OS X with effects both on and off: p50 16.7 ms and p95 16.7–16.8 ms for both drag and resize. | `GPU=1` (the real GPU through ANGLE Metal) against a local production build of the live commit, a scripted CDP mouse drag of 150 moves across the screen, and frame times from `requestAnimationFrame`. Long frames: NeXTSTEP's resize at 1440 dropped one (33 ms), the first frame after the press. System 1 at 390 had one 117 ms frame that three re-runs didn't repeat, and Windows 95 at 1440 one 100 ms frame in a trial run that two re-runs didn't repeat. With the CRT glow on at a device pixel ratio of 2, the Retina case where its filter costs most: still 60 fps in all six eras, p50 16.7 ms and p95 16.7–16.8 ms, with no dropped frames except one 117 ms frame on the session's first drag (Windows 95), which two re-runs didn't repeat. This Mac's GPU is shared with another agent's render job, and that run was on battery. |
 
 ## Open questions
 
@@ -117,7 +117,7 @@ Every decision the PRD left open, with the reason.
 - **Base UI (`@base-ui/react`) as the behaviour layer,** the primitives shadcn/ui is built on: menus, context menus, menu bars, dialogs and tooltips. They bring Escape, focus return, typeahead and roving focus for free. Each theme pack reskins them completely; no stock shadcn look appears anywhere.
 - **The engine owns what a primitive can't do:** outline dragging, System 1's press-drag-release menus, zoom rectangles and the genie. Keyboard access stays.
 - **Tailwind 4 only on the site's own surfaces** (the landing, the bar above the screen, settings). Eras are plain CSS scoped under each pack's root class, so no era's styles leak into another.
-- **Window chrome and menus are DOM and CSS,** so text stays sharp and selectable. Paint, the games and effects use canvas.
+- **Window chrome and menus are DOM and CSS,** so text stays sharp and selectable. Paint and the games use canvas. The two effects need neither WebGL nor canvas: the CRT glow is CSS and one SVG filter, and the genie is the window copied into strips and bent with CSS transforms.
 - **Fonts:** three bitmap fonts drawn for this project (`scripts/fonts/glyphs.mjs`, built into `src/fonts/*.woff`) for System 1, Windows 3.1, Windows 95 and NeXTSTEP's Edit; Arimo (OFL) for NeXTSTEP's interface; Open Sans (OFL) for Mac OS X; Fira Sans, Fira Mono and Libre Franklin Italic (all OFL) for Windows XP; Libre Franklin and Archivo (both OFL) for the site's own surfaces. No system font from any real OS ships. [CREDITS.md](CREDITS.md) says which font stands in for which.
 
 ### Screens and scaling
@@ -368,7 +368,10 @@ Where period accuracy and operability pulled apart, operability won in these pla
 ### Reduced motion, effects and weak devices
 
 - **Reduced motion keeps an opacity cross-fade** for the timeline zoom (200 ms) and window opening; zoom rectangles, the genie, the Dock's magnify, and Aqua's spinning boot spinner and moving progress bar are off. Boots and shutdowns still play at their usual length, since they're sequences rather than movement, and a key or click skips them.
-- **Optional effects** (CRT glow, the genie, glass blur) sit behind a toggle, on by default only on a capable device.
+- **Optional effects** sit behind a toggle in the Desk menu, on by default only on a capable device:
+  - **The CRT glow,** in every era: bright pixels bloom into the dark beside them, scan lines show wherever a screen row covers two device pixels or more, the tube's corners darken, and the screen throws its desktop colour into the room. The bloom filters the screen, menus included; the lines and corners sit outside the filter so they stay crisp. It's still, so reduced motion leaves it alone. A visitor who asks for more contrast, or uses forced colours, gets the plain screen.
+  - **The genie,** in Mac OS X. With effects off, Aqua minimizes with a plain scale and fade toward the Dock instead.
+  - Aero glass blur belongs to Windows Vista and 7, which aren't built (see [Cuts](#cuts)).
 - **A device counts as weak** when it reports 4 GB of memory or less, 4 cores or fewer, Save-Data, or WebGL that's software or missing (SwiftShader, llvmpipe). The browser's own report decides, so it needs no benchmark at load.
 
 ## The theme-pack interface
@@ -396,6 +399,7 @@ The window manager (`wm.ts`) and the window store (`store.ts`) didn't change for
 ## Cuts
 
 - **Tier 2 and Tier 3 eras** (phase 7, "as time allows"): Windows 1.0, the Amiga, GEM, OS/2 and the rest. The brief says to cut breadth before depth, and every hour after phase 6 went to holding the six Tier 1 eras to the whole per-era bar and measuring them. Each one is a new pack. Windows 1.0's rule, windows that tile and can't overlap, is a declared behaviour setting (`layout: "tiled"`) with a tested tiling function (`tile()` in `wm.ts`), but no shipped era tiles, so nothing applies it yet.
+- **Aero glass blur,** the PRD's third optional effect: it's Windows Vista's and 7's, and neither era is built.
 - **The period web browser:** the framing test passes (see [A period web browser?](#a-period-web-browser)), but it's cut for time.
 - **Paint:** free-form select, the magnifier, curve and polygon tools, Flip/Rotate, Stretch/Skew, Edit Colors, the text toolbar's font choice, Copy To and Paste From. Attributes is one "W x H" prompt instead of the period dialog's fields and units.
 - **Minesweeper:** Custom... board sizes.
@@ -437,6 +441,7 @@ npm run dev        # http://127.0.0.1:5173
 npm test           # unit tests (vitest)
 npm run build      # type-check and build into dist/
 node tests/e2e/gate1.mjs   # phase 1's gate; every e2e script drives the dev server on :5173 unless BASE= says otherwise
+STORAGE=no-opfs node tests/e2e/gate1.mjs   # the same gate with no OPFS (no-writable: no createWritable); files fall back to IndexedDB
 node tests/e2e/aqua.mjs    # Mac OS X behaviour: Dock, genie, sheets, menus, Hide, Trash
 node tests/e2e/gate3.mjs   # phase 3's gate: a System 1 note and painting, opened in every era
 node tests/e2e/boots.mjs   # every era's boot, shutdown, quick boot, mute and sound (ERAS=win95,winxp to narrow)
