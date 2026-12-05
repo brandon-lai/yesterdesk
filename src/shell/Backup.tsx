@@ -3,6 +3,8 @@
 import { useEffect, useRef, useState, type ReactNode } from "react"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
+import { STALE } from "@/lib/copy"
+import { isStaleChunk } from "@/lib/stale"
 
 export const EXPORT_LABEL = "Export everything as .zip"
 export const IMPORT_LABEL = "Import from a .zip…"
@@ -58,7 +60,7 @@ export function useBackup({
   const fail = (title: string, e: unknown, after = "") => {
     const isOurs = e instanceof Error && e.name === "BackupError"
     const why = e instanceof Error ? e.message : String(e)
-    setFailure({ title, message: `${isOurs ? why : `Something went wrong: ${why}`}${after}` })
+    setFailure({ title, message: isStaleChunk(e) ? STALE : `${isOurs ? why : `Something went wrong: ${why}`}${after}` })
     setFailed(true)
   }
 

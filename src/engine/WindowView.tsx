@@ -12,6 +12,7 @@ import { zoomRects } from "./anim"
 import { focusTarget, keepFocusThroughPress, noteFocus } from "./focus"
 import type { Engine } from "./engine"
 import type { Rect, ResizeEdge } from "./types"
+import { isStaleChunk, reloadForUpdate } from "@/lib/stale"
 
 const EDGES: ResizeEdge[] = ["n", "s", "e", "w", "ne", "nw", "se", "sw"]
 
@@ -39,11 +40,21 @@ class AppBoundary extends Component<{ children: ReactNode; title: string }, { er
   static getDerivedStateFromError(error: Error) {
     return { error }
   }
+  componentDidCatch(error: Error) {
+    if (isStaleChunk(error)) reloadForUpdate()
+  }
   render() {
-    if (this.state.error)
+    const { error } = this.state
+    if (error && isStaleChunk(error))
       return (
         <div className="yd-crash" role="alert">
-          {this.props.title} stopped working and was closed off. Your files are safe. ({this.state.error.message})
+          {this.props.title} couldn't load. Yesterdesk may have been updated since this page opened, or the connection dropped. Reload the page to try again; your files are safe.
+        </div>
+      )
+    if (error)
+      return (
+        <div className="yd-crash" role="alert">
+          {this.props.title} stopped working and was closed off. Your files are safe. ({error.message})
         </div>
       )
     return this.props.children

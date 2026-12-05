@@ -5,6 +5,8 @@ import { useEffect, useRef, useState, type ReactNode } from "react"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import type { Collected, Published } from "@/fs/publish"
+import { STALE } from "@/lib/copy"
+import { isStaleChunk } from "@/lib/stale"
 
 export const PUBLISH_LABEL = "Publish a read-only copy…"
 
@@ -68,7 +70,7 @@ export function usePublish({
   const fail = (title: string, e: unknown) => {
     const ours = e instanceof Error && e.name === "BackupError"
     const why = e instanceof Error ? e.message : String(e)
-    return { s: "error", title, message: ours ? why : `Something went wrong: ${why}` } as const
+    return { s: "error", title, message: isStaleChunk(e) ? STALE : ours ? why : `Something went wrong: ${why}` } as const
   }
 
   /** Gather what would go, and ask. */

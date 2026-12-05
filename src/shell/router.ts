@@ -1,6 +1,7 @@
 // A small history router: the site has five kinds of page, and a routing
 // library would cost more than it saves.
 import { useSyncExternalStore, type MouseEvent } from "react"
+import { loadFresh } from "@/lib/stale"
 
 const listeners = new Set<() => void>()
 const notify = () => listeners.forEach((l) => l())
@@ -23,6 +24,8 @@ export function useLocation(): { path: string; params: URLSearchParams } {
 
 export function navigate(to: string, opts: { replace?: boolean } = {}) {
   if (to === snap()) return
+  // A replace only tidies this page's address, so it never needs the new build.
+  if (!opts.replace && loadFresh()) return location.assign(to)
   history[opts.replace ? "replaceState" : "pushState"](null, "", to)
   notify()
 }

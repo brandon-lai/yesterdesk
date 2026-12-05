@@ -3,6 +3,7 @@
 // leaving shrinks it back onto the wall. Same-document View Transitions do the
 // work; a browser without them just changes page. Under reduced motion nothing
 // moves: the two pages cross-fade for 200ms.
+import { loadFresh } from "@/lib/stale"
 import { navigate } from "./router"
 
 /** The era last zoomed into or out of, so the timeline can bring it back into view. */
@@ -62,7 +63,7 @@ function run(start: Start, mode: "zoom" | "fade", update: () => Promise<void>, d
 export function zoomInto(route: string, era: string, screen: HTMLElement | null) {
   zoomMemory.era = era
   const start = startTransition()
-  if (!start || running) return navigate(route)
+  if (!start || running || loadFresh()) return navigate(route)
   const move = !!screen && !reduced()
   if (move) {
     screen.style.viewTransitionName = NAME
@@ -78,7 +79,7 @@ export function zoomInto(route: string, era: string, screen: HTMLElement | null)
 export function zoomOut(era: string) {
   zoomMemory.era = era
   const start = startTransition()
-  if (!start || running) return navigate("/")
+  if (!start || running || loadFresh()) return navigate("/")
   const move = !reduced()
   // The era's screen takes the name through CSS (.yd-zooming .yd-era-main .yd-screen).
   if (move) document.documentElement.classList.add("yd-zooming")

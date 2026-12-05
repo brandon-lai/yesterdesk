@@ -107,7 +107,7 @@ Every decision the PRD left open, with the reason.
 - **The engine owns what a primitive can't do:** outline dragging, System 1's press-drag-release menus, zoom rectangles and the genie. Keyboard access stays.
 - **Tailwind 4 only on the site's own surfaces** (the landing, the bar above the screen, settings). Eras are plain CSS scoped under each pack's root class, so no era's styles leak into another.
 - **Window chrome and menus are DOM and CSS,** so text stays sharp and selectable. Paint, the games and effects use canvas.
-- **Fonts:** three bitmap fonts drawn for this project (`scripts/fonts/glyphs.mjs`, built into `src/fonts/*.woff`) for the pixel eras; Open Sans (OFL) for Mac OS X; Libre Franklin and Archivo (both OFL) for the site's own surfaces. No system font from any real OS ships.
+- **Fonts:** three bitmap fonts drawn for this project (`scripts/fonts/glyphs.mjs`, built into `src/fonts/*.woff`) for System 1, Windows 3.1, Windows 95 and NeXTSTEP's Edit; Arimo (OFL) for NeXTSTEP's interface; Open Sans (OFL) for Mac OS X; Fira Sans, Fira Mono and Libre Franklin Italic (all OFL) for Windows XP; Libre Franklin and Archivo (both OFL) for the site's own surfaces. No system font from any real OS ships. [CREDITS.md](CREDITS.md) says which font stands in for which.
 
 ### Screens and scaling
 
@@ -129,6 +129,7 @@ Every decision the PRD left open, with the reason.
 - **Every save starts in the task that asks for it** and commits its IndexedDB transaction explicitly. A save made while the page is hiding gets no later task to run in, so chaining it behind an earlier save lost it on a fast reload. IndexedDB still orders read-write transactions by creation, so an older state can't land after a newer one.
 - **An interrupted save leaves nothing broken.** Files are written before the desk state that points at them. A new file is written under a temporary name and moved into place; an overwrite goes through `createWritable`, which swaps in whole on close. Desk state is one IndexedDB transaction, sanitized on load: a window whose file is gone opens empty with the file's name, rather than failing. A Web Lock per path keeps two tabs from writing the same file at once. Two tabs open on one desk both save it, and the later save wins.
 - **Without OPFS** (some private windows, older Safari without `createWritable`), files go into IndexedDB instead, one transaction per write. The choice is made once per browser and remembered, so files never split across two stores.
+- **A page left open across a deploy** asks for files the new build renamed. Whatever part fails says so ("Part of Yesterdesk didn't load") rather than blaming storage; the open desk finishes its save and the page reloads once to pick up the new build. A one-minute guard stops a loop when the part still can't load, and an offline page never reloads, because a full load can only fail there. Once a fetch has failed, links load the next page in full instead of in-page. `tests/e2e/skew.mjs` drives all four ways in. Vercel's skew protection would keep the old files alive instead, but it's only on Pro and Enterprise plans, and this project is on Hobby.
 - **`navigator.storage.persist()`** is asked from the first gesture. When the browser says no, the About box says the browser may clear the files when it runs short of space, and points at Export.
 
 ### Export and import
@@ -387,6 +388,7 @@ node tests/e2e/gate3.mjs   # phase 3's gate: a System 1 note and painting, opene
 node tests/e2e/boots.mjs   # every era's boot, shutdown, quick boot, mute and sound (ERAS=win95,winxp to narrow)
 node tests/e2e/zip.mjs     # export, clear, import; an import cut off midway; a second tab during an import
 node tests/e2e/publish.mjs # publishing, off and on: starts its own local Postgres database and a second dev server
+node tests/e2e/skew.mjs    # a page open across a deploy: against the production build (npm run build && npm run preview -- --port 4173)
 ERA=/winxp node tests/e2e/tour.mjs   # screenshots of one era's boot, menus, apps, dialogs and shutdown
 node scripts/posters.mjs   # re-render the timeline posters from fresh desks
 ```

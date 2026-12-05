@@ -22,6 +22,8 @@ import { unlockAudio } from "@/engine/sound"
 import type { DeskSettings, PackManifest } from "@/engine/types"
 import { loadArchived, swapArchived } from "@/fs/desks"
 import type { PersistState } from "@/fs/persist"
+import { STALE, STALE_TITLE } from "@/lib/copy"
+import { isStaleChunk, reloadForUpdate, saveBeforeReload } from "@/lib/stale"
 import { AboutDialog } from "./AboutDialog"
 import { EXPORT_LABEL, IMPORT_LABEL, useBackup } from "./Backup"
 import { clearFlash, peekFlash } from "./flash"
@@ -89,6 +91,8 @@ export default function EraPage({ manifest, fresh }: { manifest: PackManifest; f
   useEffect(() => {
     if (handle && fresh) navigate(manifest.route, { replace: true })
   }, [handle, fresh, manifest.route])
+
+  useEffect(() => (handle ? saveBeforeReload(handle.flush) : undefined), [handle])
 
   useEffect(() => {
     let live = true
@@ -290,16 +294,20 @@ function SettingsItems({ handle }: { handle: DeskHandle }) {
 }
 
 function DeskError({ error, onRetry }: { error: Error; onRetry: () => void }) {
+  const stale = isStaleChunk(error)
+  useEffect(() => {
+    if (stale) reloadForUpdate()
+  }, [stale])
   return (
     <div className="flex h-full items-center justify-center p-6">
       <section role="alert" className="on-paper max-w-md rounded-sm border border-transparent bg-paper p-6 text-ink shadow-paper">
-        <h2 className="font-heading text-[20px] font-[660] [font-stretch:112%]">Couldn’t open your desk</h2>
+        <h2 className="font-heading text-[20px] font-[660] [font-stretch:112%]">{stale ? STALE_TITLE : "Couldn’t open your desk"}</h2>
         <p className="mt-2 text-[15px] leading-relaxed text-ink-muted">
-          This browser wouldn’t let Yesterdesk read its storage. A private window, or storage turned off for this site, can do this.
+          {stale ? STALE : "This browser wouldn’t let Yesterdesk read its storage. A private window, or storage turned off for this site, can do this."}
         </p>
-        <p className="mt-2 font-mono text-[13px] break-words text-ink-muted">{error.message}</p>
-        <Button variant="wall" className="mt-4" onClick={onRetry}>
-          Try again
+        {stale ? null : <p className="mt-2 font-mono text-[13px] break-words text-ink-muted">{error.message}</p>}
+        <Button variant="wall" className="mt-4" onClick={stale ? () => location.reload() : onRetry}>
+          {stale ? "Reload the page" : "Try again"}
         </Button>
       </section>
     </div>
