@@ -20,14 +20,17 @@ export function referencedPaths(d: DeskState): string[] {
 
 /**
  * Drop references to files that are gone. A document window whose file was
- * deleted in another era keeps its text as an unsaved draft; a folder window
- * whose folder is gone closes; a missing wallpaper falls back to the default.
+ * deleted in another era keeps its unsaved changes as a draft with no file,
+ * and closes when it had none, since it has nothing left to show; a folder
+ * window whose folder is gone closes; a missing wallpaper falls back to the
+ * default.
  */
 export function sanitize(d: DeskState, exists: (path: string) => boolean, defaultWallpaper: WallpaperRef): DeskState {
   // Only volume paths can go missing; places like "::computer" always exist.
   const gone = (p: unknown) => typeof p === "string" && p.startsWith("/") && !exists(p)
   const windows = d.windows
     .filter((w) => !gone(w.props.dir))
+    .filter((w) => !gone(w.props.path) || w.props.dirty === true)
     .map((w) => {
       const p = w.props.path
       if (gone(p)) {

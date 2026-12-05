@@ -78,7 +78,7 @@ describe("the desk as published", () => {
   it("lets go of what didn't go with it, by the rules for deleted files, under a new ID", () => {
     const d = desk({
       windows: [
-        { id: "t", app: "text", title: "old", x: 0, y: 0, w: 1, h: 1, z: 1, props: { path: "/Trash/old.txt", text: "on screen" }, createdAt: 1 },
+        { id: "t", app: "text", title: "old", x: 0, y: 0, w: 1, h: 1, z: 1, props: { path: "/Trash/old.txt", text: "on screen", dirty: true }, createdAt: 1 },
         { id: "f", app: "files", title: "Old folder", x: 0, y: 0, w: 1, h: 1, z: 2, props: { dir: "/Trash/Old folder" }, createdAt: 2 },
         { id: "c", app: "files", title: "My Computer", x: 0, y: 0, w: 1, h: 1, z: 3, props: { dir: "::computer" }, createdAt: 3 },
       ],

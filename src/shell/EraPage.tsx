@@ -94,6 +94,9 @@ export default function EraPage({ manifest, fresh }: { manifest: PackManifest; f
 
   useEffect(() => (handle ? saveBeforeReload(handle.flush) : undefined), [handle])
 
+  // Asked again once the desk is up: ?fresh sets the old desk aside while the
+  // desk loads, after this page has mounted.
+  const ready = !!handle
   useEffect(() => {
     let live = true
     loadArchived(manifest.id).then(
@@ -103,7 +106,7 @@ export default function EraPage({ manifest, fresh }: { manifest: PackManifest; f
     return () => {
       live = false
     }
-  }, [manifest.id, session.n])
+  }, [manifest.id, session.n, ready])
 
   // An import replaces this desk too: put it away first, then open whatever
   // the import left for this era.

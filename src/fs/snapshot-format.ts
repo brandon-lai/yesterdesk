@@ -80,8 +80,8 @@ export function pickSnapshot(desk: DeskState, all: readonly VolumeEntry[]): { fo
  * The desk as published, under a new ID so two snapshots can't be tied to
  * one browser. It lets go of everything that didn't go with it, by the rules
  * a desk uses for deleted files: a window on a file left behind (in the
- * Trash, say) keeps its text as an unsaved draft, and a folder window on a
- * folder left behind closes.
+ * Trash, say) keeps its unsaved changes as a draft, or closes if it had
+ * none, and a folder window on a folder left behind closes.
  */
 export function publishedDesk(desk: DeskState, shown: ReadonlySet<string>, id: string, defaultWallpaper: WallpaperRef): DeskState {
   return sanitize({ ...desk, id }, (p) => ALWAYS.has(p) || shown.has(p), defaultWallpaper)
