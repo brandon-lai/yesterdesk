@@ -164,6 +164,12 @@ for (const f of faces) {
   const ttf = buildFont(f)
   const w = ttf2woff(new Uint8Array(ttf))
   const woff = Buffer.from(w.buffer, w.byteOffset, w.byteLength)
+  // ttf2woff 3.0.0 takes the WOFF flavor from the head table's version (always
+  // 1.0), so these CFF fonts were labelled TrueType. Chrome and Firefox
+  // sanitize past that; WebKit hands the font to CoreText, which rejects a
+  // TrueType font with no glyf table, and Safari fell back to a system
+  // monospace. Copy the sfnt's real version ('OTTO') into the header.
+  woff.writeUInt32BE(ttf.readUInt32BE(0), 4)
   writeFileSync(join(OUT, `${f.file}.woff`), woff)
   console.log(`${f.file}.woff`, woff.length, "bytes,", Object.keys(f.glyphs).length + 3, "glyphs")
 }
