@@ -226,6 +226,17 @@
   background: var(--w95-navy);
   color: var(--w95-hi);
 }
+/* The period's inactive caption, silver on grey, measures 2.17:1. It stays the
+   default because a caption that recedes is how Windows 95 shows which window
+   has the keyboard, and the same title sits on its taskbar button at 11:1.
+   When the system asks for more contrast, the caption gets a pair that passes
+   (white on #6b6b6b, 5.3:1). */
+@media (prefers-contrast: more) {
+  .w95-title {
+    background: #6b6b6b;
+    color: var(--w95-hi);
+  }
+}
 .w95-sys {
   flex: none;
   width: 16px;

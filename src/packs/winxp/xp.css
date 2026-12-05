@@ -2102,3 +2102,28 @@
 .xp .yd-about .yd-btnrow {
   justify-content: flex-end;
 }
+
+/* Luna's white on mid blue is the look, and several of its pairs fall short of
+   4.5:1: the faded inactive caption (2.3:1), the tray clock (2.8:1), the Start
+   menu's bottom band (3.5:1) and the taskbar buttons (4.0:1). They stay the
+   default. When the system asks for more contrast, each takes a deeper blue of
+   the same hue (5.1 to 5.8:1), and the faded caption takes dark navy text
+   (5.6:1). Last in the file so it outranks the hover and pressed rules above. */
+@media (prefers-contrast: more) {
+  .xp-title {
+    color: #0a1f5c;
+  }
+  .xp-task:not([aria-pressed="true"]),
+  .xp-task:not([aria-pressed="true"]):hover {
+    background: #2a5fd0;
+  }
+  .xp-tray {
+    background: #0d6fc8;
+  }
+  .xp .ydm-popup[data-menu="start"]::after {
+    background: #2a62c4;
+  }
+  .xp .ydm-popup[data-menu="start"] > [data-id="shutdown"][data-highlighted] {
+    background: rgb(0 16 80 / 0.4);
+  }
+}
