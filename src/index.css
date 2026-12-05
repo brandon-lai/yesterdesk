@@ -76,6 +76,7 @@
   --dur-exit: 150ms;
   --dur-dialog: 300ms;
   --dur-zoom: 520ms;
+  --dur-fade: 200ms;
 
   color-scheme: dark;
 }
@@ -391,6 +392,6 @@
 }
 :root[data-vt="fade"]::view-transition-old(root),
 :root[data-vt="fade"]::view-transition-new(root) {
-  animation-duration: 200ms;
+  animation-duration: var(--dur-fade);
   animation-timing-function: var(--ease-out-ui);
 }

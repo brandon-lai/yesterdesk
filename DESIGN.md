@@ -293,6 +293,22 @@ menus, 2px on screens. Nothing is pill-shaped.
   simply changes.
 - Exhibits wake on hover with a 200ms fade of the track light; nothing else
   moves on the landing.
+- Every duration on the site's own surfaces is a token in `src/index.css`:
+  `--dur-press` 150ms, `--dur-menu` 200ms, `--dur-exit` 150ms,
+  `--dur-dialog` 300ms, `--dur-zoom` 520ms, `--dur-fade` 200ms.
+- **The eras keep their own clocks.** Pack CSS moves at period speed rather
+  than on these tokens: hover changes on XP's and Aqua's buttons snap,
+  because the real systems swapped bitmaps; Windows 3.1's caret blinks at
+  530ms, the Windows default; Aqua's default button pulses and its progress
+  bars stripe at their own rates; XP's boot bar marches. These are part of
+  what each era is, so the motion scan's "hover without transition" and
+  "hard-coded duration" findings in `src/packs/` are kept on purpose.
+- **Motion-scan false positives** (`transitions-agent` 0.11.2): it reports the
+  shell's dialogs and menus as popping with no transition, but they animate
+  through `.yd-dialog`, `.yd-pop` and `.yd-scrim` in `src/index.css`, which it
+  doesn't trace from the component files. It reports Aqua's sheet the same
+  way; the sheet slides out of its title bar with the Web Animations API in
+  `src/packs/aqua/components.tsx`.
 
 ## Do's and Don'ts
 
