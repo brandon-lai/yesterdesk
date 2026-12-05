@@ -68,7 +68,7 @@ export async function importBackup(bytes: Uint8Array): Promise<Backup> {
       await idb.put("meta", bytes, IMPORTING)
     } catch (e) {
       const why = e instanceof Error ? e.message : String(e)
-      throw new BackupError(`This browser hasn't room to hold the file while it imports, so nothing was changed. (${why})`)
+      throw new BackupError(`This browser hasn’t room to hold the file while it imports, so nothing was changed. (${why})`)
     }
     announce("importing")
     await apply(b)

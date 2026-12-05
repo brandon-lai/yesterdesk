@@ -20,7 +20,7 @@ export function NotFound() {
             Nothing hangs here
           </h1>
           <p className="mt-3 text-[15px] leading-relaxed text-ink-muted">
-            There's no exhibit at <code className="font-mono text-[14px] break-all text-ink">{path}</code>. Every era is on the timeline.
+            There’s no exhibit at <code className="font-mono text-[14px] break-all text-ink">{path}</code>. Every era is on the timeline.
           </p>
           <a href="/" onClick={linkClick} className={buttonVariants({ variant: "wall", className: "mt-5" })}>
             Back to the timeline

@@ -96,7 +96,7 @@ try {
   const offTitle = await waitTitle(a, /switched on/)
   const offText = await dialogText(a)
   await a.shot(`${OUT}/1-off-dialog.png`)
-  check("off: the dialog says publishing isn't switched on", offTitle === "Publishing isn't switched on yet", offTitle)
+  check("off: the dialog says publishing isn't switched on", offTitle === "Publishing isn’t switched on yet", offTitle)
   check("off: it gives the server's own sentence", offText.includes("no desk can be shared or opened from a link"))
   check("off: it offers the export instead", await a.eval(`[...${DIALOG}.querySelectorAll('button')].some(b=>b.textContent.trim()==='Export everything as .zip')`))
   await a.key("Escape")
@@ -105,7 +105,7 @@ try {
   await a.goto(`${BASE}/s/abcdefghijk`, { settle: 300 })
   const offPage = await a.waitFor(`(()=>{const h=document.querySelector('main h1')?.textContent;return h&&!/Opening/.test(h)?{h,p:document.querySelector('main p')?.textContent}:null})()`, { timeout: 10000 })
   await a.shot(`${OUT}/1-off-link.png`)
-  check("off: a link says it can't open, and why", offPage.h === "This shared desk can't open" && /isn't switched on/.test(offPage.p), JSON.stringify(offPage))
+  check("off: a link says it can't open, and why", offPage.h === "This shared desk can’t open" && /isn['’]t switched on/.test(offPage.p), JSON.stringify(offPage))
 
   // ----- 2. A second dev server, with a database -----
   execFileSync("psql", ["-X", "-q", "-c", `drop database if exists ${DB}`, "-c", `create database ${DB}`, `${PG}/postgres`])

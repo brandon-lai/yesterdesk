@@ -95,14 +95,14 @@ export function checkSnapshot(bytes: Uint8Array): Snapshot {
   const kb = Math.round(SNAPSHOT_LIMITS.zipBytes / 1024)
   if (bytes.length > SNAPSHOT_LIMITS.zipBytes) throw new BackupError(`A shared desk can be at most ${kb.toLocaleString("en-US")} KB, and this one is bigger.`)
   const b = readBackup(bytes, ERA_IDS, { entries: SNAPSHOT_LIMITS.entries, bytes: SNAPSHOT_LIMITS.bytes })
-  if (b.desks.length !== 1) throw new BackupError(`A shared desk holds one era's desk, and this file holds ${b.desks.length}.`)
-  if (b.archived.length) throw new BackupError("A shared desk can't carry a desk set aside.")
+  if (b.desks.length !== 1) throw new BackupError(`A shared desk holds one era’s desk, and this file holds ${b.desks.length}.`)
+  if (b.archived.length) throw new BackupError("A shared desk can’t carry a desk set aside.")
   if (Object.keys(b.trashOrigins).length || b.files.some((f) => inTrash(f.path)) || b.folders.some((p) => p !== "/Trash" && inTrash(p))) {
-    throw new BackupError("A shared desk can't carry anything from the Trash.")
+    throw new BackupError("A shared desk can’t carry anything from the Trash.")
   }
   const carried = new Set([...ALWAYS, ...b.folders, ...b.files.map((f) => f.path)])
   if (referencedPaths(b.desks[0]).some((p) => !carried.has(p))) {
-    throw new BackupError("This shared desk points at files it doesn't carry.")
+    throw new BackupError("This shared desk points at files it doesn’t carry.")
   }
   return { desk: b.desks[0], folders: b.folders, files: b.files, exportedAt: b.exportedAt }
 }

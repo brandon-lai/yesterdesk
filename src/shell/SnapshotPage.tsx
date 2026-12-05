@@ -63,7 +63,7 @@ export default function SnapshotPage({ id }: { id: string }) {
       .then((p) => p.fetchShared(id))
       .then(
         (a) => live && setAnswer(a),
-        () => live && setAnswer({ state: "error", message: "This page couldn't load. Check the connection and try again." }),
+        () => live && setAnswer({ state: "error", message: "This page couldn’t load. Check the connection and try again." }),
       )
     return () => {
       live = false
@@ -74,14 +74,14 @@ export default function SnapshotPage({ id }: { id: string }) {
   if (answer.state === "ok" && manifest) return <SharedView id={id} snap={answer.snap} manifest={manifest} />
 
   const title =
-    answer.state === "missing" ? "No desk is shared here" : answer.state === "loading" ? "Opening a shared desk…" : "This shared desk can't open"
+    answer.state === "missing" ? "No desk is shared here" : answer.state === "loading" ? "Opening a shared desk…" : "This shared desk can’t open"
   const message =
     answer.state === "off" || answer.state === "error"
       ? answer.message
       : answer.state === "missing"
         ? "The link may be mistyped, or its owner took the desk down."
         : answer.state === "ok"
-          ? "It comes from an era this site doesn't have."
+          ? "It comes from an era this site doesn’t have."
           : ""
   return (
     <div className="yd-wall flex min-h-dvh flex-col">
@@ -111,7 +111,7 @@ function SharedView({ id, snap, manifest }: { id: string; snap: Snapshot; manife
   const shared = useMemo<SharedDesk>(() => ({ state: asVisitor(snap.desk), folders: snap.folders, files: snap.files }), [snap])
   const report = `${REPO}/issues/new?${new URLSearchParams({
     title: `Shared desk ${id} needs a look`,
-    body: `Shared desk: ${location.origin}/s/${id}\n\nWhat's wrong with it:\n`,
+    body: `Shared desk: ${location.origin}/s/${id}\n\nWhat’s wrong with it:\n`,
   })}`
 
   useEffect(() => {
@@ -204,8 +204,8 @@ function SharedView({ id, snap, manifest }: { id: string; snap: Snapshot; manife
           <DialogHeader>
             <DialogTitle>Copy this desk into your {manifest.name}?</DialogTitle>
             <DialogDescription>
-              {snap.files.length ? `${snap.files.length === 1 ? "Its one file joins" : `Its ${count(snap.files.length, "file")} join`} your own, and none of yours is replaced: a name that's taken gets a number. ` : ""}Its desk becomes your{" "}
-              {manifest.name} desk. If you already have one, it's set aside, and Restore previous desk in the Desk menu brings it back.
+              {snap.files.length ? `${snap.files.length === 1 ? "Its one file joins" : `Its ${count(snap.files.length, "file")} join`} your own, and none of yours is replaced: a name that’s taken gets a number. ` : ""}Its desk becomes your{" "}
+              {manifest.name} desk. If you already have one, it’s set aside, and Restore previous desk in the Desk menu brings it back.
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
@@ -219,7 +219,7 @@ function SharedView({ id, snap, manifest }: { id: string; snap: Snapshot; manife
       <Dialog open={failure !== null} onOpenChange={(o) => !o && setFailure(null)}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Couldn't copy this desk</DialogTitle>
+            <DialogTitle>Couldn’t copy this desk</DialogTitle>
             <DialogDescription>{failure}</DialogDescription>
           </DialogHeader>
           <DialogFooter>

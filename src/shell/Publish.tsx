@@ -83,7 +83,7 @@ export function usePublish({
       checkSnapshot(c.bytes)
       setView({ s: "ready", c, maxBytes, prev })
     } catch (e) {
-      if (n === run.current) setView(fail("Can't publish this desk", e))
+      if (n === run.current) setView(fail("Can’t publish this desk", e))
     }
   }
 
@@ -103,7 +103,7 @@ export function usePublish({
       if (prev) setView({ s: "published", p: prev, just: false })
       else await prepare(n, st.maxBytes)
     } catch (e) {
-      if (n === run.current) setView(fail("Can't publish this desk", e))
+      if (n === run.current) setView(fail("Can’t publish this desk", e))
     }
   }
 
@@ -117,7 +117,7 @@ export function usePublish({
       if (!st.on) return setView({ s: "off", message: st.message })
       await prepare(n, st.maxBytes, prev)
     } catch (e) {
-      if (n === run.current) setView(fail("Can't publish this desk", e))
+      if (n === run.current) setView(fail("Can’t publish this desk", e))
     }
   }
 
@@ -130,7 +130,7 @@ export function usePublish({
       if (n === run.current) setView({ s: "published", p, just: true })
       setStatus("Published a read-only copy of this desk.")
     } catch (e) {
-      if (n === run.current) setView(fail("Couldn't publish this desk", e))
+      if (n === run.current) setView(fail("Couldn’t publish this desk", e))
     }
   }
 
@@ -144,7 +144,7 @@ export function usePublish({
       setOpen(false)
       setStatus("Took your shared desk down. Its link no longer works.")
     } catch (e) {
-      if (n === run.current) setView(fail("Couldn't take it down", e))
+      if (n === run.current) setView(fail("Couldn’t take it down", e))
     }
   }
 
@@ -179,7 +179,7 @@ export function usePublish({
       )
       break
     case "off":
-      title = "Publishing isn't switched on yet"
+      title = "Publishing isn’t switched on yet"
       body = (
         <>
           <DialogDescription>{view.message}</DialogDescription>
@@ -234,7 +234,7 @@ export function usePublish({
               <summary className="cursor-default rounded-sm font-[560] text-ink outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-popover">
                 The files that go
               </summary>
-              <ul className="mt-2 grid gap-0.5 font-mono text-[13px] break-all">
+              <ul className="mt-2 grid gap-0.5 text-[14px] break-all">
                 {names.slice(0, SHOWN).map((n) => (
                   <li key={n}>{n}</li>
                 ))}

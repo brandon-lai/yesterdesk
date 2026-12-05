@@ -85,15 +85,15 @@ describe("an import is checked whole before anything is written", () => {
     expect((err as Error).message).toMatch(msg)
   }
 
-  it("refuses a file that isn't a zip", () => refuses(strToU8("not a zip at all"), /isn't a \.zip/))
+  it("refuses a file that isn't a zip", () => refuses(strToU8("not a zip at all"), /isn['’]t a \.zip/))
   it("refuses a zip without yesterdesk.json", () => refuses(zip({ "notes.txt": "hi" }), /no yesterdesk\.json/))
   it("refuses another format", () => refuses(zip({ "yesterdesk.json": JSON.stringify({ format: "other", version: 1 }) }), /says something else/))
   it("refuses a newer version", () => refuses(zip({ "yesterdesk.json": JSON.stringify({ format: "yesterdesk", version: 2 }) }), /newer Yesterdesk/))
 
   it("refuses a path that climbs out of the files folder", () => {
-    refuses(zip({ "yesterdesk.json": manifest, "files/../escape.txt": "x" }), /won't write/)
-    refuses(zip({ "yesterdesk.json": manifest, "files/Desktop/a\\b.txt": "x" }), /won't write/)
-    refuses(zip({ "yesterdesk.json": manifest, "files/Desktop//b.txt": "x" }), /won't write/)
+    refuses(zip({ "yesterdesk.json": manifest, "files/../escape.txt": "x" }), /won['’]t write/)
+    refuses(zip({ "yesterdesk.json": manifest, "files/Desktop/a\\b.txt": "x" }), /won['’]t write/)
+    refuses(zip({ "yesterdesk.json": manifest, "files/Desktop//b.txt": "x" }), /won['’]t write/)
   })
 
   it("refuses a file and a folder with the same name", () => {
@@ -102,9 +102,9 @@ describe("an import is checked whole before anything is written", () => {
 
   it("refuses a damaged desk", () => {
     const d = { ...blankDesk("win95", { id: "teal" }), windows: [{ id: "w", app: "text", title: "t", x: "far", y: 0, w: 1, h: 1, z: 1, props: {} }] }
-    refuses(zip({ "yesterdesk.json": manifest, "desks/win95.json": JSON.stringify(d) }), /desks\/win95\.json isn't a desk.*window without its x/)
-    refuses(zip({ "yesterdesk.json": manifest, "desks/win95.json": JSON.stringify(blankDesk("aqua", { id: "x" })) }), /era doesn't match/)
-    refuses(zip({ "yesterdesk.json": manifest, "desks/win95.json": "{" }), /isn't readable JSON/)
+    refuses(zip({ "yesterdesk.json": manifest, "desks/win95.json": JSON.stringify(d) }), /desks\/win95\.json isn['’]t a desk.*window without its x/)
+    refuses(zip({ "yesterdesk.json": manifest, "desks/win95.json": JSON.stringify(blankDesk("aqua", { id: "x" })) }), /era doesn['’]t match/)
+    refuses(zip({ "yesterdesk.json": manifest, "desks/win95.json": "{" }), /isn['’]t readable JSON/)
   })
 
   it("caps the number of entries and the unpacked size", () => {

@@ -111,10 +111,10 @@ export function volumePath(rest: string): string | null {
 }
 
 function checkDesk(x: unknown, era: string, where: string): DeskState {
-  const bad = (what: string) => new BackupError(`${where} isn't a desk Yesterdesk can open (${what}).`)
-  if (!isObj(x)) throw bad("it isn't a desk at all")
+  const bad = (what: string) => new BackupError(`${where} isn’t a desk Yesterdesk can open (${what}).`)
+  if (!isObj(x)) throw bad("it isn’t a desk at all")
   if (x.v !== 1) throw bad("unknown version")
-  if (x.era !== era) throw bad("its era doesn't match its name")
+  if (x.era !== era) throw bad("its era doesn’t match its name")
   if (typeof x.id !== "string" || !x.id) throw bad("it has no ID")
   for (const k of ["createdAt", "savedAt", "zTop", "boots"]) if (!num(x[k])) throw bad(`no ${k}`)
   if (!Array.isArray(x.windows)) throw bad("no window list")
@@ -137,7 +137,7 @@ function parseJson(bytes: Uint8Array, where: string): unknown {
   try {
     return JSON.parse(strFromU8(bytes))
   } catch {
-    throw new BackupError(`${where} is damaged: it isn't readable JSON.`)
+    throw new BackupError(`${where} is damaged: it isn’t readable JSON.`)
   }
 }
 
@@ -161,7 +161,7 @@ export function readBackup(bytes: Uint8Array, eras: readonly EraId[], limits: Li
     })
   } catch (e) {
     if (e instanceof BackupError) throw e
-    throw new BackupError("This file isn't a .zip Yesterdesk can read. It may be damaged, or not an export at all.")
+    throw new BackupError("This file isn’t a .zip Yesterdesk can read. It may be damaged, or not an export at all.")
   }
   // The sizes above are what the zip claims; these are what it held.
   let actual = 0
@@ -170,11 +170,11 @@ export function readBackup(bytes: Uint8Array, eras: readonly EraId[], limits: Li
 
   // An export someone unzipped and zipped again sits one folder down.
   const top = Object.keys(raw).find((k) => k === "yesterdesk.json" || /^[^/]+\/yesterdesk\.json$/.test(k))
-  if (!top) throw new BackupError("This .zip isn't a Yesterdesk export: it has no yesterdesk.json.")
+  if (!top) throw new BackupError("This .zip isn’t a Yesterdesk export: it has no yesterdesk.json.")
   const prefix = top.slice(0, -"yesterdesk.json".length)
 
   const manifest = parseJson(raw[top], "yesterdesk.json")
-  if (!isObj(manifest) || manifest.format !== FORMAT || !num(manifest.version)) throw new BackupError("This .zip isn't a Yesterdesk export: its yesterdesk.json says something else.")
+  if (!isObj(manifest) || manifest.format !== FORMAT || !num(manifest.version)) throw new BackupError("This .zip isn’t a Yesterdesk export: its yesterdesk.json says something else.")
   if (manifest.version > VERSION) throw new BackupError("This export comes from a newer Yesterdesk. Reload the page to get the newest version, then try again.")
 
   const known = new Set(eras)
@@ -203,7 +203,7 @@ export function readBackup(bytes: Uint8Array, eras: readonly EraId[], limits: Li
       if (!rest) continue
       const isDir = rest.endsWith("/")
       const p = volumePath(isDir ? rest.slice(0, -1) : rest)
-      if (!p) throw new BackupError(`This export has a file Yesterdesk won't write: "${rest}". It names a place outside your files, or isn't a name a file can have.`)
+      if (!p) throw new BackupError(`This export has a file Yesterdesk won’t write: “${rest}”. It names a place outside your files, or isn’t a name a file can have.`)
       if (isDir) folders.add(p)
       else files.set(p, data)
     }
@@ -215,7 +215,7 @@ export function readBackup(bytes: Uint8Array, eras: readonly EraId[], limits: Li
     for (let i = p.indexOf("/", 1); i > 0; i = p.indexOf("/", i + 1)) folders.add(p.slice(0, i))
   }
   for (const p of files.keys()) {
-    if (folders.has(p)) throw new BackupError(`This export has a file and a folder both called "${p}", so it can't be imported as it is.`)
+    if (folders.has(p)) throw new BackupError(`This export has a file and a folder both called “${p}”, so it can’t be imported as it is.`)
   }
 
   const depth = (p: string) => p.split("/").length

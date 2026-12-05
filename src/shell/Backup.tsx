@@ -74,7 +74,7 @@ export function useBackup({
       setStatus(`Exported ${r.name}, with ${count(r.desks, "desk")} and ${count(r.files, "file")}.`)
     } catch (e) {
       setStatus("")
-      fail("Couldn't export", e)
+      fail("Couldn’t export", e)
     } finally {
       setBusy(false)
     }
@@ -89,7 +89,7 @@ export function useBackup({
       setPicked({ name: file.name, bytes, summary: describeBackup(backup) })
       setConfirming(true)
     } catch (e) {
-      fail(`Couldn't import ${file.name}`, e)
+      fail(`Couldn’t import ${file.name}`, e)
     } finally {
       setBusy(false)
     }
@@ -110,8 +110,8 @@ export function useBackup({
       setStatus("")
       // A BackupError comes before the first change; anything else came after
       // the journal was written, and the next desk to open finishes the job.
-      if (e instanceof Error && e.name === "BackupError") fail(`Couldn't import ${p.name}`, e)
-      else fail("The import didn't finish", e, " Yesterdesk will try again the next time a desk opens.")
+      if (e instanceof Error && e.name === "BackupError") fail(`Couldn’t import ${p.name}`, e)
+      else fail("The import didn’t finish", e, " Yesterdesk will try again the next time a desk opens.")
     } finally {
       setBusy(false)
       setPicked(null)
@@ -140,7 +140,7 @@ export function useBackup({
           <DialogHeader>
             <DialogTitle>Replace everything in this browser?</DialogTitle>
             <DialogDescription>
-              {picked?.name} holds {picked?.summary}. Importing it replaces every desk and file here, in every era. To keep what's here, cancel and export it first.
+              {picked?.name} holds {picked?.summary}. Importing it replaces every desk and file here, in every era. To keep what’s here, cancel and export it first.
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>

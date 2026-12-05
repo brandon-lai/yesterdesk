@@ -223,6 +223,11 @@ on the wall; ink-muted on paper 7.6:1; on-wall-muted on room 10.6:1.
   between 28px and 40px; the front matter records the maxima.
 - `text-wrap: balance` on headings, `pretty` on body; `hanging-punctuation`
   on placards.
+- **Punctuation.** The site's own words (landing, shell strip, dialogs, the
+  backup and publishing errors) use typographic apostrophes and quotes (’ “ ”).
+  Words shown inside an era (its alerts, the seeded note, file-system errors)
+  stay plain ASCII, because the period interfaces used it and the bitmap and
+  period-style faces are drawn for ASCII only.
 
 Inside eras, type belongs to the pack: Yesterdesk Pixel (our own bitmap
 font, drawn for this project) for System 1, Windows 3.1 and 95; open fonts
@@ -230,8 +235,9 @@ for the vector eras (see CREDITS.md).
 
 ## Layout
 
-- The landing is one wall: header (wordmark left, About and Your desks right),
-  one sentence, the timeline, the notice. The timeline is a single horizontal
+- The landing is one wall: header (wordmark left, About right), one
+  sentence, the timeline, then a footer with the privacy line, Export and
+  Import, and the notice. The timeline is a single horizontal
   track that scrolls sideways with scroll snap; at 390px it is still a
   sideways track, one exhibit per view, with the year rail staying visible.
 - Exhibits sit on the rail in date order with space proportional to nothing
@@ -299,6 +305,17 @@ menus, 2px on screens. Nothing is pill-shaped.
 
 ### Known sloplint false positives
 
+Lint the shell with its components in scope
+(`sloplint.mjs src/shell src/components src/index.css --scope page`);
+linted alone, the dialogs report 26b because their `:active` and
+`:disabled` states live in `components/ui/button.tsx`.
+
 - Gate 20 ("no Hallmark stamp") is hallmark bookkeeping.
 - Gate 62 on `[data-starting-style]`/`[data-ending-style]` selectors: Base UI
   adds them only while animating.
+- Gate 54 on the landing's header ("About" before `<main>`): the static
+  parser can't see inside `<Wordmark />`, so it reads the header as the
+  lone word "About". On the page the header reads "Yesterdesk … About", and
+  About is a button that opens the About dialog (the not-affiliated notice
+  and the credits). The gate's own deletion test fails: removing it loses a
+  destination, not a label.

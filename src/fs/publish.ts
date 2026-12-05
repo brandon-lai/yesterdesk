@@ -40,9 +40,9 @@ export async function publishingStatus(): Promise<Availability> {
     const body = (await r.json().catch(() => null)) as { enabled?: boolean; maxBytes?: number; message?: string } | null
     if (r.ok && body?.enabled === true) return { on: true, maxBytes: body.maxBytes ?? SNAPSHOT_LIMITS.zipBytes }
     if (r.status === 503 && body?.message) return { on: false, message: body.message }
-    return { on: false, message: "Publishing isn't available on this copy of the site." }
+    return { on: false, message: "Publishing isn’t available on this copy of the site." }
   } catch {
-    return { on: false, message: "The publishing server couldn't be reached. Check the connection and try again." }
+    return { on: false, message: "The publishing server couldn’t be reached. Check the connection and try again." }
   }
 }
 
@@ -59,7 +59,7 @@ export interface Collected {
 export async function collectSnapshot(era: string): Promise<Collected> {
   const m = manifests.find((x) => x.id === era)
   const desk = await loadDesk(era)
-  if (!m || !desk) throw new BackupError("This desk hasn't been saved yet, so there's nothing to publish.")
+  if (!m || !desk) throw new BackupError("This desk hasn’t been saved yet, so there’s nothing to publish.")
   const vol = await volume()
   const all = await vol.walk("/")
   const picked = pickSnapshot(desk, all.map((e) => ({ path: e.path, kind: e.kind === "folder" ? "folder" : "file" })))
@@ -113,9 +113,9 @@ export async function publishSnapshot(c: Collected): Promise<Published> {
   try {
     r = await fetch(API, { method: "POST", headers: { "content-type": "application/zip" }, body: c.bytes as Uint8Array<ArrayBuffer> })
   } catch {
-    throw new BackupError("The publishing server couldn't be reached, so nothing was published. Check the connection and try again.")
+    throw new BackupError("The publishing server couldn’t be reached, so nothing was published. Check the connection and try again.")
   }
-  if (r.status !== 201) throw new BackupError(await serverMessage(r, `The server didn't publish it (it answered ${r.status}).`))
+  if (r.status !== 201) throw new BackupError(await serverMessage(r, `The server didn’t publish it (it answered ${r.status}).`))
   const body = (await r.json()) as { id: string; url: string; token: string }
   const next: Published = { era: c.era, id: body.id, url: body.url, token: body.token, at: Date.now(), files: c.files }
   const all = await records()
@@ -133,7 +133,7 @@ export async function takeDown(era: string): Promise<void> {
   const all = await records()
   const p = all[era]
   if (!p) return
-  if (!(await remove(p.id, p.token))) throw new BackupError("The publishing server couldn't be reached, so the desk is still up. Try again in a moment.")
+  if (!(await remove(p.id, p.token))) throw new BackupError("The publishing server couldn’t be reached, so the desk is still up. Try again in a moment.")
   delete all[era]
   await idb.put("meta", all, PUBLISHED)
 }
@@ -146,10 +146,10 @@ export async function fetchShared(id: string): Promise<Fetched> {
   try {
     r = await fetch(`${API}/${encodeURIComponent(id)}`, { cache: "no-store" })
   } catch {
-    return { state: "error", message: "The publishing server couldn't be reached. Check the connection and try again." }
+    return { state: "error", message: "The publishing server couldn’t be reached. Check the connection and try again." }
   }
   if (r.status === 404) return { state: "missing" }
-  if (r.status === 503) return { state: "off", message: await serverMessage(r, "Publishing isn't switched on for this site yet.") }
+  if (r.status === 503) return { state: "off", message: await serverMessage(r, "Publishing isn’t switched on for this site yet.") }
   if (!r.ok || r.headers.get("content-type") !== "application/zip") {
     return { state: "error", message: await serverMessage(r, `The server answered ${r.status}.`) }
   }

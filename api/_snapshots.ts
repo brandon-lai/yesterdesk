@@ -19,7 +19,7 @@ import { createHash, randomBytes, timingSafeEqual } from "node:crypto"
 export const hasBackend = (): boolean => Boolean(process.env.SNAPSHOT_DATABASE_URL)
 
 export const OFF_MESSAGE =
-  "Publishing isn't switched on for this site yet, so no desk can be shared or opened from a link. Your own desks are unaffected: they live in your browser."
+  "Publishing isn’t switched on for this site yet, so no desk can be shared or opened from a link. Your own desks are unaffected: they live in your browser."
 
 const NOT_FOUND = "No desk is shared at this address. The link may be mistyped, or its owner took the desk down."
 const HOUR = 60 * 60 * 1000
@@ -110,7 +110,7 @@ async function withStore(fn: () => Promise<Response>): Promise<Response> {
     return await fn()
   } catch (e) {
     console.error("yesterdesk snapshots:", e)
-    return json(503, { error: "store-down", message: "Publishing is switched on, but its storage didn't answer. Try again in a minute." }, { "retry-after": "60" })
+    return json(503, { error: "store-down", message: "Publishing is switched on, but its storage didn’t answer. Try again in a minute." }, { "retry-after": "60" })
   }
 }
 
@@ -148,7 +148,7 @@ export async function publish(request: Request): Promise<Response> {
       throw e
     }
     if ((await store.totalBytes()) + bytes.length > l.totalBytes) {
-      return json(507, { error: "full", message: "Yesterdesk's room for shared desks is full, so nothing more can be published for now." })
+      return json(507, { error: "full", message: "Yesterdesk’s room for shared desks is full, so nothing more can be published for now." })
     }
     const siteWait = await store.hit("site", l.perDay, DAY)
     if (siteWait) {
@@ -202,7 +202,7 @@ export async function takeDown(request: Request): Promise<Response> {
     const given = sha256(token)
     const admin = process.env.SNAPSHOT_ADMIN_TOKEN ?? ""
     const ok = sameHex(given, row.tokenHash) || (admin.length >= 32 && sameHex(given, sha256(admin)))
-    if (!ok) return json(403, { error: "wrong-token", message: "That token doesn't take this desk down." })
+    if (!ok) return json(403, { error: "wrong-token", message: "That token doesn’t take this desk down." })
     await store.remove(id)
     return new Response(null, { status: 204, headers: { "cache-control": "no-store" } })
   })

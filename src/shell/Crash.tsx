@@ -27,7 +27,7 @@ export class Crash extends Component<{ children: ReactNode }, { error: Error | n
               Something on this page broke
             </h1>
             <p className="mt-3 text-[15px] leading-relaxed text-ink-muted">
-              Your desks and files are saved in this browser as you go, so reloading brings back everything up to your last change.
+              Everything saves as you go, so reloading brings it all back.
             </p>
             <p className="mt-2 font-mono text-[13px] break-words text-ink-muted">{error.message}</p>
             <Button variant="wall" className="mt-5" onClick={() => location.reload()}>

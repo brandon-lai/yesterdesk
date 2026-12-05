@@ -229,10 +229,10 @@ try {
   const bad = `${OUT}/not-a-backup.zip`
   writeFileSync(bad, "This is a shopping list, not a zip.")
   await chooseFile(p, bad, () => button(p, "Import from a .zip…", "document.querySelector('footer')"))
-  await p.waitFor(`[...document.querySelectorAll('[role=dialog]')].some(d=>/Couldn't import not-a-backup\\.zip/.test(d.textContent))`, { timeout: 5000 })
+  await p.waitFor(`[...document.querySelectorAll('[role=dialog]')].some(d=>/Couldn['’]t import not-a-backup\\.zip/.test(d.textContent))`, { timeout: 5000 })
   await sleep(300)
   await p.shot(`${OUT}/5-not-an-export.png`)
-  check("a file that isn't an export is refused, and says why", /isn't a \.zip Yesterdesk can read/.test(await dialogText(p)))
+  check("a file that isn't an export is refused, and says why", /isn['’]t a \.zip Yesterdesk can read/.test(await dialogText(p)))
   await p.key("Escape")
   await sleep(400)
   check("Escape closes the refusal", (await p.eval(`document.querySelectorAll('[role=dialog]').length`)) === 0)

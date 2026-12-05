@@ -106,11 +106,11 @@ export function Landing() {
       <main className="flex-1 pb-6">
         <div className="mx-auto w-full max-w-6xl px-6 pt-4">
           <h1 className="max-w-[26ch] font-heading text-[clamp(30px,4.2vw,44px)] leading-[1.08] font-[680] [font-stretch:118%]">
-            Step into the desktops of the 1980s, 90s and 2000s.
+            Step into yesterday’s desktops.
           </h1>
           <div className="mt-4 flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
             <p className="max-w-[58ch] text-[16px] leading-relaxed text-on-wall-muted">
-              Each one is a desk of your own. Leave a window open or a note on the desktop, and it's still there when you come back. The files are shared, so a note written on one machine opens on the next.
+              Each one is a desk of your own. Leave a window open or a note on the desktop, and it’s still there when you come back. The files are shared, so a note written on one machine opens on the next.
             </p>
             {ends.overflow ? (
               <div className="ms-auto flex gap-1">

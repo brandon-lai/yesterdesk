@@ -134,8 +134,8 @@ describe("checking a snapshot", () => {
   it("refuses a desk that points at files it doesn't carry", () => {
     const c = snapshotOf(desk())
     const d = c.desks[0]
-    refuse({ ...c, desks: [{ ...d, windows: [{ ...d.windows[0], props: { path: "/Documents/elsewhere.txt" } }] }] }, /doesn't carry/)
-    refuse({ ...c, desks: [{ ...d, icons: { "/Desktop/gone.txt": { x: 0, y: 0 } } }] }, /doesn't carry/)
+    refuse({ ...c, desks: [{ ...d, windows: [{ ...d.windows[0], props: { path: "/Documents/elsewhere.txt" } }] }] }, /doesn['’]t carry/)
+    refuse({ ...c, desks: [{ ...d, icons: { "/Desktop/gone.txt": { x: 0, y: 0 } } }] }, /doesn['’]t carry/)
   })
 
   it("refuses a file bigger than the cap, and one that unpacks past it", () => {
