@@ -1,7 +1,7 @@
 // The file browser every era shares: My Computer and Explorer, the Finder's
 // windows, NeXT's viewer. One component; the pack names it and skins it.
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent as RKeyboardEvent, type PointerEvent as RPointerEvent } from "react"
-import { Icon, useCtx, useDir, useDoubleClick, useEngine, useWinId, useWinProps, useWindowMenus } from "../../engine/react"
+import { Icon, iconUrl, useCtx, useDir, useDoubleClick, useEngine, useWinId, useWinProps, useWindowMenus } from "../../engine/react"
 import { RenameField } from "../../engine/Desktop"
 import { beginDrag, marquee } from "../../engine/dnd"
 import { neighbour } from "../../engine/grid"
@@ -10,6 +10,9 @@ import type { FilesOptions, FolderView } from "../../engine/app-options"
 import type { DesktopCommands, Engine } from "../../engine/engine"
 import type { Entry, MenuDef, MenuEntry } from "../../engine/types"
 import { basename, dirname, extOf } from "../../fs/names"
+import { eraDisk, fmtWinBig } from "./disk"
+import { resolveAddress } from "./address"
+import { AddressBar, FoldersPane, TaskPane, Toolbar, type Task, type TaskSection } from "./chrome"
 
 type View = FolderView
 type SortBy = "name" | "type" | "size" | "date"
@@ -32,8 +35,11 @@ interface Item {
 }
 
 let freeCache: number | null = null
-function useFreeSpace(): number | null {
+/** The era's disk: the visitor's files' total, and the room left (see eraDisk). */
+function useDisk(disks?: number[]): { used: number; free: number | null; total: number | null } | null {
+  const { vol } = useEngine()
   const [free, setFree] = useState(freeCache)
+  const [used, setUsed] = useState<number | null>(null)
   useEffect(() => {
     if (freeCache !== null) return
     navigator.storage?.estimate?.().then(
@@ -44,7 +50,26 @@ function useFreeSpace(): number | null {
       () => {},
     )
   }, [])
-  return free
+  useEffect(() => {
+    let live = true
+    let t: ReturnType<typeof setTimeout> | undefined
+    const sum = () =>
+      vol.walk("/").then(
+        (all) => live && setUsed(all.reduce((s, e) => s + (e.kind === "folder" ? 0 : e.size), 0)),
+        () => {},
+      )
+    void sum()
+    const off = vol.onChange(() => {
+      clearTimeout(t)
+      t = setTimeout(sum, 250)
+    })
+    return () => {
+      live = false
+      clearTimeout(t)
+      off()
+    }
+  }, [vol])
+  return useMemo(() => (used === null ? null : eraDisk(used, free, disks)), [used, free, disks])
 }
 
 function fmtSize(n: number, d: string): string {
@@ -96,8 +121,13 @@ export default function FilesApp() {
   const listRef = useRef<HTMLDivElement>(null)
   const dbl = useDoubleClick()
   const typed = useRef({ s: "", t: 0 })
-  const free = useFreeSpace()
+  const disk = useDisk(o.disks)
   const displayTitle = pack.apps.display?.title ?? "Display"
+  const ch = o.chrome
+  // XP's Back and Forward: this window's own trail, gone when it closes, as XP's was.
+  const [hist, setHist] = useState<{ back: string[]; fwd: string[] }>({ back: [], fwd: [] })
+  // The task pane's Other Places checks the root for Desktop and Documents.
+  const { entries: rootList } = useDir(ch?.tasks ? "/" : null)
 
   const typeName = (kind: Item["kind"], name = ""): string => {
     const t = o.types ?? {}
@@ -127,6 +157,7 @@ export default function FilesApp() {
     if (explorer || b.folders === "browse") {
       if (browser && path === dir) return void listRef.current?.focus({ preventScroll: true })
       if (browser) pending.current = select
+      if (path !== dir) setHist((h) => ({ back: [...h.back.slice(-49), dir], fwd: [] }))
       set({ dir: path })
       setSel([])
       setFocusKey(null)
@@ -149,6 +180,15 @@ export default function FilesApp() {
     if (dir === CONTROLS) return go(COMPUTER)
     go(dirname(dir))
   }
+  const travel = (way: "back" | "fwd") => {
+    const to = way === "back" ? hist.back[hist.back.length - 1] : hist.fwd[0]
+    if (to === undefined) return
+    setHist(way === "back" ? { back: hist.back.slice(0, -1), fwd: [dir, ...hist.fwd] } : { back: [...hist.back, dir], fwd: hist.fwd.slice(1) })
+    set({ dir: to })
+    setSel([])
+    setFocusKey(null)
+  }
+  const parentOf = (path: string): string | null => (path === COMPUTER ? null : path === CONTROLS ? COMPUTER : path === "/" ? (o.computer ? COMPUTER : null) : dirname(path))
 
   const items: Item[] = useMemo(() => {
     if (dir === COMPUTER)
@@ -334,19 +374,38 @@ export default function FilesApp() {
       {
         id: "view",
         label: "&View",
-        items: [
-          ...viewItems(),
-          { kind: "separator" },
-          { kind: "submenu", id: "arrange", label: "Arrange &Icons", items: arrangeItems() },
-          { kind: "separator" },
-          { id: "up", label: "&Up One Level", disabled: dir === COMPUTER || (dir === "/" && !o.computer), onSelect: up },
-        ],
+        items: ch?.toolbar
+          ? [
+              { kind: "submenu", id: "bar", label: "E&xplorer Bar", items: [{ id: "folders", label: "F&olders", checked: explorer, onSelect: () => set({ mode: explorer ? undefined : "explorer" }) }] },
+              { kind: "separator" },
+              ...viewItems(),
+              { kind: "separator" },
+              { kind: "submenu", id: "arrange", label: "Arrange &Icons", items: arrangeItems() },
+              { kind: "separator" },
+              {
+                kind: "submenu",
+                id: "goto",
+                label: "&Go To",
+                items: [
+                  { id: "back", label: "&Back", shortcut: { key: "ArrowLeft", alt: true }, disabled: !hist.back.length, onSelect: () => travel("back") },
+                  { id: "forward", label: "&Forward", shortcut: { key: "ArrowRight", alt: true }, disabled: !hist.fwd.length, onSelect: () => travel("fwd") },
+                  { id: "up", label: "&Up One Level", disabled: parentOf(dir) === null, onSelect: up },
+                ],
+              },
+            ]
+          : [
+              ...viewItems(),
+              { kind: "separator" },
+              { kind: "submenu", id: "arrange", label: "Arrange &Icons", items: arrangeItems() },
+              { kind: "separator" },
+              { id: "up", label: "&Up One Level", disabled: dir === COMPUTER || (dir === "/" && !o.computer), onSelect: up },
+            ],
       },
       { id: "help", label: "&Help", items: [{ id: "about", label: "&About Yesterdesk", onSelect: () => eng.about() }] },
     ]
     // Rebuilt when what they show changes; handlers read this render's state.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [win, sel, view, sort, dir, items, pack, eng, live])
+  }, [win, sel, view, sort, dir, items, pack, eng, live, hist, explorer])
   useWindowMenus(menus)
 
   useCtx(`fitem:${id}`, (_at, target) => {
@@ -445,6 +504,7 @@ export default function FilesApp() {
 
   const onKey = (e: RKeyboardEvent<HTMLDivElement>) => {
     if (renaming || (e.target as HTMLElement).closest(".yd-rename")) return
+    if (ch?.toolbar && e.altKey && (e.key === "ArrowLeft" || e.key === "ArrowRight")) return
     const cur = focusKey && byKey.has(focusKey) ? focusKey : (sel[sel.length - 1] ?? null)
     const dirs = { ArrowUp: "up", ArrowDown: "down", ArrowLeft: "left", ArrowRight: "right" } as const
     const mod = e.ctrlKey || e.metaKey
@@ -539,7 +599,7 @@ export default function FilesApp() {
   const total = items.reduce((n, i) => n + (i.entry?.kind !== "folder" ? (i.entry?.size ?? 0) : 0), 0)
   const selTotal = selected().reduce((n, i) => n + (i.entry?.kind !== "folder" ? (i.entry?.size ?? 0) : 0), 0)
   const dropKey = virtual ? undefined : inTrash ? "trash" : `dir:${dir}`
-  const small = view !== "icons"
+  const small = view !== "icons" && view !== "tiles"
 
   const head =
     view === "details" ? (
@@ -576,6 +636,8 @@ export default function FilesApp() {
       >
         {items.map((it) => {
           const on = sel.includes(it.key)
+          // The packs wash a selected picture in the highlight, masked to its shape.
+          const spec = (small ? eng.icon(`${it.icon}-sm`) : undefined) ?? eng.icon(it.icon)
           return (
             <div
               key={it.key}
@@ -593,7 +655,7 @@ export default function FilesApp() {
               onPointerDown={(e) => onItemDown(e, it)}
               onFocus={() => setFocusKey(it.key)}
             >
-              <span className="yd-fitem-img" data-hit="">
+              <span className="yd-fitem-img" data-hit="" style={spec ? ({ "--ico": `url("${iconUrl(spec.svg)}")` } as CSSProperties) : undefined}>
                 <Icon id={it.icon} size={small ? "sm" : "lg"} />
               </span>
               {renaming === it.key && it.entry ? (
@@ -620,6 +682,12 @@ export default function FilesApp() {
                   {it.label}
                 </span>
               )}
+              {view === "tiles" ? (
+                <>
+                  <span className="yd-fitem-sub">{it.key === CONTROLS ? "System Folder" : typeName(it.kind, it.entry?.name)}</span>
+                  {it.entry && it.kind !== "folder" ? <span className="yd-fitem-sub">{`${Math.ceil(it.entry.size / 1024).toLocaleString("en-US")} KB`}</span> : null}
+                </>
+              ) : null}
               {view === "details" ? (
                 <>
                   <span className="yd-fcol-size">{it.entry && it.kind !== "folder" ? fmtSize(it.entry.size, d) : ""}</span>
@@ -700,31 +768,185 @@ export default function FilesApp() {
 
   const n = sel.length || items.length
   const commas = (x: number) => x.toLocaleString("en-US")
+  const kb = (x: number) => commas(Math.floor(x / 1024))
   const status =
     o.statusBar === "manager" ? (
       <div className="yd-statusbar" role="status">
-        <span className="yd-status-cell">{sel.length ? `Selected ${sel.length} file(s) (${commas(selTotal)} bytes)` : free !== null ? `C: ${commas(Math.floor(free / 1024))}KB free` : ""}</span>
+        <span className="yd-status-cell">{sel.length ? `Selected ${sel.length} file(s) (${commas(selTotal)} bytes)` : disk?.free != null ? `C: ${kb(disk.free)}KB free${disk.total ? `, ${kb(disk.total)}KB total` : ""}` : ""}</span>
         <span className="yd-status-cell">{`Total ${items.length} file(s) (${commas(total)} bytes)`}</span>
       </div>
     ) : o.statusBar ? (
     <div className="yd-statusbar" role="status">
       <span className="yd-status-cell">{sel.length ? `${n} object(s) selected` : `${n} object(s)`}</span>
-      <span className="yd-status-cell">{dir === COMPUTER || dir === "/" ? (free !== null ? `Free Space: ${fmtBig(free)}` : "") : fmtSize(sel.length ? selTotal : total, d)}</span>
+      <span className="yd-status-cell">{dir === COMPUTER || dir === "/" ? (disk?.free != null ? `Free Space: ${fmtWinBig(disk.free)}` : "") : fmtSize(sel.length ? selTotal : total, d)}</span>
     </div>
   ) : null
   const itemCount = `${items.length} item${items.length === 1 ? "" : "s"}`
   const header =
     o.diskInfo === "line" ? (
       <div className="yd-files-info" data-line="" aria-live="polite">
-        <span>{[sel.length ? `${sel.length} of ${itemCount} selected` : itemCount, free !== null ? `${fmtBig(free).replace(/([KMG]B)$/, " $1")} available` : ""].filter(Boolean).join(", ")}</span>
+        <span>{[sel.length ? `${sel.length} of ${itemCount} selected` : itemCount, disk?.free != null ? `${fmtBig(disk.free).replace(/([KMG]B)$/, " $1")} available` : ""].filter(Boolean).join(", ")}</span>
       </div>
     ) : o.diskInfo ? (
       <div className="yd-files-info" aria-live="polite">
         <span>{itemCount}</span>
-        <span>{`${fmtSize(total, d)} in folder`}</span>
-        <span>{free !== null ? `${Math.floor(free / 1024).toLocaleString("en-US")}K available` : ""}</span>
+        <span>{disk ? `${commas(Math.ceil(disk.used / 1024))}K in disk` : ""}</span>
+        <span>{disk?.free != null ? `${kb(disk.free)}K available` : ""}</span>
       </div>
     ) : null
+
+  if (ch) {
+    const xpSize = (x: number) => (x < 1024 ? `${commas(x)} bytes` : fmtWinBig(x).replace(/([KMG]B)$/, " $1"))
+    const xpDate = (t: number) => {
+      const x = new Date(t)
+      const h = x.getHours() % 12 || 12
+      return `${x.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "2-digit", year: "numeric" })}, ${h}:${String(x.getMinutes()).padStart(2, "0")} ${x.getHours() < 12 ? "AM" : "PM"}`
+    }
+    const toggleFolders = () => set({ mode: explorer ? undefined : "explorer" })
+    const toolbar = ch.toolbar ? (
+      <Toolbar
+        buttons={[
+          { id: "back", icon: "tb-back", label: "Back", showLabel: true, disabled: !hist.back.length, onClick: () => travel("back") },
+          { id: "forward", icon: "tb-forward", label: "Forward", disabled: !hist.fwd.length, onClick: () => travel("fwd") },
+          { id: "up", icon: "tb-up", label: "Up", disabled: parentOf(dir) === null, onClick: up },
+          "sep",
+          { id: "folders", icon: "tb-folders", label: "Folders", showLabel: true, pressed: explorer, onClick: toggleFolders },
+          "sep",
+        ]}
+        views={{ id: "views", label: "Views", items: viewItems() }}
+      />
+    ) : null
+
+    // XP's Address list draws the namespace as a tree: the computer, its
+    // drive and the folders down to this one, then the Recycle Bin.
+    const step = o.computer ? 1 : 0
+    const placeItem = (path: string, indent: number) => ({ id: `place-${path}`, label: dirLabel(path), icon: dirIcon(path), indent, checked: path === dir, onSelect: () => go(path) })
+    const addressPlaces: MenuDef = {
+      id: "places",
+      label: "Places",
+      items: [
+        ...(o.computer ? [placeItem(COMPUTER, 0)] : []),
+        placeItem("/", step),
+        ...(virtual || dir === "/" || inTrash ? [] : [...ancestors(dir).slice(1), dir].map((path, i) => placeItem(path, step + 1 + i))),
+        ...(o.computer?.controlPanel ? [placeItem(CONTROLS, step)] : []),
+        placeItem(TRASH, 0),
+      ],
+    }
+    const onAddress = async (typed: string): Promise<boolean> => {
+      const r = await resolveAddress(
+        typed,
+        virtual ? "/" : dir,
+        { computer: o.computer ? vocab.computer : undefined, controls: o.computer?.controlPanel, trash: vocab.trash, drive: dirLabel("/") },
+        (path) => eng.vol.list(path),
+        (e, names) => eng.label(e, names),
+      )
+      if (r && "place" in r) {
+        go(r.place === "computer" ? COMPUTER : r.place === "controls" ? CONTROLS : TRASH)
+        return true
+      }
+      if (r?.kind === "folder") {
+        go(r.path)
+        return true
+      }
+      if (r) {
+        const e = await eng.vol.stat(r.path)
+        if (e) {
+          void eng.openEntry(e, { from: id })
+          return true
+        }
+      }
+      await eng.alert({ icon: "error", title: typed.trim() || dirLabel(dir), message: `Yesterdesk cannot find '${typed.trim()}'. Check the spelling and try again.`, parent: id })
+      return false
+    }
+    const address = ch.address ? (
+      <AddressBar path={virtual || inTrash ? dirLabel(dir) : eng.pathLabel(dir)} icon={dirIcon(dir)} places={addressPlaces} onGo={onAddress} />
+    ) : null
+
+    const one = sel.length === 1 ? byKey.get(sel[0]) : undefined
+    const what = (it: Item) => (it.kind === "folder" ? "folder" : "file")
+    const tasks: Task[] = []
+    let tasksTitle = "File and Folder Tasks"
+    if (dir === COMPUTER) {
+      tasksTitle = "System Tasks"
+      tasks.push({ id: "about", label: "View system information", icon: "dlg-info", onSelect: () => eng.about() })
+      if (o.computer?.controlPanel) tasks.push({ id: "settings", label: "Change a setting", icon: "control-panel", onSelect: () => go(CONTROLS) })
+    } else if (inTrash) {
+      tasksTitle = `${vocab.trash} Tasks`
+      if (anyFiles) tasks.push({ id: "empty", label: `Empty the ${vocab.trash}`, icon: "trash", onSelect: () => void eng.emptyTrash() })
+      if (canDelete) tasks.push({ id: "restore", label: sel.length === 1 ? "Restore this item" : "Restore the selected items", icon: "task-restore", onSelect: restoreSel })
+      else if (anyFiles) tasks.push({ id: "restore-all", label: "Restore all items", icon: "task-restore", onSelect: () => void eng.restoreFromTrash(paths(items)) })
+    } else if (canCreate) {
+      if (!sel.length) tasks.push({ id: "new-folder", label: "Make a new folder", icon: "task-new-folder", onSelect: () => void create("folder") })
+      else if (one?.entry) {
+        tasks.push(
+          { id: "rename", label: `Rename this ${what(one)}`, icon: "task-rename", onSelect: () => startRename() },
+          { id: "delete", label: `Delete this ${what(one)}`, icon: "task-delete", onSelect: trashSel },
+        )
+      } else if (canDelete) tasks.push({ id: "delete", label: "Delete the selected items", icon: "task-delete", onSelect: trashSel })
+    }
+
+    const has = (path: string) => !!rootList?.some((e) => e.path === path && e.kind === "folder")
+    const cand = [parentOf(dir), inTrash && has("/Desktop") ? "/Desktop" : null, has("/Documents") ? "/Documents" : null, o.computer ? COMPUTER : null, (dir === COMPUTER || dir === "/") && o.computer?.controlPanel ? CONTROLS : null]
+    const places = cand.filter((path, i): path is string => !!path && path !== dir && cand.indexOf(path) === i)
+
+    const freeLines =
+      disk?.free != null ? (
+        <>
+          <p>{`Free Space: ${xpSize(disk.free)}`}</p>
+          {disk.total ? <p>{`Total Size: ${xpSize(disk.total)}`}</p> : null}
+        </>
+      ) : null
+    const details =
+      sel.length > 1 ? (
+        <>
+          <p>{`${sel.length} items selected.`}</p>
+          {selTotal ? <p>{`Total File Size: ${xpSize(selTotal)}`}</p> : null}
+        </>
+      ) : one ? (
+        <>
+          <p className="yd-tp-name">{one.label}</p>
+          <p>{one.key === CONTROLS ? "System Folder" : typeName(one.kind, one.entry?.name)}</p>
+          {one.kind === "drive" ? freeLines : null}
+          {one.entry ? <p>{`Date Modified: ${xpDate(one.entry.mtime)}`}</p> : null}
+          {one.entry && one.kind !== "folder" ? <p>{`Size: ${xpSize(one.entry.size)}`}</p> : null}
+        </>
+      ) : (
+        <>
+          <p className="yd-tp-name">{dirLabel(dir)}</p>
+          <p>{dir === "/" ? typeName("drive") : virtual || inTrash ? "System Folder" : typeName("folder")}</p>
+          {dir === "/" ? freeLines : null}
+        </>
+      )
+    const sections: TaskSection[] = [
+      ...(tasks.length ? [{ id: "tasks", title: tasksTitle, tasks }] : []),
+      ...(places.length ? [{ id: "places", title: "Other Places", tasks: places.map((path) => ({ id: path, label: dirLabel(path), icon: dirIcon(path), onSelect: () => go(path) })) }] : []),
+      { id: "details", title: "Details", body: <div className="yd-tp-details">{details}</div>, collapsed: true },
+    ]
+    // Alt+Left and Alt+Right are Go To's Back and Forward, routed by the
+    // engine. With nowhere to go they still belong to the window: the
+    // browser's own Back would leave the desk.
+    const onWinKey = (e: RKeyboardEvent<HTMLDivElement>) => {
+      if (!ch.toolbar || !e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return
+      if ((e.key === "ArrowLeft" && !hist.back.length) || (e.key === "ArrowRight" && !hist.fwd.length)) e.preventDefault()
+    }
+    return (
+      <div className="yd-content yd-files" data-view={view} data-chrome="" data-explorer={explorer || undefined} data-dir-kind={virtual ? "virtual" : inTrash ? "trash" : "folder"} onKeyDown={onWinKey}>
+        {toolbar}
+        {address}
+        <div className="yd-webview">
+          {explorer ? (
+            <FoldersPane onClose={toggleFolders}>
+              <FolderTree eng={eng} dir={dir} label={dirLabel} onGo={(path) => go(path)} passAlt />
+            </FoldersPane>
+          ) : ch.tasks ? (
+            <TaskPane key={dir} sections={sections} />
+          ) : null}
+          {list}
+        </div>
+        {status}
+      </div>
+    )
+  }
 
   return (
     <div className="yd-content yd-files" data-view={view} data-explorer={explorer || undefined} data-dir-kind={virtual ? "virtual" : inTrash ? "trash" : "folder"}>
@@ -799,7 +1021,7 @@ function BrowserColumn({ path, child, label, onRow }: { path: string; child: str
 }
 
 /** Explorer's All Folders pane: an ARIA tree, opened along the current path. */
-function FolderTree({ eng, dir, label, onGo }: { eng: Engine; dir: string; label: (path: string) => string; onGo: (path: string) => void }) {
+function FolderTree({ eng, dir, label, onGo, passAlt }: { eng: Engine; dir: string; label: (path: string) => string; onGo: (path: string) => void; passAlt?: boolean }) {
   const [open, setOpen] = useState<Set<string>>(() => new Set(ancestors(dir)))
   useEffect(() => {
     setOpen((o) => (ancestors(dir).every((a) => o.has(a)) ? o : new Set([...o, ...ancestors(dir)])))
@@ -813,6 +1035,7 @@ function FolderTree({ eng, dir, label, onGo }: { eng: Engine; dir: string; label
       return n
     })
   const onKey = (e: RKeyboardEvent<HTMLDivElement>) => {
+    if (passAlt && e.altKey) return
     const nodes = [...ref.current!.querySelectorAll<HTMLElement>('[role="treeitem"]')]
     const i = nodes.indexOf(document.activeElement as HTMLElement)
     const node = nodes[i]

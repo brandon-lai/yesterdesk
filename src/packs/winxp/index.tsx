@@ -182,11 +182,17 @@ const pack: ThemePack = {
     files: {
       title: "Windows Explorer",
       icon: "folder-open",
-      size: { w: 560, h: 400 },
+      size: { w: 660, h: 460 },
       options: {
         computer: { label: "My Computer", drive: "Local Disk (C:)", controlPanel: "Control Panel" },
         statusBar: true,
-        views: ["icons", "list", "details"],
+        // The drives of 2001 to 2004, as sold.
+        disks: [20e9, 40e9, 80e9, 160e9],
+        // XP's folder window: the Standard Buttons, the Address Bar and the
+        // blue task pane, opening on Tiles.
+        chrome: { toolbar: true, address: true, tasks: true },
+        defaultView: "tiles",
+        viewNames: { tiles: "Tile&s", icons: "Ico&ns", list: "&List", details: "&Details" },
         types: { folder: "File Folder", text: "Text Document", picture: "Bitmap Image" },
         exploring: "{dir}",
       } satisfies FilesOptions,

@@ -276,9 +276,14 @@ menus, 2px on screens. Nothing is pill-shaped.
 
 ## Components
 
-- **Buttons.** Primary: brass fill, oxblood-950 text, 44px tall. Quiet: wall
-  fill, on-wall text, a brass ring on hover. Press scales to 0.96 over 150ms
-  under `motion-safe`, never when disabled.
+- **Buttons.** Primary on the wall: brass fill, oxblood-950 text, 44px tall.
+  None is needed yet, because every action on the wall is quiet (About,
+  Export, Import). Primary on paper, the dialogs' action: oxblood fill,
+  the wall's own colour, with on-wall text. Brass-300 sits too close to
+  paper's lightness to read as the action there, so on paper brass is kept
+  for focus rings and links. Quiet: wall fill, on-wall text, a brass ring
+  on hover. Press scales to 0.96 over 150ms under `motion-safe`, never when
+  disabled.
 - **Placard.** Paper card under each exhibit: era name, maker and year, one
   line on why it matters, and a status ("Your desk, last used 3 days ago",
   "New desk").

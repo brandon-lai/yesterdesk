@@ -289,6 +289,8 @@ const pack: ThemePack = {
       size: { w: 300, h: 170 },
       options: {
         diskInfo: true,
+        // The Mac's 400K floppy, the 800K one, then a 20 MB hard disk.
+        disks: [400, 800, 20480].map((k) => k * 1024),
         header: "mac-info",
         views: ["icons", "list", "details"],
         types: { folder: "folder", text: "Note Pad document", picture: "MacPaint document", unknown: "document" },

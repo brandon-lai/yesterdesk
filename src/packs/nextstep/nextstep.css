@@ -95,6 +95,13 @@
 
 /* A dark grey trough with a light grey knob dimpled in the middle; both
    arrows sit together at the corner nearest the bottom left. */
+/* Firefox styles a scroll bar with two colours and no parts, so it gets the
+   era's colours flat: the light knob in the dark trough. The drawn bars below are Blink's and WebKit's. */
+@supports not selector(::-webkit-scrollbar) {
+  .nx {
+    scrollbar-color: var(--nx-light) var(--nx-dark);
+  }
+}
 .nx ::-webkit-scrollbar {
   width: 17px;
   height: 17px;
@@ -1634,7 +1641,7 @@
   gap: 18px;
   padding: 18px 22px;
 }
-.nx-boot-face {
+.nx-boot-mark {
   display: block;
   flex: none;
 }

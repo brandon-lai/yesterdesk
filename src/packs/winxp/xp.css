@@ -98,6 +98,13 @@
 
 /* ---------------------------- Scrollbars ---------------------------- */
 
+/* Firefox styles a scroll bar with two colours and no parts, so it gets the
+   era's colours flat: Luna's pale blue thumb on its cream track. The drawn bars below are Blink's and WebKit's. */
+@supports not selector(::-webkit-scrollbar) {
+  .xp {
+    scrollbar-color: #aec4f7 #f3f2ec;
+  }
+}
 .xp ::-webkit-scrollbar {
   width: 17px;
   height: 17px;
@@ -1395,6 +1402,350 @@
 .xp .yd-tree-item:focus > .yd-tree-row .yd-tree-label {
   outline: 1px dotted var(--xp-paper);
   outline-offset: -1px;
+}
+
+/* XP's folder window: the Standard Buttons and Address bands on the face
+   colour, then the blue task pane (or the Folders bar) beside the list. */
+.xp .yd-files[data-chrome] {
+  background: var(--xp-face);
+}
+.xp .yd-files[data-chrome] .yd-statusbar {
+  margin-top: 0;
+}
+.xp :is(.yd-toolbar, .yd-addressbar) {
+  flex: none;
+  display: flex;
+  align-items: center;
+  background: var(--xp-face);
+  box-shadow:
+    inset 0 -1px var(--xp-face-lo),
+    inset 0 1px var(--xp-paper);
+}
+/* The band's gripper: a column of dots down its left end. */
+.xp :is(.yd-toolbar, .yd-addressbar)::before {
+  content: "";
+  flex: none;
+  align-self: stretch;
+  width: 3px;
+  margin: 3px 5px 3px 2px;
+  background: linear-gradient(180deg, var(--xp-face-lo) 50%, transparent 50%) 0 0 / 2px 4px repeat-y;
+}
+.xp .yd-toolbar {
+  gap: 1px;
+  height: 40px;
+  padding: 0 4px 0 2px;
+}
+.xp .yd-tb-btn {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  height: 36px;
+  min-width: 34px;
+  padding: 0 4px;
+  border: 1px solid transparent;
+  border-radius: 3px;
+}
+.xp .yd-tb-btn[data-labelled] {
+  padding-right: 8px;
+}
+.xp .yd-tb-btn img {
+  flex: none;
+}
+@media (hover: hover) {
+  .xp .yd-tb-btn:not([aria-disabled]):hover,
+  .xp .yd-address-go:hover {
+    border-color: #cecec3;
+    background: var(--xp-btn);
+  }
+}
+.xp .yd-tb-btn:not([aria-disabled]):active,
+.xp .yd-tb-btn:is([aria-pressed="true"], [data-popup-open]),
+.xp .yd-address-go:active {
+  border-color: #a6a497;
+  background: #dedcd0;
+  box-shadow: inset 1px 1px 1px var(--xp-face-lo);
+}
+.xp .yd-tb-btn[aria-disabled] img {
+  filter: grayscale(1);
+  opacity: 0.45;
+}
+.xp .yd-tb-btn[aria-disabled] .yd-tb-label {
+  color: var(--xp-gray-text);
+}
+.xp :is(.yd-tb-btn, .yd-address-go, .yd-address-drop, .yd-folders-close):focus-visible {
+  outline: 1px dotted var(--xp-ink);
+  outline-offset: -3px;
+}
+.xp .yd-tb-sep {
+  flex: none;
+  align-self: stretch;
+  width: 1px;
+  margin: 5px 3px;
+  background: var(--xp-face-lo);
+  box-shadow: 1px 0 var(--xp-paper);
+}
+.xp .yd-tb-arrow {
+  width: 0;
+  height: 0;
+  margin: 0 1px;
+  border-inline: 3px solid transparent;
+  border-top: 3px solid var(--xp-ink);
+}
+.xp .yd-addressbar {
+  gap: 5px;
+  height: 28px;
+  padding: 0 4px 0 2px;
+}
+.xp .yd-address-label {
+  flex: none;
+}
+.xp .yd-address-box {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 22px;
+  padding-left: 3px;
+  background: var(--xp-paper);
+  border: 1px solid var(--xp-field);
+}
+.xp .yd-address-box img {
+  flex: none;
+}
+.xp .yd-address-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  background: none;
+  outline: none;
+}
+.xp .yd-address-drop {
+  flex: none;
+  width: 17px;
+  height: 18px;
+  margin-right: 1px;
+  background: var(--xp-sb-down) center / 17px 18px no-repeat;
+}
+@media (hover: hover) {
+  .xp .yd-address-drop:hover {
+    background-image: var(--xp-sb-down-hover);
+  }
+}
+.xp .yd-address-drop[data-popup-open] {
+  background-image: var(--xp-sb-down-on);
+}
+/* The Address list: the field's full width, the namespace stepped in as a tree. */
+.xp .yd-address-places {
+  min-width: var(--anchor-width);
+}
+.xp .yd-address-places .ydm-item:has(> .ydm-icon) {
+  padding-left: calc(3px + var(--ydm-indent, 0) * 10px);
+}
+/* The folder you're in opens selected, until the pointer or arrows move on. */
+.xp .yd-address-places:not(:has([data-highlighted])) .ydm-item[data-checked] {
+  background: var(--xp-hl);
+  color: var(--xp-hl-ink);
+}
+.xp .yd-address-go {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 24px;
+  padding: 0 7px 0 3px;
+  border: 1px solid transparent;
+  border-radius: 3px;
+}
+.xp .yd-webview {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  container-type: inline-size;
+  background: var(--xp-face);
+}
+.xp .yd-webview > .yd-files-pane {
+  flex: 1 1 auto;
+  min-width: 0;
+  border: 0;
+  padding: 0;
+}
+.xp .yd-taskpane {
+  flex: 0 0 196px;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  padding: 12px;
+  background: linear-gradient(180deg, #7ba2e7 0%, #6375d6 100%);
+}
+@container (max-width: 400px) {
+  .xp .yd-taskpane {
+    display: none;
+  }
+}
+.xp .yd-tp-head {
+  width: 100%;
+  height: 25px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  padding: 0 1px 0 12px;
+  border-radius: 3px 3px 0 0;
+  background: linear-gradient(90deg, #ffffff 0%, #c6d3f7 100%);
+  color: #215dc6;
+  font-weight: 700;
+  text-align: left;
+}
+.xp .yd-tp-head img {
+  flex: none;
+}
+.xp :is(.yd-tp-head, .yd-tp-link):focus-visible {
+  outline: none;
+}
+.xp .yd-tp-head:focus-visible span {
+  outline: 1px dotted #215dc6;
+  outline-offset: 1px;
+}
+.xp .yd-tp-body {
+  padding: 10px 10px 11px 12px;
+  background: #d6dff7;
+  border: 1px solid var(--xp-paper);
+  border-top: 0;
+}
+.xp .yd-tp-body[hidden] {
+  display: none;
+}
+.xp .yd-tp-tasks {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 5px;
+}
+.xp .yd-tp-link {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  width: 100%;
+  color: #215dc6;
+  text-align: left;
+}
+.xp .yd-tp-link img {
+  flex: none;
+}
+.xp .yd-tp-link span {
+  padding-top: 1px;
+}
+@media (hover: hover) {
+  .xp .yd-tp-link:hover span {
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+}
+.xp .yd-tp-link:focus-visible span {
+  outline: 1px dotted var(--xp-ink);
+  outline-offset: 1px;
+}
+.xp .yd-tp-details {
+  display: grid;
+  gap: 4px;
+  overflow-wrap: anywhere;
+}
+.xp .yd-tp-name {
+  font-weight: 700;
+}
+.xp .yd-folders-pane {
+  flex: 0 0 200px;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  margin-right: 4px;
+  background: var(--xp-paper);
+}
+.xp .yd-folders-head {
+  flex: none;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 3px 0 6px;
+  background: var(--xp-face);
+  box-shadow: inset 0 -1px var(--xp-face-lo);
+}
+.xp .yd-folders-close {
+  width: 18px;
+  height: 18px;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  background:
+    linear-gradient(45deg, transparent 43%, var(--xp-ink) 43% 57%, transparent 57%) center / 8px 8px no-repeat,
+    linear-gradient(-45deg, transparent 43%, var(--xp-ink) 43% 57%, transparent 57%) center / 8px 8px no-repeat;
+}
+@media (hover: hover) {
+  .xp .yd-folders-close:hover {
+    border-color: #cecec3;
+    background-color: var(--xp-paper);
+  }
+}
+.xp .yd-folders-close:active {
+  background-color: #dedcd0;
+}
+.xp .yd-folders-pane .yd-tree {
+  flex: 1 1 auto;
+  border: 0;
+}
+@container (max-width: 400px) {
+  .xp .yd-folders-pane {
+    flex-basis: 45%;
+  }
+}
+
+/* Tiles: the 48px picture beside the name, the type and the size. */
+.xp .yd-files-items[data-view="tiles"] {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(196px, 1fr));
+  grid-auto-rows: 58px;
+  gap: 2px 6px;
+  padding: 8px 6px;
+}
+.xp .yd-files-items[data-view="tiles"] .yd-fitem {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr);
+  grid-template-rows: repeat(3, auto);
+  align-content: center;
+  column-gap: 5px;
+  padding-left: 2px;
+}
+.xp .yd-files-items[data-view="tiles"] .yd-fitem-img {
+  grid-row: 1 / span 3;
+  grid-column: 1;
+  align-self: center;
+  width: 48px;
+  height: 48px;
+}
+.xp .yd-files-items[data-view="tiles"] .yd-fitem-img img {
+  width: 48px;
+  height: 48px;
+}
+.xp .yd-files-items[data-view="tiles"] .yd-fitem > :not(.yd-fitem-img) {
+  grid-column: 2;
+  justify-self: start;
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* A touch darker than the period's #808080, which measures 3.95:1 on white. */
+.xp .yd-fitem-sub {
+  padding: 0 2px;
+  color: #6f6f6f;
 }
 
 /* ------------------------- Boot and shutdown ------------------------- */

@@ -148,6 +148,9 @@ describe("shortcuts", () => {
     // NeXT writes the bare key equivalent: lowercase, uppercase with Shift.
     expect(shortcutLabel({ key: "S", mod: true }, "next")).toBe("s")
     expect(shortcutLabel({ key: "s", mod: true, shift: true }, "next")).toBe("S")
+    // XP's Go To menu spells the arrows out; the Macs draw them.
+    expect(shortcutLabel({ key: "ArrowLeft", alt: true }, "win")).toBe("Alt+Left Arrow")
+    expect(shortcutLabel({ key: "ArrowUp", mod: true }, "mac")).toBe("\u2318\u2191")
   })
 })
 

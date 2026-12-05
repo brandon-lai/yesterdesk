@@ -107,6 +107,13 @@
 
 /* ---------------------------- Scroll bars ---------------------------- */
 
+/* Firefox styles a scroll bar with two colours and no parts, so it gets the
+   era's colours flat: the gel's mid blue on the track's grey. The drawn bars below are Blink's and WebKit's. */
+@supports not selector(::-webkit-scrollbar) {
+  .aq {
+    scrollbar-color: #5b8fe4 #ececec;
+  }
+}
 .aq ::-webkit-scrollbar {
   width: 15px;
   height: 15px;

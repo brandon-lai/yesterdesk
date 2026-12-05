@@ -208,6 +208,8 @@ const pack: ThemePack = {
       size: { w: 520, h: 340 },
       options: {
         diskInfo: "line",
+        // An iBook's or a Power Mac's disk in 2001.
+        disks: [10e9, 20e9, 40e9, 80e9],
         views: ["icons", "details"],
         types: { folder: "Folder", text: "Plain text document", picture: "Picture", unknown: "Document" },
       } satisfies FilesOptions,

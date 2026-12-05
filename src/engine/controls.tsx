@@ -38,7 +38,8 @@ const isTextField = (t: EventTarget | null) => t instanceof HTMLElement && (t.ta
  * Keyboard for a dialog: Escape cancels, Enter takes the default button
  * (unless a button has focus, which Enter presses itself), and Alt+letter,
  * or the letter alone outside a text field, presses the control with that
- * mnemonic. Returns true when it handled the key.
+ * mnemonic (a label focuses its control, a list box takes focus itself).
+ * Returns true when it handled the key.
  */
 export function dialogKeys(e: KeyboardEvent<HTMLElement>, opts: { onEscape?: () => void; onEnter?: () => void }): boolean {
   if (e.key === "Escape" && opts.onEscape) {
@@ -71,7 +72,8 @@ export function dialogKeys(e: KeyboardEvent<HTMLElement>, opts: { onEscape?: () 
         const c = hit.control
         c?.focus()
         if (c instanceof HTMLInputElement && (c.type === "radio" || c.type === "checkbox")) c.click()
-      } else hit.click()
+      } else if (hit.getAttribute("role") === "listbox") hit.focus()
+      else hit.click()
       return true
     }
   }

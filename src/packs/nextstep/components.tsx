@@ -462,7 +462,7 @@ export function Boot({ mode, onDone, playSound }: BootProps) {
         </pre>
       ) : stage === "panel" ? (
         <Panel>
-          <Icon id="boot-face" className="nx-boot-face" />
+          <Icon id="boot-mark" className="nx-boot-mark" />
           <div className="nx-boot-text">
             <p className="nx-boot-word">Yesterdesk</p>
             <p className="nx-boot-step">{STEPS[step]}...</p>
@@ -470,7 +470,7 @@ export function Boot({ mode, onDone, playSound }: BootProps) {
         </Panel>
       ) : (
         <Panel label="Log In">
-          <Icon id="boot-face" className="nx-boot-face" />
+          <Icon id="boot-mark" className="nx-boot-mark" />
           <div className="nx-boot-text">
             <p className="nx-boot-word">Yesterdesk</p>
             <p className="nx-login-row">

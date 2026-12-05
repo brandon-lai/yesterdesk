@@ -38,6 +38,8 @@ export interface MenuItemDef {
   radio?: boolean
   /** The command a double-click would run; Windows shows it bold. */
   default?: boolean
+  /** Steps in from the left, for a list that draws a hierarchy (XP's Address list). */
+  indent?: number
   onSelect: () => void
 }
 export interface MenuSeparator {

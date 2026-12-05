@@ -4,7 +4,7 @@
 import { Menu } from "@base-ui/react/menu"
 import { Menubar } from "@base-ui/react/menubar"
 import { ContextMenu } from "@base-ui/react/context-menu"
-import { useEffect, useRef, useState, type KeyboardEvent, type ReactElement, type ReactNode } from "react"
+import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactElement, type ReactNode, type RefObject } from "react"
 import { useEngine } from "./react"
 import { parseMnemonic, shortcutLabel, stripMnemonic } from "./menu-model"
 import type { BehaviourRules, MenuDef, MenuEntry, MenuItemDef } from "./types"
@@ -171,11 +171,13 @@ export function MenuItems({ items }: { items: MenuEntry[] }) {
               </Menu.Portal>
             </Menu.SubmenuRoot>
           )
+        const indent = it.indent ? ({ "--ydm-indent": it.indent } as CSSProperties) : undefined
         if (it.checked !== undefined)
           return (
             <Menu.CheckboxItem
               key={it.id}
               className="ydm-item"
+              style={indent}
               checked={it.checked}
               closeOnClick
               disabled={it.disabled}
@@ -189,7 +191,7 @@ export function MenuItems({ items }: { items: MenuEntry[] }) {
             </Menu.CheckboxItem>
           )
         return (
-          <Menu.Item key={it.id} className="ydm-item" disabled={it.disabled} label={stripMnemonic(it.label)} onClick={() => pick(it.onSelect)} data-mn={mn} data-id={it.id} data-default={it.default ? "" : undefined}>
+          <Menu.Item key={it.id} className="ydm-item" style={indent} disabled={it.disabled} label={stripMnemonic(it.label)} onClick={() => pick(it.onSelect)} data-mn={mn} data-id={it.id} data-default={it.default ? "" : undefined}>
             <ItemBody it={it} dialect={d} />
           </Menu.Item>
         )
@@ -285,12 +287,15 @@ export function SingleMenu({
   side = "bottom",
   className,
   align = "start",
+  anchor,
 }: {
   menu: MenuDef
   trigger: (props: Record<string, unknown>) => ReactNode
   side?: "top" | "bottom" | "right" | "left"
   className?: string
   align?: "start" | "center" | "end"
+  /** Hang the menu from this instead of the trigger (a combo box's whole field). */
+  anchor?: RefObject<Element | null>
 }) {
   const eng = useEngine()
   const m = eng.pack.metrics.menu ?? {}
@@ -298,7 +303,7 @@ export function SingleMenu({
     <Menu.Root modal={false}>
       <Menu.Trigger render={(props) => trigger(props as Record<string, unknown>) as ReactElement} />
       <Menu.Portal container={eng.screen.el}>
-        <Menu.Positioner className="ydm-pos" side={side} align={align} sideOffset={m.sideOffset ?? 0} collisionPadding={0}>
+        <Menu.Positioner className="ydm-pos" side={side} align={align} anchor={anchor} sideOffset={m.sideOffset ?? 0} collisionPadding={0}>
           <Popup menu={menu} className={className} />
         </Menu.Positioner>
       </Menu.Portal>

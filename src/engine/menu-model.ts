@@ -144,9 +144,17 @@ export function findMnemonicMenu(menus: MenuDef[], letter: string): MenuDef | nu
  * How a shortcut is written in each dialect: 'Ctrl+S', '⌘S', and NeXT's
  * bare key equivalent, 's', which is 'S' with Shift (Command is implied).
  */
+const ARROWS: Record<string, [win: string, mac: string]> = {
+  ArrowLeft: ["Left Arrow", "\u2190"],
+  ArrowRight: ["Right Arrow", "\u2192"],
+  ArrowUp: ["Up Arrow", "\u2191"],
+  ArrowDown: ["Down Arrow", "\u2193"],
+}
+
 export function shortcutLabel(sc: Shortcut, dialect: BehaviourRules["dialect"]): string {
   if (dialect === "next" && sc.key.length === 1) return `${sc.alt ? "\u2325" : ""}${sc.shift ? sc.key.toUpperCase() : sc.key.toLowerCase()}`
-  const key = sc.key.length === 1 ? sc.key.toUpperCase() : sc.key === "Delete" ? "Del" : sc.key
+  const arrow = ARROWS[sc.key]
+  const key = sc.key.length === 1 ? sc.key.toUpperCase() : sc.key === "Delete" ? "Del" : arrow ? arrow[dialect === "win" ? 0 : 1] : sc.key
   if (dialect === "win") {
     return [sc.mod && "Ctrl", sc.alt && "Alt", sc.shift && "Shift", key].filter(Boolean).join("+")
   }

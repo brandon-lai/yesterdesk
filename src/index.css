@@ -264,14 +264,18 @@
     outline: 2px solid var(--ring);
     outline-offset: 6px;
   }
-  /* The track light: a warm pool on the wall behind the lit exhibit. */
+  /* The track light: a warm pool on the wall behind the lit exhibit. The
+     screen covers its middle, so it holds full strength out to three
+     quarters and fades only across the wall that shows: the band above
+     (the track clips anything higher) and half the gap each side, reaching
+     nothing at the midline so a neighbour's wall never takes a hard edge. */
   .yd-exhibit::before {
     content: "";
     position: absolute;
     z-index: -1;
     inset: -2rem calc(var(--ex-gap) / -2) auto;
     height: calc(var(--ex-w) * 0.75 + 5rem);
-    background: radial-gradient(closest-side, var(--track-light-pool), transparent);
+    background: radial-gradient(closest-side, var(--track-light-pool) 75%, transparent);
     opacity: 0;
     transition: opacity 200ms var(--ease-out-ui);
     pointer-events: none;

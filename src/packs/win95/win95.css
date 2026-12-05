@@ -55,6 +55,13 @@
 
 /* ---------------------------- Scrollbars ---------------------------- */
 
+/* Firefox styles a scroll bar with two colours and no parts, so it gets the
+   era's colours flat: the thumb takes the bevel's shadow and the track the dither's average. The drawn bars below are Blink's and WebKit's. */
+@supports not selector(::-webkit-scrollbar) {
+  .w95 {
+    scrollbar-color: var(--w95-shadow) #dfdfdf;
+  }
+}
 .w95 ::-webkit-scrollbar {
   width: 16px;
   height: 16px;

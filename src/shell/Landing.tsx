@@ -227,7 +227,7 @@ function Exhibit({
           </a>
         </h2>
         <p className="mt-0.5 text-[13px] text-ink-muted">
-          {m.maker} · <span className="tabular-nums">{m.screen.w} × {m.screen.h}</span>
+          {m.maker}, on a <span className="tabular-nums">{m.screen.w} × {m.screen.h}</span> screen
         </p>
         <p className="mt-2 text-[14px] leading-snug">{m.blurb}</p>
         <p className="mt-2 min-h-[1lh] text-[13px] text-ink-muted">{known ? deskStatus(desk) : ""}</p>

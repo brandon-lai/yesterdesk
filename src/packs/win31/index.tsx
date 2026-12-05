@@ -210,7 +210,11 @@ const pack: ThemePack = {
       size: { w: 470, h: 300 },
       options: {
         statusBar: "manager",
-        views: ["list", "details"],
+        // Hard disks of 1992, about 40, 80, 120, 240 and 500 MB, as File Manager counted them.
+        disks: [41_820, 81_616, 119_736, 238_288, 510_512].map((k) => k * 1024),
+        // File Manager listed names with small icons; it had no large-icon view.
+        defaultView: "list",
+        viewNames: { list: "&Name", details: "&All File Details" },
         types: { folder: "Directory", text: "Text", picture: "Bitmap", unknown: "File" },
         exploring: "File Manager - [{path}\\*.*]",
         driveBar: "C: [YESTERDISK]",
@@ -290,11 +294,13 @@ const pack: ThemePack = {
     dialog: {
       title: "",
       icon: "",
-      size: { w: 420, h: 260 },
+      size: { w: 436, h: 282 },
       options: {
         place: "screen",
         nameOnOpen: true,
         mnemonics: true,
+        layout: "win31",
+        labels: { textType: "Text Files", pictureType: "Picture Files" },
         shutdown: {
           prompt: "This will end your Windows session.",
           icon: "",

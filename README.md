@@ -44,7 +44,7 @@ The PRD's targets are "proposed starting points; adjust after the first build". 
 | --- | --- | --- | --- |
 | Landing first paint | Under 1 s | Median 208 ms at 1440×900 (max 240) and 396 ms at 390×844. First contentful paint: median 504 ms at 1440. | Production, cold: a fresh Chrome profile, cache disabled, 4× CPU, 20 Mbps and 40 ms; five runs per width. |
 | Click an era to a usable desk, boot skipped | Under 1.5 s | Medians of 419–520 ms on the first open (the pack is fetched, 116–167 KB over the wire) and 394–481 ms on a repeat (cached). Slowest single run: 618 ms, Mac OS X's first open. | Production at 1440×900 with the same throttling, five runs per era each way, from the click's `pointerdown` on the timeline to the first frame where the desk takes input (`__yd.readyAt`). |
-| One era's pack, gzipped, without wallpapers | Under 300 KB | System 1 12.9 KB; Windows 3.1 15.6; Windows 95 17.5; NeXTSTEP 39.3; Mac OS X 62.4; Windows XP 119.2, of which 96 KB is its fonts. With the shared engine (86.5 KB) the largest is XP's, at 205.7 KB. | Each era's own chunks (JS, CSS, fonts and the drawing helpers only packs use) from `vite build --manifest`, gzipped as Vite reports. Wallpapers are drawn at runtime, so there are no wallpaper files to leave out. Apps load per window, 1–12 KB each. |
+| One era's pack, gzipped, without wallpapers | Under 300 KB | System 1 13.0 KB; Windows 3.1 15.7; Windows 95 17.6; NeXTSTEP 39.3; Mac OS X 62.5; Windows XP 119.3, of which 96 KB is its fonts. With the shared engine (87.5 KB) the largest is XP's, at 206.7 KB. | Each era's own chunks (JS, CSS, fonts and the drawing helpers only packs use) from `vite build --manifest`, gzipped as Vite reports. Wallpapers are drawn at runtime, so there are no wallpaper files to leave out. Apps load per window, 1–12 KB each. |
 | Window drag and resize | 60 fps | 60 fps in all six eras at 1440×900 and at 390×844, and in Mac OS X with effects both on and off: p50 16.7 ms and p95 16.7–16.8 ms for both drag and resize. | `GPU=1` (the real GPU through ANGLE Metal) against a local production build of the live commit, a scripted CDP mouse drag of 150 moves across the screen, and frame times from `requestAnimationFrame`. Long frames: NeXTSTEP's resize at 1440 dropped one (33 ms), the first frame after the press. System 1 at 390 had one 117 ms frame that three re-runs didn't repeat, and Windows 95 at 1440 one 100 ms frame in a trial run that two re-runs didn't repeat. With the CRT glow on at a device pixel ratio of 2, the Retina case where its filter costs most: still 60 fps in all six eras, p50 16.7 ms and p95 16.7–16.8 ms, with no dropped frames except one 117 ms frame on the session's first drag (Windows 95), which two re-runs didn't repeat. This Mac's GPU is shared with another agent's render job, and that run was on battery. |
 
 ## Open questions
@@ -219,6 +219,7 @@ Every era reads and writes one volume, because the PRD's signature is a note wri
   - Windows 3.1 and 95 map to the 16 VGA colours with an ordered dither;
   - Mac OS X and XP show the picture as it is.
 - **Saving where colours would be lost asks first:** "Shared sketch has colours MacPaint can't show. Saving it here keeps only the colours you see." No keeps the file's colours. A 1-bit painting needs no question in Windows 95 Paint, since black and white are among its 16, so it opens there pixel for pixel and comes back the same.
+- **Each era shows a disk of its own day,** not the browser's quota, which can run to hundreds of gigabytes. Each pack lists the disk sizes of its time, smallest first: System 1's 400K floppy, then 800K and a 20 MB hard disk; 40 MB to 500 MB for Windows 3.1; 540 MB to 4.3 GB for Windows 95; 10 GB to 80 GB for Mac OS X; 20 GB to 160 GB for XP. The era shows the first one that holds your files with a quarter to spare, so a desk that grows moves up to a larger disk. Free space never claims more than the browser will really store. NeXTSTEP shows no disk figures, as its File Viewer didn't. The rule is `eraDisk` in `src/apps/files/disk.ts`, with its tests.
 
 ### The timeline landing
 
@@ -272,6 +273,7 @@ Where period accuracy and operability pulled apart, operability won in these pla
 - **The site's own surfaces pass everywhere.** `contrast.mjs` on the landing, the 404 page and a shared-desk card at 1440 and 390 wide found no failing pair. The landing's text over the wall gradient is beyond what the script composites, so it was computed by hand at each gradient stop. The lowest pair on the site is the muted text on the glow-lit top of the wall, at 5.75:1 ([DESIGN.md](DESIGN.md#colors)).
 - **Every era's chrome was measured too,** with an active window in front of an inactive one so both title bars count. Text over gradients (Aqua's pinstripes, Luna's title bars and taskbar) was computed at each stop under the text. Disabled menu items are exempt under WCAG and weren't counted.
 - **System 1, Windows 3.1, NeXTSTEP and Mac OS X pass.** Aqua's lowest is the inactive title, #6a6a6a on the pinstripe, at 4.58:1. Aqua's menu highlight and selection blue are a step darker than the period's, so white text on them passes.
+- **XP's folder window is a step darker than the period where the period fails:** the second line under each tile is #6f6f6f, since XP's #808080 measures 3.95:1 on white, and the task pane's links are #215dc6, 4.57:1 on the pane, the lowest pair in any era's chrome. XP lightened a link on hover, to a blue that fails, so ours underlines it instead.
 - **Five period pairs fail, and they stay as the default:**
 
   | Era | Text | Pair | Ratio | Under `prefers-contrast: more` |
@@ -290,7 +292,7 @@ Where period accuracy and operability pulled apart, operability won in these pla
 - **One menu bar at the top of the screen, and it changes with the active app** (`menus: "global-bar"`): the Finder's File, Edit, View and Special; File and Edit for Note Pad and MacPaint; Game for Puzzle. The first menu is Yesterdesk's own, marked with a rising sun of our own drawing: the Apple logo is a mark, so it doesn't appear.
 - **Press-drag-release menus, owned by the engine.** Press a title, drag to an item, let go. Base UI has this gesture, but it reads the right-click layer's context straight from React and treats every menu under it as a context menu, so the engine arms the gesture on a left press and fires it on the release.
 - **Windows drag and resize as dotted outlines,** resize from the grow box in the corner, and open with zoom rectangles. There's no minimize and no maximize, as in 1984.
-- **Scroll bars are always shown,** a gray track with a white box. The box is proportional to the view (the era's wasn't), because it tells you how much there is.
+- **Scroll bars are always shown,** a gray track with a white box. The box is proportional to the view (the era's wasn't), because it tells you how much there is. Note Pad wraps its lines, so it draws only the vertical bar.
 - **Shut Down is in Special.** System 1 had none (you ejected the disk and switched the Mac off). Ours ends the session with a "You may now switch off" box, after later Systems, without the Macintosh name.
 - **New Folder is in the File menu.** System 1 had you duplicate an Empty Folder; the command is easier to find. The speaker at the right end of the menu bar is the mute control.
 - **MacPaint fills the screen and doesn't resize.** Its page is 576×720, MacPaint's own size. The scroll bars move the page instead of the hand tool, and the page border and status line are hidden.
@@ -331,7 +333,7 @@ Where period accuracy and operability pulled apart, operability won in these pla
 - **Move to Recycler instead of Destroy:** the era's Destroy deleted at once. Ours goes through the Recycler, so one click never loses a file.
 - **Paint and Puzzle:** no paint program came with the system, so the shared paint app takes the plain name Paint, with the display's four greys as its palette. Puzzle is shared with the Macs so the era has a game. We couldn't confirm that NeXTSTEP shipped a sliding-tile puzzle, so it's our choice, not a period claim.
 - **The screen is 1120×832,** the MegaPixel Display's size, in its four greys: black, dark grey, light grey and white.
-- **Boot and Log Out:** our own console text, a starting panel and a log-in panel. Log Out asks first, prints a few lines and says you can switch off. You logged out of NeXTSTEP rather than shutting it down, so Log Out ends the session.
+- **Boot and Log Out:** our own console text, a starting panel and a log-in panel, both marked with Yesterdesk's sun over a desk drawn in the four greys. NeXT's cube is a mark, and a smiling computer would say Macintosh. Log Out asks first, prints a few lines and says you can switch off. You logged out of NeXTSTEP rather than shutting it down, so Log Out ends the session.
 - **The face is Arimo (OFL)** in place of Helvetica.
 
 ### Windows 3.1
@@ -339,7 +341,8 @@ Where period accuracy and operability pulled apart, operability won in these pla
 - **Program Manager is the desk.** Its Main, Accessories, Games and StartUp groups live inside it, and minimized groups wait along its bottom. It opens at every boot, and closing it asks whether to exit Windows, as it did. Its group windows drag and size as outlines, and it has Cascade, Tile, Arrange Icons, Auto Arrange and Minimize on Use, with the period's keys (Ctrl+F6, Ctrl+F4, Shift+F4, Shift+F5, Alt+Hyphen).
 - **Menus inside each window, and no taskbar:** windows minimize to icons on the desktop. A double-click on the desktop, or Ctrl+Esc, opens the Task List.
 - **Outline dragging and sizing,** as in Windows 95.
-- **File Manager is the shared file browser** with a drive bar and a status bar of free space and totals. Names follow 8.3 in File Manager's lower case: a long name shows as `anotef~1.txt`.
+- **File Manager is the shared file browser** with a drive bar and a status bar of free space and totals. It opens in its Name view, small icons in columns, since it had no large-icon view, and View offers Name and All File Details. Names follow 8.3 in File Manager's lower case: a long name shows as `anotef~1.txt`.
+- **Open and Save As are 3.1's own dialog:** File Name over the files, Directories as a path over a folder tree, then List Files of Type and Drives, with OK and Cancel down the right. Typing a pattern such as `*.*` and pressing OK filters the list, as it did. Alt+N, Alt+D, Alt+T and Alt+V reach each part. There's no Help button and no Read Only box, since nothing here would answer them.
 - **Control Panel holds the Desktop applet,** which sets the wallpaper, tiled or centred.
 - **Notepad, Paintbrush and Minesweeper.** Minesweeper is shared with Windows 95, where it came from: it first shipped with 3.1.
 - **Boot:** a Yesterdesk DOS prompt types `win`, then a splash of our own: three stacked windows, the Yesterdesk wordmark and the not-affiliated line. No Microsoft logo or wordmark. Exit Windows asks first, then drops back to the prompt.
@@ -355,7 +358,11 @@ Where period accuracy and operability pulled apart, operability won in these pla
 - **Boot and shutdown:** a black screen with our own sun-over-desk mark, "Yesterdesk 2001" and a marching bar, then the welcome screen. Shutting down shows "Saving your settings…" on the same blue, then black.
 - **The wallpaper is a hillside of our own,** drawn in the browser under procedural clouds. Bliss is a licensed photograph, so it isn't used or traced.
 - **Minesweeper keeps its grey,** as XP's did. Paint's 28-colour palette is our own choice, laid out as the period's was.
-- **Folders open in the same window,** XP's default.
+- **Folders open in the same window,** XP's default, in XP's folder window:
+  - **A toolbar** of Back, Forward and Up, the Folders button and the Views menu, with Alt+Left and Alt+Right for Back and Forward (in the View menu's Go To, labelled as XP labelled them). Back never leaves the desk for the browser's own history.
+  - **The Address bar** takes what XP's took: a full path (`C:\Documents\Recipes`), a name in the folder you're in, `..`, or a place (`My Computer`, `Recycle Bin`, `Control Panel`). A file's path opens the file. A path that doesn't exist gets XP's "cannot find" box, and the text stays for correcting. Its list drops the width of the field and steps the way down from My Computer, with the folder you're in selected.
+  - **The task pane** down the left: the tasks for what's open (File and Folder Tasks, System Tasks, Recycle Bin Tasks), Other Places, and a Details box, each folding away by its header. The Folders button swaps it for the folder tree. In a window too narrow for both, the pane hides, as XP's web view did.
+  - **Tiles is the first view,** with the type and size under each name, then Icons, List and Details.
 - **Faces:** Fira Sans for the interface and Fira Mono for Notepad, in place of Tahoma and Lucida Console, and Libre Franklin's italic for "start", "welcome" and the About banner. All are OFL.
 - **No "run the real thing" link.** We found no in-browser emulator that runs XP without the visitor supplying their own disk image, and v86 has no XP profile.
 
@@ -401,6 +408,7 @@ The window manager (`wm.ts`) and the window store (`store.ts`) didn't change for
 
 - **Tier 2 and Tier 3 eras** (phase 7, "as time allows"): Windows 1.0, the Amiga, GEM, OS/2 and the rest. The brief says to cut breadth before depth, and every hour after phase 6 went to holding the six Tier 1 eras to the whole per-era bar and measuring them. Each one is a new pack. Windows 1.0's rule, windows that tile and can't overlap, is a declared behaviour setting (`layout: "tiled"`) with a tested tiling function (`tile()` in `wm.ts`), but no shipped era tiles, so nothing applies it yet.
 - **Aero glass blur,** the PRD's third optional effect: it's Windows Vista's and 7's, and neither era is built.
+- **The period scroll bars in Firefox.** Firefox lets a page colour a scroll bar but not draw one, and where the system overlays its scroll bars (macOS, Windows 11) it shows them only while you scroll. So Firefox gets each era's colours, flat, and no arrows, boxes or bevels; Chrome, Edge and Safari draw them all. Drawing our own bars would put a second scrolling model under every scrolled surface, for one browser.
 - **The period web browser:** the framing test passes (see [A period web browser?](#a-period-web-browser)), but it's cut for time.
 - **Paint:** free-form select, the magnifier, curve and polygon tools, Flip/Rotate, Stretch/Skew, Edit Colors, the text toolbar's font choice, Copy To and Paste From. Attributes is one "W x H" prompt instead of the period dialog's fields and units.
 - **Minesweeper:** Custom... board sizes.
@@ -410,7 +418,7 @@ The window manager (`wm.ts`) and the window store (`store.ts`) didn't change for
 - **Mac OS X:** the Finder toolbar and column view, the Go menu's shortcuts, sheets that follow their window, Chess, and System Preferences beyond the desktop picture.
 - **NeXTSTEP:** every app beyond the File Viewer, Edit, Paint, Puzzle and Preferences (Mail, the demos, the developer tools); Destroy, which deleted at once; and services, which needed other apps to serve.
 - **Windows 3.1:** every Program Manager item except File Manager, Control Panel, Notepad, Paintbrush and Minesweeper (Write, Cardfile, Calculator, Clock, Solitaire and the rest); Program Manager's New, Move, Copy, Delete, Properties and Run; Save Settings on Exit (settings always save); and every Control Panel applet except Desktop.
-- **Windows XP:** Stand By (it means nothing inside a tab) and Log Off (one person per desk); All Programs lists only the shared apps.
+- **Windows XP:** Stand By (it means nothing inside a tab) and Log Off (one person per desk); All Programs lists only the shared apps. In the folder window: Search, the history lists on Back and Forward, the Favorites and Tools menus, the Thumbnails view, and the Address bar's autocomplete.
 
 ## What's left for Brandon
 

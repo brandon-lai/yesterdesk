@@ -2,8 +2,7 @@
 // greys (black, dark grey, light grey, white) with crisp black outlines and
 // light from the top left. Vector, at 48px, reused at 16px from the same
 // drawing. None is traced from NeXT's artwork: there is no cube anywhere, the
-// Dock's top tile is Yesterdesk's own sun over a desk, and the boot
-// computer is our smiling machine.
+// Dock's top tile and the log-in panel show Yesterdesk's own sun over a desk.
 import type { IconSpec } from "../../engine/types"
 
 export const K = "#000000"
@@ -145,17 +144,16 @@ both(
 
 /* ------------------------------ marks and glyphs ------------------------------ */
 
-// Yesterdesk's own mark, a low sun over a desk, on the black tile at the
-// top of the Dock: the place the era kept for its maker's mark.
-icons["sys-mark"] = {
-  svg: svg(
-    smooth(
-      `<path d="M13 27a11 11 0 0 1 22 0Z" fill="${L}" stroke="${W}" stroke-width="1.2"/><path d="M24 9.5v4M12.3 14.3l2.8 2.8M35.7 14.3l-2.8 2.8M7.5 25.5h3.5M37 25.5h3.5" stroke="${L}" stroke-width="2" stroke-linecap="round"/><path d="M5 30h38" stroke="${W}" stroke-width="2.6" stroke-linecap="round"/><path d="M9 32v9M39 32v9M25 32h10v5H25Z" fill="none" stroke="${W}" stroke-width="2" stroke-linejoin="round"/>`,
-    ),
-  ),
-  w: 48,
-  h: 48,
-}
+// Yesterdesk's own mark, a low sun over a desk, on a black tile at the top
+// of the Dock: the place the era kept for its maker's mark. The log-in panel
+// shows the same drawing at twice the size.
+const SYS_MARK = svg(
+  `<path d="M2.5 2.5h43v43h-43Z" fill="${K}" stroke="${D}"/>${smooth(
+    `<path d="M13 27a11 11 0 0 1 22 0Z" fill="${L}" stroke="${W}" stroke-width="1.2"/><path d="M24 9.5v4M12.3 14.3l2.8 2.8M35.7 14.3l-2.8 2.8M7.5 25.5h3.5M37 25.5h3.5" stroke="${L}" stroke-width="2" stroke-linecap="round"/><path d="M5 30h38" stroke="${W}" stroke-width="2.6" stroke-linecap="round"/><path d="M9 32v9M39 32v9M25 32h10v5H25Z" fill="none" stroke="${W}" stroke-width="2" stroke-linejoin="round"/>`,
+  )}`,
+)
+icons["sys-mark"] = { svg: SYS_MARK, w: 48, h: 48 }
+icons["boot-mark"] = { svg: SYS_MARK, w: 96, h: 96 }
 const speaker = (on: boolean) =>
   svg(
     `<path d="M2 6h3l4-3.5v11L5 10H2Z" fill="${K}"/>${smooth(on ? `<path d="M11 5.5a3.5 3.5 0 0 1 0 5M12.8 3.5a6.3 6.3 0 0 1 0 9" fill="none" stroke="${K}" stroke-width="1.3" stroke-linecap="round"/>` : `<path d="m11 6 4 4m0-4-4 4" stroke="${K}" stroke-width="1.3" stroke-linecap="round"/>`)}`,
@@ -163,20 +161,6 @@ const speaker = (on: boolean) =>
   )
 icons.speaker = { svg: speaker(true), w: 16, h: 16 }
 icons["speaker-off"] = { svg: speaker(false), w: 16, h: 16 }
-
-/* ------------------------------ the boot computer ------------------------------ */
-
-// Our smiling machine, the same character as the other eras' boot screens,
-// here in the era's greys: a dark case, round eyes and an open grin.
-icons["boot-face"] = {
-  svg: svg(
-    `<path d="M14.5 6.5h67v84h-67Z" fill="${D}" stroke="${K}"/><path d="M15 7h66M15 7v83" stroke="${L}"/><path d="M22.5 14.5h51v40h-51Z" fill="${L}" stroke="${K}"/><path d="M23 15h50M23 15v39" stroke="${W}"/>${smooth(`<circle cx="38" cy="30" r="3.6" fill="${K}"/><circle cx="58" cy="30" r="3.6" fill="${K}"/><path d="M36 40c4 6 20 6 24 0" fill="none" stroke="${K}" stroke-width="3" stroke-linecap="round"/>`)}<path d="M50.5 66.5h22v3h-22Z" fill="${K}"/><path d="M26.5 90.5h43l4 14h-51Z" fill="${D}" stroke="${K}"/>`,
-    96,
-    114,
-  ),
-  w: 96,
-  h: 114,
-}
 
 /* ------------------------------ Paint's tools ------------------------------ */
 

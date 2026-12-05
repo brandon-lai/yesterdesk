@@ -503,4 +503,60 @@ const TOOLS: Record<string, string> = {
 }
 for (const [t, art] of Object.entries(TOOLS)) one(`paint-${t}`, art, 16)
 
+/* --------------------------- Folder windows --------------------------- */
+
+// The toolbar's round green arrows, the Address bar's Go, the task pane's
+// chevrons and its small task pictures: all drawn here, light from the top left.
+const GREEN = lg("gn", [
+  [0, "#b4ec9c"],
+  [0.45, "#53c43f"],
+  [1, "#258a1d"],
+])
+const roundArrow = (d: string) =>
+  svg(shade(`<circle cx="12" cy="12" r="9.5" fill="url(#gn)" stroke="#1d6b17"/><path d="${d}" fill="#fff" stroke="#1d6b17" stroke-width=".6" stroke-linejoin="round"/>`), DS + GREEN, 24)
+one("tb-back", roundArrow("M5.6 12 11.6 6.4v3.6h6.6v4h-6.6v3.6Z"), 24)
+one("tb-forward", roundArrow("M18.4 12 12.4 6.4v3.6H5.8v4h6.6v3.6Z"), 24)
+one("tb-up", icons["up-folder"].svg, 24)
+one("tb-folders", folder(`<path d="M9.5 14.5v9M9.5 17h5M9.5 21.5h5" stroke="#8a6414" stroke-width="1.3"/><rect x="15" y="15.5" width="5" height="3" fill="#fff" stroke="#8a6414" stroke-width=".8"/><rect x="15" y="20" width="5" height="3" fill="#fff" stroke="#8a6414" stroke-width=".8"/>`), 24)
+one(
+  "tb-views",
+  svg(
+    shade(`<rect x="4.5" y="5.5" width="23" height="21" rx="1.2" fill="#fff" stroke="#3c63b0"/><path d="M5 6h22v3H5Z" fill="#5b8be0"/><rect x="8" y="12" width="6" height="5" fill="#f3c44a" stroke="#a77a22" stroke-width=".7"/><rect x="18" y="12" width="6" height="5" fill="#7fb4ef" stroke="#2e62b8" stroke-width=".7"/><rect x="8" y="19.5" width="6" height="5" fill="#8fd27a" stroke="#2f8a25" stroke-width=".7"/><rect x="18" y="19.5" width="6" height="5" fill="#f3c44a" stroke="#a77a22" stroke-width=".7"/>`),
+    DS,
+  ),
+  24,
+)
+one("go", svg(`<rect x="1.5" y="1.5" width="15" height="15" rx="2.5" fill="url(#gn)" stroke="#1d6b17"/><path d="M4.5 9h6.4M8.6 5.4 12.2 9l-3.6 3.6" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`, GREEN, 18), 18)
+const chevrons = (up: boolean) =>
+  svg(
+    `<circle cx="9" cy="9" r="8" fill="url(#cv)" stroke="#b6c3e9"/><path d="${up ? "M5.8 8.6 9 5.6l3.2 3M5.8 12.4 9 9.4l3.2 3" : "M5.8 5.6 9 8.6l3.2-3M5.8 9.4 9 12.4l3.2-3"}" fill="none" stroke="#2a52b4" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>`,
+    lg("cv", [
+      [0, "#ffffff"],
+      [1, "#dfe6f8"],
+    ]),
+    18,
+  )
+one("tp-collapse", chevrons(true), 18)
+one("tp-expand", chevrons(false), 18)
+one("task-new-folder", folder(`<path d="M25 1.5l1.4 3.6 3.6 1.4-3.6 1.4L25 11.5l-1.4-3.6-3.6-1.4 3.6-1.4Z" fill="#fff36b" stroke="#b58a00" stroke-width=".8" stroke-linejoin="round"/>`), 16)
+one(
+  "task-rename",
+  svg(`<rect x="1.5" y="4.5" width="13" height="7" fill="#fff" stroke="#5a6a85"/><path d="M3 6h6.5v4H3Z" fill="#316ac5"/><path d="M11.5 3v10M10 3h3M10 13h3" stroke="#1d1d1d" stroke-width="1.1"/>`, "", 16),
+  16,
+)
+one(
+  "task-delete",
+  svg(`<path d="M3.2 4.6 4.6 3.2 8 6.6l3.4-3.4 1.4 1.4L9.4 8l3.4 3.4-1.4 1.4L8 9.4l-3.4 3.4-1.4-1.4L6.6 8Z" fill="#e5341b" stroke="#8a1605" stroke-width=".7" stroke-linejoin="round"/>`, "", 16),
+  16,
+)
+one(
+  "task-restore",
+  svg(
+    `<path d="M5.5 1.5h6l3 3v10h-9Z" fill="#fff" stroke="#6b7a96"/><path d="M11.5 1.5v3h3" fill="#e3e9f5" stroke="#6b7a96"/><path d="M1.6 9.6 5 6.4v2.1h2.6a2.6 2.6 0 0 1 0 5.2H6.4v-2h1.2a.6.6 0 0 0 0-1.2H5v2.1Z" fill="url(#gn)" stroke="#1d6b17" stroke-width=".7" stroke-linejoin="round"/>`,
+    GREEN,
+    16,
+  ),
+  16,
+)
+
 export default icons

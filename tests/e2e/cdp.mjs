@@ -3,7 +3,7 @@
 // graceful quit (Browser.close, the same as Cmd-Q), viewport screenshots,
 // screencast frames for recordings, throttling and tracing.
 import { spawn } from "node:child_process"
-import { mkdirSync, writeFileSync } from "node:fs"
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 
@@ -55,6 +55,8 @@ const KEYS = {
   ArrowDown: { key: "ArrowDown", code: "ArrowDown", keyCode: 40 },
   ArrowLeft: { key: "ArrowLeft", code: "ArrowLeft", keyCode: 37 },
   ArrowRight: { key: "ArrowRight", code: "ArrowRight", keyCode: 39 },
+  Home: { key: "Home", code: "Home", keyCode: 36 },
+  End: { key: "End", code: "End", keyCode: 35 },
   Alt: { key: "Alt", code: "AltLeft", keyCode: 18 },
   Control: { key: "Control", code: "ControlLeft", keyCode: 17 },
   Meta: { key: "Meta", code: "MetaLeft", keyCode: 91 },
@@ -284,7 +286,11 @@ export async function launch(opts = {}) {
     gpu = !!process.env.GPU,
     args = [],
   } = opts
-  const port = 9300 + Math.floor(Math.random() * 600)
+  // Port 0 lets Chrome pick a free port and write it into the profile. A guessed
+  // port can belong to another Chrome on a shared machine, and then this driver
+  // would attach to that browser and close it on quit().
+  const portFile = join(profile, "DevToolsActivePort")
+  rmSync(portFile, { force: true })
   const chrome = spawn(
     CHROME,
     [
@@ -298,7 +304,7 @@ export async function launch(opts = {}) {
       "--no-default-browser-check",
       "--disable-background-timer-throttling",
       "--disable-renderer-backgrounding",
-      `--remote-debugging-port=${port}`,
+      "--remote-debugging-port=0",
       `--user-data-dir=${profile}`,
       `--window-size=${width},${height}`,
       ...args,
@@ -309,6 +315,7 @@ export async function launch(opts = {}) {
   let version
   for (let i = 0; i < 80; i++) {
     try {
+      const port = readFileSync(portFile, "utf8").split("\n")[0]
       version = await (await fetch(`http://127.0.0.1:${port}/json/version`)).json()
       if (version) break
     } catch {}

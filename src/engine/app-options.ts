@@ -15,6 +15,13 @@ export interface DialogOptions {
   labels?: Partial<Record<"lookIn" | "fileName" | "saveAs" | "fileType" | "open" | "save" | "cancel" | "up" | "textType" | "pictureType" | "anyType", string>>
   /** Open dialogs with a name field (Windows) or without one (the Macs). */
   nameOnOpen?: boolean
+  /**
+   * The Open and Save layout. Left out: a "Look in" folder menu over one
+   * list (Windows 95 onwards, and the Macs). "win31": File Name over the
+   * files that match its pattern, Directories over the path as a tree, the
+   * type and the drive below, OK and Cancel down the right.
+   */
+  layout?: "win31"
   /** Windows button mnemonics: Yes becomes &Yes. */
   mnemonics?: boolean
   shutdown?: {
@@ -43,8 +50,8 @@ export interface TextOptions {
   timeDate?: boolean
 }
 
-/** How a folder window shows its contents; "browser" is NeXT's columns. */
-export type FolderView = "icons" | "list" | "details" | "browser"
+/** How a folder window shows its contents; "browser" is NeXT's columns, "tiles" XP's large icons with their type and size. */
+export type FolderView = "icons" | "list" | "details" | "browser" | "tiles"
 
 export interface FilesOptions {
   /** Windows 95's My Computer: a root of drives, plus Control Panel. */
@@ -57,6 +64,13 @@ export interface FilesOptions {
   header?: "none" | "path" | "toolbar" | "mac-info"
   /** The Mac's window header: "5 items   120K in disk   280K available", or one line: "5 items, 1.2 GB available" (Mac OS X). */
   diskInfo?: boolean | "line"
+  /**
+   * The disks of the era, in bytes, smallest first. The free space shown is
+   * the room left on the first that holds the visitor's files with a quarter
+   * to spare, never more than the browser will store; without this, the
+   * browser's own figure, which no 1984 Finder could have printed.
+   */
+  disks?: number[]
   /** The Type column's words: "Text Document", "File Folder". */
   types?: Partial<Record<"folder" | "text" | "picture" | "unknown", string>>
   /** Explorer's title: "Exploring - {dir}", or File Manager's "File Manager - [{path}\\*.*]" ({path} is C:\\DOCS). */
@@ -73,6 +87,15 @@ export interface FilesOptions {
   shelf?: string[]
   /** Title the window with the folder's path (/me/Documents) instead of its name. */
   titlePath?: boolean
+  /**
+   * XP's folder window. `toolbar`: Back, Forward, Up, Folders (the folder
+   * tree in place of the task pane) and Views. `address`: the folder's path,
+   * which takes a typed path and Go. `tasks`: the pane down the left, with
+   * tasks for the selection, other places and details. The pack draws the
+   * pictures: tb-back, tb-forward, tb-up, tb-folders, tb-views, go,
+   * tp-collapse, tp-expand, task-new-folder, task-rename and task-delete.
+   */
+  chrome?: { toolbar?: boolean; address?: boolean; tasks?: boolean }
 }
 
 export interface PaintOptions {

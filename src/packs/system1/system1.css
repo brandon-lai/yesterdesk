@@ -50,6 +50,13 @@
 
 /* ---------------------------- Scroll bars ---------------------------- */
 
+/* Firefox styles a scroll bar with two colours and no parts, so it gets the
+   era's colours flat: the white box on the grey pattern, as one grey. The drawn bars below are Blink's and WebKit's. */
+@supports not selector(::-webkit-scrollbar) {
+  .s1 {
+    scrollbar-color: var(--s1-paper) #808080;
+  }
+}
 .s1 ::-webkit-scrollbar {
   width: 16px;
   height: 16px;
@@ -703,6 +710,10 @@
   line-height: 14px;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
+}
+/* Note Pad wraps, so only the vertical bar draws: this has to outrank the
+   window's both-bars rule above. */
+.s1 .yd-win .yd-text-area {
   overflow-x: hidden;
   overflow-y: scroll;
 }

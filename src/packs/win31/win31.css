@@ -59,6 +59,13 @@
 /* ---------------------------- Scrollbars ---------------------------- */
 /* A flat silver trough ruled in black, square arrow boxes and a square thumb. */
 
+/* Firefox styles a scroll bar with two colours and no parts, so it gets the
+   era's colours flat: the thumb takes the bevel's shadow, since a flat face-grey thumb would vanish into the track. The drawn bars below are Blink's and WebKit's. */
+@supports not selector(::-webkit-scrollbar) {
+  .w31 {
+    scrollbar-color: var(--w31-shadow) var(--w31-face);
+  }
+}
 .w31 ::-webkit-scrollbar {
   width: 17px;
   height: 17px;
@@ -678,6 +685,90 @@
 .w31 .yd-fd-type {
   display: block;
   color: var(--w31-dark);
+}
+
+/* The era's own layout: File Name and Directories side by side, each over
+   its list, the type and the drive below, OK and Cancel down the right. */
+.w31 .yd-fd31 {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+  grid-template-rows: auto auto minmax(0, 1fr) auto auto;
+  grid-template-areas:
+    "nlab dlab ."
+    "name path btns"
+    "files tree btns"
+    "tlab vlab btns"
+    "type drive btns";
+  gap: 3px 12px;
+  padding: 7px 10px 10px;
+}
+.w31 .yd-fd31 .yd-fd-namerow {
+  display: contents;
+}
+.w31 .yd-fd31-label {
+  white-space: nowrap;
+}
+.w31 .yd-fd31-nlab {
+  grid-area: nlab;
+}
+.w31 .yd-fd31 .yd-fd31-name {
+  grid-area: name;
+}
+.w31 .yd-fd31-dlab {
+  grid-area: dlab;
+}
+.w31 .yd-fd31-path {
+  grid-area: path;
+  align-self: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.w31 .yd-fd31 .yd-fd31-files {
+  grid-area: files;
+}
+.w31 .yd-fd31 .yd-fd31-tree {
+  grid-area: tree;
+}
+.w31 .yd-fd31 .yd-fd-list {
+  display: block;
+  margin-top: 3px;
+  padding: 1px;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+.w31 .yd-fd31 .yd-fd-list:focus-visible:not(:has([data-selected])) {
+  outline: 1px dotted var(--w31-dark);
+  outline-offset: -3px;
+}
+.w31 .yd-fd31 .yd-fd-item {
+  height: 16px;
+  max-width: none;
+  padding-left: 1px;
+}
+/* The file list highlights the whole row; the tree, only the name. */
+.w31 .yd-fd31-files .yd-fd-name {
+  flex: 1 1 auto;
+}
+.w31 .yd-fd31-dir {
+  padding-left: calc(var(--level, 0) * 8px + 2px);
+}
+.w31 .yd-fd31-tlab {
+  grid-area: tlab;
+  margin-top: 5px;
+}
+.w31 .yd-fd31-vlab {
+  grid-area: vlab;
+  margin-top: 5px;
+}
+.w31 .yd-fd31 .yd-fd31-type {
+  grid-area: type;
+}
+.w31 .yd-fd31 .yd-fd31-drive {
+  grid-area: drive;
+}
+.w31 .yd-fd31 .yd-fd-buttons {
+  grid-area: btns;
+  gap: 6px;
 }
 
 /* ------------------------------ Notepad ------------------------------ */
