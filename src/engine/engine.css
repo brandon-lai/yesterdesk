@@ -55,6 +55,14 @@
 .yd-screen :where(canvas) {
   image-rendering: pixelated;
 }
+/* When a screen pixel doesn't cover a whole number of device pixels (a
+   phone, or Fill), nearest-neighbour sampling makes pixels uneven and turns a
+   1-bit dither into blocky moiré. Smooth sampling evens it out toward the
+   grey it stands for. The override reaches the packs' own pixelated rules. */
+.yd-screen[data-soft],
+.yd-screen[data-soft] * {
+  image-rendering: auto !important;
+}
 .yd-screen :where(img) {
   max-width: none;
 }

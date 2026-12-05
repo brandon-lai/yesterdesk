@@ -113,6 +113,7 @@ Every decision the PRD left open, with the reason.
 
 - **Each era is a fixed screen at its own resolution:** System 1 512×342; Windows 3.1 and Windows 95 640×480; Windows XP and Mac OS X 1024×768; NeXTSTEP 1120×832 (the MegaPixel display).
 - **It scales by whole device pixels** when it fits, with `image-rendering: pixelated`, and letterboxes the rest. When even 1× doesn't fit (a phone), it scales down to fit.
+- **Where a screen pixel can't cover a whole number of device pixels** (a phone, Fill, or 1× on a 125% display), sampling turns smooth. Nearest-neighbour there makes pixels uneven: the 390-wide captures, at one device pixel per CSS pixel, showed System 1's grey dither turning into blocky moiré, and with smoothing it reads as an even grey texture.
 - **A Fill toggle** in the Desk menu above the screen trades whole pixels for a bigger picture. It's remembered per browser (`yesterdesk.fill`).
 
 ### Your own desk, and `?fresh`

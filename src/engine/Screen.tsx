@@ -8,6 +8,8 @@ export interface Fit {
   k: number
   x: number
   y: number
+  /** Each screen pixel covers a whole number of device pixels. */
+  sharp: boolean
 }
 
 export function fitScreen(stageW: number, stageH: number, w: number, h: number, dpr: number, fill: boolean): Fit {
@@ -15,7 +17,8 @@ export function fitScreen(stageW: number, stageH: number, w: number, h: number, 
   const k = fill || raw < 1 ? raw : Math.max(1, Math.floor(raw * dpr + 1e-6) / dpr)
   const x = Math.round(((stageW - w * k) / 2) * dpr) / dpr
   const y = Math.round(((stageH - h * k) / 2) * dpr) / dpr
-  return { k, x, y }
+  const d = k * dpr
+  return { k, x, y, sharp: d >= 1 - 1e-6 && Math.abs(d - Math.round(d)) < 1e-3 }
 }
 
 export function Screen({
@@ -83,6 +86,7 @@ export function Screen({
         aria-roledescription="desktop"
         aria-label={label}
         data-pixelated={pixelated || undefined}
+        data-soft={(fit && !fit.sharp) || undefined}
         style={{
           width,
           height,
