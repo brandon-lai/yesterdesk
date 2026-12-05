@@ -305,9 +305,12 @@
   color: var(--s1-paper);
   overflow: visible;
 }
+/* On the desktop, a dotted line over the 50% grey pattern vanishes into it,
+   so the focused name gets a band of paper and the marquee runs on that. */
 .s1 .yd-icon:focus-visible .yd-icon-label {
   outline: 1px dotted var(--s1-ink);
   outline-offset: 1px;
+  box-shadow: 0 0 0 3px var(--s1-paper);
 }
 .s1 .yd-rename {
   margin-top: 2px;

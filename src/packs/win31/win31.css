@@ -1122,6 +1122,15 @@
   outline: 1px dotted #ffff80;
   outline-offset: -1px;
 }
+/* The pale dots only read on navy. An unselected icon, or an empty group such
+   as StartUp with nothing to select, takes dark dots instead. */
+.w31 .yd-pgroup-icon:focus-visible:not([data-selected]) span {
+  outline-color: var(--w31-dark);
+}
+.w31 .yd-pgroup-items:focus-visible:not(:has(.yd-picon[data-selected])) {
+  outline: 1px dotted var(--w31-dark);
+  outline-offset: -3px;
+}
 .w31 .yd-pgroup-icons {
   padding: 0 0 2px 2px;
 }

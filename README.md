@@ -259,7 +259,7 @@ Every era reads and writes one volume, because the PRD's signature is a note wri
 Where period accuracy and operability pulled apart, operability won in these places:
 
 - **Every control has an accessible name;** every menu works by keyboard (Alt and the underlined letters in Windows); Escape closes menus and dialogs.
-- **Focus is visible in each era's own idiom:** Windows' dotted focus rectangle in 3.1, 95 and XP; on System 1 a 1 px dotted marquee 2 px outside the control; Aqua's blue ring; on NeXTSTEP a 2 px black rule, white where the surface under it is black. System 1 and NeXTSTEP showed no keyboard focus at all, so the marquee borrows System 1's selection idiom and the rule takes the weight of NeXT's key-window title bar.
+- **Focus is visible in each era's own idiom:** Windows' dotted focus rectangle in 3.1, 95 and XP; on System 1 a 1 px dotted marquee 2 px outside the control; Aqua's blue ring; on NeXTSTEP a 2 px black rule, white where the surface under it is black. System 1 and NeXTSTEP showed no keyboard focus at all, so the marquee borrows System 1's selection idiom and the rule takes the weight of NeXT's key-window title bar. On System 1's grey desktop pattern a dotted line disappears, so a focused icon's name sits on a band of paper with the marquee drawn on it. Windows 3.1's dots are pale yellow on the navy of a selected name and black anywhere else. Tabbing into a Program Manager group makes it the active group, so its title bar and selection light as a click would.
 - **Menus open by click as well as by press-drag-release,** and stay open until you pick or press Escape. F10 reaches the menu bar in every era; ⌘ shortcuts work on the Macs.
 - **The browser's own shortcuts stay the browser's.** Yesterdesk never takes Ctrl or ⌘ with W, N, T, Q or Tab, and avoids Ctrl+Shift+N, Ctrl+L and Ctrl+E. Windows-style keys that are safe: Ctrl+Esc opens Start, Alt+Space the window menu, Alt+F4 closes, Shift+F10 opens the context menu, F5 inserts the time and date in Notepad.
 - **Minesweeper can be played by keyboard** (arrows, Space to open, F or the menu key to flag), and on a phone with Flag Mode or a long press.
@@ -446,6 +446,7 @@ node tests/e2e/aqua.mjs    # Mac OS X behaviour: Dock, genie, sheets, menus, Hid
 node tests/e2e/gate3.mjs   # phase 3's gate: a System 1 note and painting, opened in every era
 node tests/e2e/boots.mjs   # every era's boot, shutdown, quick boot, mute and sound (ERAS=win95,winxp to narrow)
 node tests/e2e/zip.mjs     # export, clear, import; an import cut off midway; a second tab during an import
+node tests/e2e/keys.mjs    # the keyboard in every era: F10, Alt, Alt+letter, Ctrl+Esc, arrows, Escape out of menus, dialogs and alerts, Shift+F10
 node tests/e2e/publish.mjs # publishing, off and on: starts its own local Postgres database and a second dev server
 node tests/e2e/skew.mjs    # a page open across a deploy: against the production build (npm run build && npm run preview -- --port 4173)
 ERA=/winxp node tests/e2e/tour.mjs   # screenshots of one era's boot, menus, apps, dialogs and shutdown

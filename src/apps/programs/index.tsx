@@ -348,6 +348,11 @@ export default function ProgramManager() {
               aria-label={g.title}
               tabIndex={0}
               aria-activedescendant={pk ? `${id}-${g.id}-${pk.id}` : undefined}
+              // Focus makes a group the active one, as in Program Manager, so a
+              // Tab into it lights its selection and title bar.
+              onFocus={(e) => {
+                if (e.target === e.currentTarget) activate(g.id, false)
+              }}
               style={!auto && st.cols ? { gridTemplateColumns: `repeat(${st.cols}, var(--pm-cell, 75px))` } : undefined}
               onKeyDown={(e) => onListKey(e, g)}
             >
@@ -389,6 +394,9 @@ export default function ProgramManager() {
                 if (e.button !== 0) return
                 set({ active: g.id })
                 if (dbl(e, `icon:${g.id}`)) restore(g.id)
+              }}
+              onFocus={() => {
+                if (p.active !== g.id) set({ active: g.id })
               }}
               onKeyDown={(e) => {
                 if (e.key !== "Enter") return

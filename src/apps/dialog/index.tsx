@@ -210,6 +210,7 @@ function FileDialog({ p, opts }: { p: { kind: "open" | "save" } & FileDialogOpti
     else if (e.key === "Home") move(0)
     else if (e.key === "End") move(shown.length - 1)
     else if (e.key === "Backspace") up()
+    else if (e.key === "Escape" || ((e.metaKey || e.ctrlKey) && e.key === ".")) answer(null)
     else if (e.key === "Enter") {
       if (selected?.kind === "folder") go(selected.path)
       else void confirm()
